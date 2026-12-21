@@ -11,6 +11,7 @@ mod lp;
 pub mod math;
 mod nav;
 mod reconcile;
+mod redeem;
 mod redemption;
 mod sell;
 mod storage;
