@@ -711,7 +711,7 @@
       "commit": "build(contracts): reproducible release wasm for desk and nav-feed with SHA-256 sums",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:1",

@@ -26,3 +26,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | contracts:8 | ff141f1 | top | claude-opus-5-5 | xhigh | CHECKPOINT approved by user; executor-xhigh; gate re-run: 15 passed; verbatim |
 | contracts:9 | ab04eb1 | top | claude-opus-5-5 | high | CHECKPOINT approved by user; executor-high; gate re-run: 13 passed; verbatim; note: no min redemption size (nuisance only) |
 | contracts:10 | b0006b6 | top | claude-opus-5-5 | high | executor-high; gate re-run: 2 passed (I5, I6: 64 random sequences x 12 steps); verbatim; tests-only task over landed code |
+| contracts:11 | bc861c9 | standard | claude-sonnet-5-5 | high | executor-high; gate re-run: WASM OK: rebuild matches wasm/SHA256SUMS; desk bb4a0cc9..., nav_feed 0b232a29...; build-wasm.sh LF |
