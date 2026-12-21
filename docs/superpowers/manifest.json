@@ -1694,7 +1694,7 @@
       "commit": "feat(web-ui): display formatting for amounts, keys, times and per-panel source labels",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:3",
