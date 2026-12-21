@@ -1121,7 +1121,7 @@
       "commit": "chore(web): Vite 8 + React 19 scaffold with AFTERHOURS_WEB_BASE base path",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:2",
