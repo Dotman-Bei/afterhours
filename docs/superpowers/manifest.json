@@ -226,7 +226,7 @@
       "commit": "feat(client): idempotent wasm upload, contract deploy with constructor args, SAC deploy",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "client:7",

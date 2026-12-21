@@ -12,3 +12,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | client:3 | ae26f82 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 10 tests; verbatim |
 | client:5 | 5e121d5 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 9 tests; verbatim |
 | client:4 | c7cf164 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 15 tests; verbatim; executor skipped fail-first |
+| client:6 | 51e9109 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 7 tests; verbatim; fail-first observed |
