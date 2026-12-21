@@ -21,3 +21,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | client:8 | 77b1373 | top | human (user ran npm run probe) | n/a | HUMAN GATE run by user on testnet 2026-12-21T21:52:52Z; orchestrator gate re-run: PROBE OK: 5/5 confirmed; no S-keys in outputs |
 | demo:1 | e5a0465 | standard | claude-sonnet-5-5 | high | executor-high variant, worktree; gate re-run on main: 3 passed, 8 tests; verbatim; fail-first observed |
 | contracts:5 | 5d4d5fa | top | claude-opus-5-5 | high | executor-high; gate re-run: 5 passed (I1-I4, 2000 cases each); verbatim; lock adds proptest 1.12.0, soroban-sdk still 30.0.0 |
+| contracts:6 | 8874112 | top | claude-opus-5-5 | high | executor-high; gate re-run: 12 passed; verbatim; reviewed guard order + anchor semantics (per-step move bound, future ts = fresh; per plan) |

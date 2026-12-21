@@ -531,7 +531,7 @@
       "commit": "feat(desk): guarded NAV read, operator accept_nav, quote_exit and total_assets",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:7",
