@@ -11,3 +11,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | frontend-data:1 | 37af1ff | fast | claude-haiku-5-5 | low | retry 1 (executor-miss: undeclared file:.. dep removed, lock regenerated); gate re-run: 2 passed + base-path True; attempt 1 skipped fail-first (scaffold) |
 | client:3 | ae26f82 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 10 tests; verbatim |
 | client:5 | 5e121d5 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 9 tests; verbatim |
+| client:4 | c7cf164 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 15 tests; verbatim; executor skipped fail-first |
