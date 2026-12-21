@@ -40,3 +40,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | optionals:2 | 45eb9c1 (branch optionals-contracts) | top | claude-opus-5-5 | high | CHECKPOINT approved by user; held on branch (option B); gate 4 passed; full desk suite on branch 83 passed (10 binaries) |
 | frontend-data:4 | 11c47a2 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 6 tests; verbatim |
 | frontend-data:5 | ad2c729 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 5 tests; verbatim |
+| demo:9 | 65f621b | top | human (user ran npm run demo -- --record) | n/a | HUMAN GATE run by user on testnet (evidence 2026-12-21 23:49 local); orchestrator gate re-run: EVIDENCE OK: 18 transactions, SellerNotAuthorized asserted; no S-keys; tagged reference-musthave |
