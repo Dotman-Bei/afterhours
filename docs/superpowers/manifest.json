@@ -1198,7 +1198,7 @@
       "commit": "feat(web-data): read-only live desk and feed views over Soroban RPC with timeouts",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:4",

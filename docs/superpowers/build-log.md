@@ -36,3 +36,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | demo:8 | 5e081fe | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 5 tests; verbatim; demo not run (demo:9 HG); no env secret reads |
 | optionals:1 | 6467e15 (branch optionals-contracts) | top | claude-opus-5-5 | high | CHECKPOINT: guide decision OPTION B, held off main until reference-musthave is tagged; gate 3 passed, full desk suite 89 passed; merge to main after the tag, then optionals:3 rebuilds wasm; not merged if #5/#4 is cut |
 | frontend-data:2 | cfb9ee1 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 4 tests; verbatim; no file:.. in web lock |
+| frontend-data:3 | b5eec98 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 6 tests; verbatim |
