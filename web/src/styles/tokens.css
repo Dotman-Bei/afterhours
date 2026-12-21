@@ -1,0 +1,74 @@
+/*
+ * Design tokens for the exit window.
+ * Visual source: docs/design/frontend-reference.md (superstate.com, picked from seesaw.website).
+ * Colours are sampled from the reference; the status roles and on-dark variants are derived there.
+ */
+:root {
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-paper: #f3f1ee;
+  --color-footer: #1f1f1f;
+  --color-ghost: #161616;
+  --color-ink: #1f1f1f;
+  --color-muted: #4f4f4f;
+  --color-bronze: #6d5e46;
+  --color-on-dark: #ffffff;
+  --color-muted-on-dark: #a3a3a3;
+  --color-bronze-on-dark: #b3a284;
+  --color-legal-on-dark: #8f8f8f;
+  --color-ok: #2f6b4a;
+  --color-warn: #8a5a14;
+  --color-danger: #a3341f;
+  --color-ok-on-dark: #7fb89a;
+  --color-warn-on-dark: #d9a95b;
+  --color-danger-on-dark: #e8836d;
+  --rule-light: #d7d7d7;
+  --rule-dark: #373737;
+
+  --font-sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --weight-regular: 400;
+  --weight-label: 500;
+  --text-display: 60px;
+  --lh-display: 60px;
+  --text-title: 40px;
+  --lh-title: 48px;
+  --text-figure: 30px;
+  --lh-figure: 36px;
+  --text-body: 16px;
+  --lh-body: 24px;
+  --text-small: 14px;
+  --lh-small: 20px;
+  --text-label: 12px;
+  --lh-label: 16px;
+  --tracking-label: 1.4px;
+
+  --space-page-x: 80px;
+  --space-cell-x: 64px;
+  --space-cell-y: 64px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-8: 32px;
+  --space-16: 64px;
+  --header-h: 88px;
+
+  --radius-cell: 0;
+  --radius-pill: 9999px;
+  --motion: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Measured on the reference at 390 px. The grid breakpoint is 900 px everywhere. */
+@media (max-width: 899px) {
+  :root {
+    --text-display: 40px;
+    --lh-display: 40px;
+    --text-title: 30px;
+    --lh-title: 36px;
+    --text-figure: 24px;
+    --lh-figure: 30px;
+    --space-page-x: 20px;
+    --space-cell-x: 32px;
+    --space-cell-y: 40px;
+  }
+}

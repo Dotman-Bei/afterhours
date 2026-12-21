@@ -9,5 +9,7 @@ export default defineConfig({
     // React tests opt into jsdom with a `// @vitest-environment jsdom` first line.
     environment: "node",
     testTimeout: 30_000,
+    // The frontend-ui tokens test reads the stylesheets with `?raw`; without this vitest replaces CSS with "".
+    css: true,
   },
 });
