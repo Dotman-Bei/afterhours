@@ -46,3 +46,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | demo:10 | 216c207 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: PASS; 108/121 lines verbatim, 13 token-filled lines all traced to deployments/testnet.json + SHA256SUMS; live-link left TBD for closing pass |
 | optionals:3 | daa9dfd | standard | claude-sonnet-5-5 | high | gate WASM OK (rebuild matches); desk 5a8b8c8c, nav-feed unchanged |
 | frontend-data:6 | 4fc8ce1 | standard | claude-sonnet-5-5 | high | gate 3/3 files, 8 tests re-run in main; verbatim |
+| frontend-ui:3 | f81d517 | standard | claude-sonnet-5-5 | high | gate 2/2 files, 6 tests re-run in main; verbatim; tokens only |
