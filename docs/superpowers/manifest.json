@@ -1658,7 +1658,7 @@
       "commit": "feat(web-ui): design tokens and self-hosted Inter and Roboto Mono from the seesaw reference",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:2",
