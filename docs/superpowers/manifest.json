@@ -1080,7 +1080,7 @@
       "commit": "docs: README with contract addresses and reference-run transactions",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:1",
