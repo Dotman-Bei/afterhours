@@ -1811,7 +1811,7 @@
       "commit": "feat(web-ui): desk identity and issuer authorization panels with the deauthorized warning",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:6",
