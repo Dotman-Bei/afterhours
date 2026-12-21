@@ -117,7 +117,7 @@
       "commit": "feat(client): decode Soroban contract errors and v4 contract events",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "client:4",
