@@ -16,16 +16,16 @@ npm run demo
 
 The same 10,000 fund shares exit two ways. The issuer's redemption window answers "next business day"; Afterhours pays NAV minus 10 bps in dollars in one ledger.
 
-Reference run, recorded 2026-12-21T22:49:02.886Z (git tag [`reference-musthave`](https://github.com/Dotman-Bei/afterhours/tree/reference-musthave); full transcript in [docs/evidence/demo-run-testnet.md](docs/evidence/demo-run-testnet.md)):
+Reference run with the final wasm, recorded 2026-12-21T23:11:08.358Z (full transcript in [docs/evidence/demo-run-testnet.md](docs/evidence/demo-run-testnet.md); the earlier must-have run stays at git tag [`reference-musthave`](https://github.com/Dotman-Bei/afterhours/tree/reference-musthave)):
 
 | Beat | Transaction |
 |---|---|
-| Holder A sells 10,000 MOCKFUND and receives 9,990 TESTUSD in one ledger | [354024e066f7fbb83ce3129f43555156e5faf528865c9110422d539f6440886f](https://stellar.expert/explorer/testnet/tx/354024e066f7fbb83ce3129f43555156e5faf528865c9110422d539f6440886f) |
-| The issuer freezes holder B; B's exit, signed before the freeze, fails on-chain with the desk's `SellerNotAuthorized` (code 4) | [641a3b0e34b678f224bfe148a7b2529531f45357088a37ac4a041c4fcc751019](https://stellar.expert/explorer/testnet/tx/641a3b0e34b678f224bfe148a7b2529531f45357088a37ac4a041c4fcc751019) |
-| Holder C, unaffected, sells 2,000 MOCKFUND | [afe1361db596651ed1f164169f7987898af22c302dabd9a1fd4aebbfd8b22f5e](https://stellar.expert/explorer/testnet/tx/afe1361db596651ed1f164169f7987898af22c302dabd9a1fd4aebbfd8b22f5e) |
-| The desk redeems its 12,000 shares through the issuer (the shares burn) and books 12,002.4 TESTUSD due | [98a192b47cafc00ab630bc26633d0f907755015fb2accbf2d3a2f705eaff6c84](https://stellar.expert/explorer/testnet/tx/98a192b47cafc00ab630bc26633d0f907755015fb2accbf2d3a2f705eaff6c84) |
-| The issuer settles the receivable (simulated next business day) | [e2bbbaf243e7228defb2b5c0ad52e0ca53e28645d9d463fd9f6f2095996297d1](https://stellar.expert/explorer/testnet/tx/e2bbbaf243e7228defb2b5c0ad52e0ca53e28645d9d463fd9f6f2095996297d1) |
-| The LP withdraws everything at a profit | [059309e47cacf347bcb8f34c0a15faa029cc7bedc1222f71830a91eb645aecdd](https://stellar.expert/explorer/testnet/tx/059309e47cacf347bcb8f34c0a15faa029cc7bedc1222f71830a91eb645aecdd) |
+| Holder A sells 10,000 MOCKFUND and receives 9,990 TESTUSD in one ledger | [a5f400a3483c48b3605d542d22153f933266d28aa8fe0b852bd3025ee65c1f76](https://stellar.expert/explorer/testnet/tx/a5f400a3483c48b3605d542d22153f933266d28aa8fe0b852bd3025ee65c1f76) |
+| The issuer freezes holder B; B's exit, signed before the freeze, fails on-chain with the desk's `SellerNotAuthorized` (code 4) | [ca6f98c7d8e33250de27f4fbb94a70e4851235a2f81841391bd91de8d4d20d09](https://stellar.expert/explorer/testnet/tx/ca6f98c7d8e33250de27f4fbb94a70e4851235a2f81841391bd91de8d4d20d09) |
+| Holder C, unaffected, sells 2,000 MOCKFUND | [462661fffdcc86659c154795f6f1361d3d511785d044e0d3aa33ef85523aaf47](https://stellar.expert/explorer/testnet/tx/462661fffdcc86659c154795f6f1361d3d511785d044e0d3aa33ef85523aaf47) |
+| The desk redeems its 12,000 shares through the issuer (the shares burn) and books 12,002.4 TESTUSD due | [48fbdb2e10d3db0cce91a6963469f5d58ff9f3dc175b91f7b3267860f580888f](https://stellar.expert/explorer/testnet/tx/48fbdb2e10d3db0cce91a6963469f5d58ff9f3dc175b91f7b3267860f580888f) |
+| The issuer settles the receivable (simulated next business day) | [59cee44960e3fc8e71b440b1719c4ed9373fe0663cd6d6638c4d4d75d868330c](https://stellar.expert/explorer/testnet/tx/59cee44960e3fc8e71b440b1719c4ed9373fe0663cd6d6638c4d4d75d868330c) |
+| The LP withdraws everything at a profit | [200bbc48176dcc1fc2bba78a8510c5d26e09ab33f64783ce3e20bddb8b34daad](https://stellar.expert/explorer/testnet/tx/200bbc48176dcc1fc2bba78a8510c5d26e09ab33f64783ce3e20bddb8b34daad) |
 
 TBD-post-build:live-link (read-only exit window, published at the closing pass)
 
@@ -61,16 +61,16 @@ Built during Stellar Hacks: Full Orbit (DoraHacks, December 2026) by a solo buil
 
 ## Contract addresses
 
-Stellar testnet (`Test SDF Network ; September 2015`), reference run of 2026-12-21T22:49:02.886Z, ledgers 6373927 to 6373937:
+Stellar testnet (`Test SDF Network ; September 2015`), reference run of 2026-12-21T23:11:08.358Z, ledgers 6374192 to 6374202:
 
 | Contract | Address |
 |---|---|
-| Desk (`afterhours-desk`) | [CCFJXHEK7EMZIVPW4LXZI24EZ2FFUCZYBZFOK63FM6SJCW7H5RE6JDZK](https://stellar.expert/explorer/testnet/contract/CCFJXHEK7EMZIVPW4LXZI24EZ2FFUCZYBZFOK63FM6SJCW7H5RE6JDZK) |
-| NAV feed (`afterhours-nav-feed`) | [CA2IG7T6HTB2HQXZX5ZGWHBZPS4F5BAG5N4UJWBEA3H6X7QK4SBM32WO](https://stellar.expert/explorer/testnet/contract/CA2IG7T6HTB2HQXZX5ZGWHBZPS4F5BAG5N4UJWBEA3H6X7QK4SBM32WO) |
-| `MOCKFUND` Stellar Asset Contract (mock fund) | [CAQUGQ4B552ZTSZJIPZUHYSQC4FCNQH3S23SJQR5VQ2GNNG7CDNNRNXB](https://stellar.expert/explorer/testnet/contract/CAQUGQ4B552ZTSZJIPZUHYSQC4FCNQH3S23SJQR5VQ2GNNG7CDNNRNXB) |
-| `TESTUSD` Stellar Asset Contract (mock dollar) | [CD65JXWGQNTPTKMJZ6TPAZG6WGLLOAO3HC24PMBS24DYGO42QWAJXKY3](https://stellar.expert/explorer/testnet/contract/CD65JXWGQNTPTKMJZ6TPAZG6WGLLOAO3HC24PMBS24DYGO42QWAJXKY3) |
+| Desk (`afterhours-desk`) | [CAG6KFGCBITLHHLXB52UHJGCGWZHM2EIA7RGAJNFGBL4YPHI3ROJO5IC](https://stellar.expert/explorer/testnet/contract/CAG6KFGCBITLHHLXB52UHJGCGWZHM2EIA7RGAJNFGBL4YPHI3ROJO5IC) |
+| NAV feed (`afterhours-nav-feed`) | [CDROWEQQVPMMS3DPXOUOTZBACVYFEIZ263IZSEIR5L2RGTMSRDFPSQOC](https://stellar.expert/explorer/testnet/contract/CDROWEQQVPMMS3DPXOUOTZBACVYFEIZ263IZSEIR5L2RGTMSRDFPSQOC) |
+| `MOCKFUND` Stellar Asset Contract (mock fund) | [CA4LIP7BT5IRYGS5KN74NBJPFALFH3Q7VKGYUKGZ6BSJIWLHMR5K6MTB](https://stellar.expert/explorer/testnet/contract/CA4LIP7BT5IRYGS5KN74NBJPFALFH3Q7VKGYUKGZ6BSJIWLHMR5K6MTB) |
+| `TESTUSD` Stellar Asset Contract (mock dollar) | [CCIE3WR4R45VGSN75ZJDW7WW2VNN546E2HPCOEAHAP763AOKONRTCMRW](https://stellar.expert/explorer/testnet/contract/CCIE3WR4R45VGSN75ZJDW7WW2VNN546E2HPCOEAHAP763AOKONRTCMRW) |
 
-Release wasm SHA-256 (`wasm/SHA256SUMS`): desk `bb4a0cc97c60bef31f960a784f964d6a80f24ca7b3676d4107df815a954917af`, NAV feed `0b232a2920957604ec8c7b33495516fbc28c603bea94bbc94761485ad8a0e42a`. A testnet reset wipes these contracts; `npm run demo` redeploys the same wasm, and the evidence above stays in the repo.
+Release wasm SHA-256 (`wasm/SHA256SUMS`): desk `5a8b8c8c0f5159b01abcf2aebfefd8b454903642ca2ab6cfbf3e16d91a0e1689`, NAV feed `0b232a2920957604ec8c7b33495516fbc28c603bea94bbc94761485ad8a0e42a`. A testnet reset wipes these contracts; `npm run demo` redeploys the same wasm, and the evidence above stays in the repo.
 
 ## How it works
 
@@ -99,6 +99,7 @@ Every sale and every refill reads the feed and refuses when the price is missing
 - `redeem_inventory(shares)` is permissionless. It records a receivable of `ceil(shares × NAV)` due within the settle delay and burns the shares at the issuer.
 - `settle(id)` pays exactly the stored amount; it never reads the NAV again.
 - `mark_overdue(id)` (permissionless) moves a late receivable out of LP value, so LPs who withdraw later are not paid out of money that may never arrive.
+- `reconcile()` (permissionless) compares the desk's real fund balance with its booked inventory after an issuer clawback, writes the inventory down to the balance, emits `Reconciled { shortfall, inventory }` and returns the shortfall. LP value falls by the shortfall at NAV.
 
 ### Authorization
 
@@ -112,7 +113,7 @@ The contracts are immutable (no upgrade entry point) and unaudited. Testnet only
 
 1. **Issuer settlement:** a receivable counts at face value until its due date. If the issuer never settles, LPs lose it; before `mark_overdue`, LPs who withdraw first are paid first. After `mark_overdue` the loss is shared pro rata; a late settlement restores it.
 2. **NAV-publisher trust:** one issuer feed is the source of truth, because a fund's NAV is struck by its administrator. The guards are staleness (4 days in the demo), a per-read move bound (100 bps) and an operator re-anchor. A compromised publisher can still walk the price within the bound. Production would cross-check RedStone's SEP-40 RWA feed (mainnet only; roadmap).
-3. **Clawback exposure:** the issuer can claw back the desk's inventory, and the books then overstate it until reconciled.
+3. **Clawback exposure:** the issuer can claw back the desk's inventory. Anyone can then call `reconcile()`, which writes the books down to the real balance; the loss falls pro rata on the LPs in the desk at that moment, and an LP who withdraws between the clawback and the reconcile is paid at the overstated value.
 4. **Immutability:** there is no upgrade path. A bug cannot be fixed in place; LPs would withdraw and the desk would be redeployed.
 5. **Permissionless refill:** anyone can call `redeem_inventory`, which locks the current NAV; the worst case is LPs forgoing accrual between NAV strikes.
 6. **Mocks:** every party and asset in this repo is a testnet mock.
@@ -171,7 +172,6 @@ The one command that starts the demo: `npm run demo`.
 - Cross-check the issuer NAV against RedStone's SEP-40 RWA feed (mainnet).
 - A redemption-queue ticket market and a utilization-based fee (designed, not built).
 - A Ballast-compatible `redeem(from, shares, min_out)` so liquidators can exit through the desk atomically.
-- A permissionless `reconcile()` that writes inventory down after a clawback.
 - Mainnet with a real fund issuer and Circle USDC.
 
 ## License
