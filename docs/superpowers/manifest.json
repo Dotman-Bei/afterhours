@@ -797,7 +797,7 @@
       "commit": "feat(client): typed desk, feed and SAC calls with decoders checked against soroban-sdk XDR",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:3",
