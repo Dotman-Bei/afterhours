@@ -50,8 +50,8 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
 | guide boot | done | this runsheet, tollgate, repo | self | `claude-sonnet-5-5`, effort high |
 | 0a | **done, verified 2026-12-21** | `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (commit `11b32ff`): INDEX, event, tracks, prior-art, 7 sponsor files | Guide review below | `claude-opus-5-5`, effort high |
 | 0 | **done, verified 2026-12-21** | `docs/idea-forge/2026-12-21-afterhours-brief.md` (commit `526e347`, pushed): **Afterhours**, an LP-funded, issuer-authorized 24/7 exit desk for tokenized-fund shares | Guide review below | `claude-opus-5-5`, effort max, `novel-wow` |
-| 1 | **in progress**: spec reviewed and approved by the guide 2026-12-21 (commit `6021549`, `docs/superpowers/specs/2026-12-21-afterhours-design.md`); plans, manifest, submission draft and stack rows still to come | | spec: `claude-opus-5-5`, effort xhigh. User decisions in the spec §13: WSL + soroban-sdk 30.0.0; web window WANTED (Frontend contract present, so **Step 1.5 will run**); optionals #4, #5, #6 kept; cut order #5, #6, #4, web last |
-| 1.5 | pending (conditional) | | | |
+| 1 | **done, verified 2026-12-21** (commit `e25492c`): spec `6021549`+`fe0873f`; 5 plans (client 2303, contracts 3252, demo 2857, frontend-data 1517, optionals 1194 lines); `docs/superpowers/manifest.json` 44 tasks / 76 edges; `docs/gates/submission-draft.md`; stack rows S1-S8 PASS | Guide check: no dangling deps, no cycles, 5 human gates = client:8, demo:5, demo:9, optionals:4, optionals:7, every contract gate runs through `wsl -e bash -lc`, probe client:8 gates contracts:8/9, Frontend contract is WHAT-only, submission draft numbers match the demo arithmetic | spec/plans: `claude-opus-5-5`, effort xhigh. Spec §13 decisions: WSL + sdk 30.0.0; web window WANTED; optionals #4,#5,#6 kept; cut order #5, #6, #4, web last. Build script uses `--optimize=false` so the committed wasm hash is reproducible |
+| 1.5 | **next** (kickoff handed over 2026-12-21) | | | tier top, effort high |
 | 2 | pending | | | |
 | 2.5 | skipped | | | |
 | 3 preflight / closing | pending | | | |
@@ -83,7 +83,8 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
 Roughly 8 days. Proposed schedule: 12-21 Step 0a + 0 · 12-22 Step 1 (+1.5) and gate preflight in parallel · 12-23 to 12-27 Step 2 build · 12-27 green or cut scope · 12-28 README, deploy, contract IDs/tx hashes, repo public flip · 12-29 morning submit, afternoon buffer. Fits only if idea-forge returns a must-have list of one demo path plus polish; if it returns more, re-run idea-forge with tighter inputs.
 
 ## Next action
-User opens a fresh session at `top` tier (`opus`), effort `xhigh`, in the project clone, and pastes the Step 1 (architect) kickoff handed over in the guide chat, 2026-12-21 (the idea-forge block plus guide notes). It is a dialogue with a hard design-approval gate; budget 1.5 to 2 hours of real attention.
+Two sessions in parallel, evening 2026-12-21: **(a) Step 1.5 frontend-taste** (opus, high) then **(b) Step 3 preflight** (sonnet, high; Circle faucet burner for optional #6 only, secret only as env var `AFTERHOURS_CIRCLE_LP_SECRET`; CAPTCHA is the user's moment, signup-automation line struck). Step 2 orchestrator starts only after 1.5 is pushed and the guide has verified `docs/design/frontend-reference.md`, `docs/design/ref/`, the frontend-ui plan and the re-validated manifest. Orchestrator: review mode with checkpoints on contracts:2, 7, 8, 9, optionals:1, 2; pause on the five human gates; contract tasks one at a time (WSL 7.8 GB, `CARGO_BUILD_JOBS=2` via `contracts/wsl.sh`).
+Note: 20 manifest tasks carry no `model_tier` (default `standard`, valid per task-contract: the key appears iff the plan has a `Model tier:` line). client:4/7, demo:2/3/6/7 (effort high) therefore run at standard; revisit only if a review bounces them.
 
 ## Open blockers / decisions
 0. **Eligibility self-confirmation (user, before Step 0).** Not a blocker for generating a brief, but it must be settled before the build investment; Didit ID check and W-8BEN apply to any winner.
