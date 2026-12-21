@@ -61,3 +61,10 @@ pub struct NavAccepted {
     pub price: i128,
     pub timestamp: u64,
 }
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Reconciled {
+    pub shortfall: i128,
+    pub inventory: i128,
+}
