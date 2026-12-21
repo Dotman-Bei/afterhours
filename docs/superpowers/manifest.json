@@ -47,7 +47,7 @@
       "commit": "chore: scaffold Node 22 package with pinned Stellar SDK 17.4.0, vitest and Apache-2.0 license",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "client:2",
