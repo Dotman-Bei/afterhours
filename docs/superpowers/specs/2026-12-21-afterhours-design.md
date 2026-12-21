@@ -1,0 +1,582 @@
+# Afterhours: design spec
+
+- **Status:** approved design (Section 1 and Section 2 approved by the user, 2026-12-21, with amendments folded in below).
+- **Written:** 2026-12-21, architect Step 1, seat `claude-opus-5-5` (tier `top`), effort `xhigh`.
+- **Inputs:** `docs/idea-forge/2026-12-21-afterhours-brief.md` (the brief), `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (the pack),
+  `docs/guide/2026-12-21-stellar-hacks-full-orbit-runsheet.md`, `docs/tollgate/2026-12-21-tollgate.md`, and source read on 2026-12-21:
+  `soroban-sdk 30.0.0`, `soroban-sdk-macros 30.1.0`, `soroban-env-host 30.0.1` (built-in Stellar Asset Contract), `@stellar/stellar-sdk 17.4.0`
+  with `@stellar/stellar-base 15.0.0`.
+- **One line:** Afterhours is an LP-funded, issuer-authorized exit desk. It buys tokenized-fund shares for dollars instantly at a guarded NAV,
+  24/7, then refills itself through the issuer's own redemption rail.
+
+## 1. Constraints (verbatim from the kickoff and brief)
+
+- **Network:** Stellar **testnet** (Protocol 30 "Bell"), Soroban. Passphrase `Test SDF Network ; September 2015`. RPC
+  `https://soroban-testnet.stellar.org`. No mainnet.
+- **Contracts:** Rust, **`soroban-sdk = "=30.0.0"`**, built with **Stellar CLI 30.0.1** inside **WSL Ubuntu 24.04** (user decision
+  2026-12-21: "WSL + SDK 30.0.0"). Contract tests also run in WSL. The Windows Rust host (`x86_64-pc-windows-gnu`, no MSVC) is not used for
+  contracts.
+- **Client, demo, web:** TypeScript on **Node >=22.12**, **`@stellar/stellar-sdk` 17.4.0** (exact pin), run on Windows. A judge needs only
+  Node: the release wasm is committed.
+- **Deadline:** 2026-12-29 20:00 UTC (21:00 WAT); the DoraHacks countdown is the official clock. Internal code freeze 2026-12-28 20:00 WAT.
+- **Team:** solo + AI pipeline. The user's skills are Solidity/DeFi, TypeScript/React, Python/ML, not Rust, so the contract surface stays small
+  and auditable.
+- **Tracks:** none (one leaderboard). Lane: the exit/redemption half of "Put tokenized assets to work", issuer-flag-aware.
+- **Dependencies on the demo path:** Friendbot XLM only. No API keys, no paid tier, no gated faucet. Circle testnet USDC is used only by
+  optional #6, seeded once by hand at the gate-concierge preflight.
+- **Out of scope:** mainnet; real tokenized funds (issuer, transfer agent, NAV publisher and dollar are labelled mocks); lending, Blend pools,
+  liquidations, Templar; AMM, order book, SDEX, AXIS, Curve; multi-oracle aggregation; agents, x402/MPP, smart accounts, passkeys, relayer;
+  Protocol-30-only features (CAP-84/85/87); KYC/identity; protocol token, governance, protocol fee; audit claims; demo video.
+
+## 2. Scope
+
+Three tiers. **No must-have task depends on a wanted or optional task**, so a cut never touches the demo path.
+
+| Tier | Item | What ships |
+|---|---|---|
+| **Must** | M1 Contracts | `sep40` types crate, `nav-feed`, `desk` (deposit, withdraw, exit, redeem_inventory, settle, mark_overdue, accept_nav, views), unit + property tests, committed release wasm |
+| **Must** | M2 One-command testnet run | `npm ci` then `npm run demo`: fresh Friendbot roles, labelled mocks, deploy from committed wasm, the story in section 7, tx hash + stellar.expert link per step, summary |
+| **Must** | M3 Honest README | R2-contract-protocol schema + event overlay (section 11), mocks on the first screen, LP risks, reference-run contract IDs and tx hashes |
+| **Must** | Probe | The SAC/SDK testnet probe (section 6), run first; its output is committed |
+| **Wanted** | W1 Web exit window | Read-only page (section 8, `## Frontend contract`). Wanted by the user; cut only as a last resort |
+| **Optional** | #5 Ballast-compatible `redeem` | Allowance-based `redeem(from, shares, min_out) -> i128` + a test where a contract caller redeems atomically |
+| **Optional** | #4 Clawback reconcile | `reconcile() -> i128` writes inventory down to the desk's real fund balance, with an event |
+| **Optional** | #6 Circle USDC reference deployment | A second recorded run quoting Circle testnet USDC (SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`) |
+| **Cut** | Brief items 1, 2 | Redemption-queue tickets; utilization-based fee. Not planned |
+
+**Cut order and triggers (user decision, 2026-12-21):**
+1. Must-haves not green by **2026-12-25 20:00 WAT** → cut optionals in this order: **#5, then #6, then #4**, one at a time, re-checking after
+   each.
+2. Still not green by **2026-12-26 20:00 WAT** → then consider cutting **W1** (the user decides).
+3. Mechanics: a cut is a one-task architect plan fix (effort `high`): remove the cut item's tasks from its plan and the manifest, drop their ids
+   from any `depends_on`, re-validate the manifest. Nothing else changes.
+
+## 3. Users, roles and trust (Market fit)
+
+| Role | Who in the real world | What it does here | Trust it requires |
+|---|---|---|---|
+| **LP** | Stablecoin treasuries, market makers, the fund's own distributor | Deposits dollars, receives non-transferable LP shares; earns the exit fee plus the fund's NAV accrual on inventory until it is redeemed | Bears the risks in section 11.3 |
+| **Desk operator** (`admin`) | Whoever stands the desk up (an LP, a distributor) | Deploys the desk. Its **only** power is `accept_nav()`: re-anchor the NAV guard after verifying a large legitimate NAV move. It cannot move funds. Contracts are immutable | Liveness only |
+| **Issuer / transfer agent** (SAC admin, `redemption_agent`, NAV publisher) | The fund issuer or its transfer agent | Authorizes the desk's contract address as a holder (`set_authorized(desk, true)`, the same act as whitelisting any KYC'd holder); publishes NAV; receives redeemed shares (a transfer to the issuer burns them); settles each receivable in dollars | Full: NAV, settlement, freeze, clawback |
+| **Holder** | A wallet paying out a user, a treasury, a liquidator (Ballast's `Redeemer`), anyone needing dollars outside the redemption window | Calls `exit` and receives NAV minus a flat fee in the same transaction | None beyond the desk code |
+
+**Why an issuer would authorize a desk:** holders get exits 24/7 without a secondary market. Shares only ever move between authorized
+holders, the desk and the issuer. Freeze and clawback stay intact. The desk redeems only through the issuer's own rail, and deauthorizing the
+desk (`set_authorized(desk, false)`) is a kill switch.
+
+**Novelty claim, kept narrow:** "an LP-funded, issuer-authorized exit desk". Never "first". Named neighbours: Ballast (its liquidator assumes
+a `Redeemer` and ships only a test-only mock of one) and Firebreak (isolates freezes/clawbacks in lending pods; never exits).
+
+**Mocks, labelled everywhere:** fund asset `MOCKFUND`, dollar asset `TESTUSD`, both issued by script-generated testnet accounts. The README's
+first screen, the demo's banner and the web page all say so.
+
+## 4. Architecture
+
+```
+            Friendbot (XLM)                          Issuer (mock): SAC admin, NAV publisher, redemption agent
+                 |                                      |   set_authorized(desk,true) / freeze holder
+                 v                                      v
+ Holder --exit(shares,min_out)--> [ desk ] <--lastprice-- [ nav-feed ]  (SEP-40-shaped subset, issuer-pushed NAV)
+   ^         MOCKFUND in            |   ^                       ^
+   |         TESTUSD out            |   | settle(id): TESTUSD    | set_nav(price)
+   |                                v   |                       |
+   |                 redeem_inventory: MOCKFUND --> Issuer (burn), receivable booked at NAV
+ LP --deposit/withdraw (TESTUSD)--> [ desk ]
+```
+
+**Repo layout (all paths are repo-relative; the repo root is the project clone):**
+
+```
+.gitattributes            *.sh text eol=lf, *.wasm binary (git here has core.autocrlf=true)
+.gitignore                node_modules/, contracts/target/, web/node_modules/, web/dist/, .env
+LICENSE                   Apache-2.0
+package.json              root Node package: client + probe + demo (scripts in section 7.1)
+package-lock.json
+tsconfig.json             strict, ESNext modules, Bundler resolution, noEmit (run through tsx)
+vitest.config.ts
+src/chain/                network config, formatting, RPC submit/simulate, classic ops, Friendbot, deploy, contract-error decoding
+src/desk/                 DeskParams encoder, desk error names, typed desk client
+src/probe/                the SAC/SDK probe and its verifier
+src/demo/                 mocks, stack deploy, deploy smoke, story beats, recorder, evidence verifier, entry point, Circle run (#6)
+test/                     vitest files mirroring src/
+contracts/                Rust workspace: Cargo.toml, Cargo.lock, wsl.sh, build-wasm.sh, sep40/, nav-feed/, desk/
+wasm/                     afterhours_nav_feed.wasm, afterhours_desk.wasm, SHA256SUMS (committed release builds)
+deployments/              testnet.json (reference run), testnet-circle.json (#6)
+docs/probe/               sac-probe.json, sac-probe.md
+docs/evidence/            deploy-smoke.json, demo-run-testnet.md, demo-run-circle.md (#6)
+web/                      the exit window (W1): its own package.json, Vite + React + TypeScript
+```
+
+## 5. Contracts
+
+Three crates in one workspace (`contracts/Cargo.toml`, `resolver = "2"`), all on `soroban-sdk = "=30.0.0"`. Release profile: `opt-level = "z"`,
+`overflow-checks = true`, `debug = 0`, `strip = "symbols"`, `debug-assertions = false`, `panic = "abort"`, `codegen-units = 1`, `lto = true`.
+No OpenZeppelin crates (they pin soroban-sdk 28). No upgrade entry point anywhere: the contracts are immutable.
+
+### 5.1 `afterhours-sep40` (library crate, `contracts/sep40`)
+
+The SEP-40-shaped subset both contracts share. Docs always say **"SEP-40-shaped subset"**, never "compliant".
+
+```rust
+#[contracttype] pub enum Asset { Stellar(Address), Other(Symbol) }
+#[contracttype] pub struct PriceData { pub price: i128, pub timestamp: u64 }
+#[contractclient(name = "PriceFeedClient")]
+pub trait PriceFeed {
+    fn decimals(env: Env) -> u32;
+    fn lastprice(env: Env, asset: Asset) -> Option<PriceData>;
+}
+```
+
+### 5.2 `afterhours-nav-feed` (`contracts/nav-feed`)
+
+Issuer-pushed NAV with a ledger timestamp, read through `lastprice`. Implements the SEP-40-shaped read subset `base`, `assets`, `decimals`,
+`resolution`, `last_timestamp`, `lastprice`. It does **not** implement `price(asset, timestamp)` or `prices(asset, records)`; the README says
+so. Any SEP-40 source that serves `decimals` and `lastprice` can replace it.
+
+| Function | Rule |
+|---|---|
+| `__constructor(env, admin: Address, asset: Address, decimals: u32)` | `decimals > 18` → `InvalidDecimals` |
+| `set_nav(env, price: i128) -> PriceData` | `admin.require_auth()`; `price <= 0` → `InvalidPrice`; stores `PriceData { price, timestamp: env.ledger().timestamp() }`; emits `NavSet` |
+| `admin(env) -> Address` | |
+| `base(env) -> Asset` | `Asset::Other("USD")` |
+| `assets(env) -> Vec<Asset>` | `[Asset::Stellar(asset)]` |
+| `decimals(env) -> u32` | the constructor value (7 in every deployment here) |
+| `resolution(env) -> u32` | `86400` (daily NAV strikes) |
+| `last_timestamp(env) -> u64` | last price's timestamp, `0` before the first `set_nav` |
+| `lastprice(env, asset: Asset) -> Option<PriceData>` | `Some` only when `asset == Asset::Stellar(<configured asset>)` and a price was set |
+
+Errors `NavFeedError`: `InvalidPrice = 1`, `InvalidDecimals = 2`. Event `NavSet { #[topic] asset: Address, price: i128, timestamp: u64 }`.
+
+### 5.3 `afterhours-desk` (`contracts/desk`)
+
+**Types**
+
+```rust
+#[contracttype] pub struct DeskParams { pub fee_bps: u32, pub max_nav_age: u64, pub max_nav_change_bps: u32, pub max_settle_delay: u64 }
+#[contracttype] pub struct DeskConfig { pub admin: Address, pub fund: Address, pub dollar: Address, pub nav_feed: Address,
+                                        pub redemption_agent: Address, pub params: DeskParams, pub nav_decimals: u32 }
+#[contracttype] pub struct DeskState { pub cash: i128, pub inventory: i128, pub receivables: i128, pub overdue: i128,
+                                       pub lp_supply: i128, pub nav_anchor: Option<PriceData>, pub next_redemption_id: u64 }
+#[contracttype] pub struct Redemption { pub shares: i128, pub nav: i128, pub amount_due: i128, pub requested_at: u64,
+                                        pub due_by: u64, pub overdue: bool }
+```
+
+**Books (internal, never read from token balances):** `cash` (dollars), `inventory` (fund shares held), `receivables` (dollars due from the
+issuer, not overdue), `overdue` (dollars due and marked overdue), `lp_supply`. Token donations to the desk are ignored by the books, so they
+cannot move the LP share price.
+
+**LP value:** `total_assets = cash + receivables + value(inventory at guarded NAV)`. `overdue` is excluded. When `inventory == 0`, no NAV read
+is needed, so LPs can still withdraw cash from a desk whose feed is stale.
+
+**Storage:** instance: `Config`, `State`. Persistent: `Lp(Address) -> i128`, `Redemption(u64) -> Redemption`. TTL: every state-changing call
+extends the instance (contract + code) to 518,400 ledgers (about 30 days at 5 s) when below 501,120; persistent entries get the same
+extension on write.
+
+**Functions** (all state-changing functions return `Result<_, DeskError>`)
+
+| Function | Auth | Rule (in this order) |
+|---|---|---|
+| `__constructor(env, admin, fund, dollar, nav_feed, redemption_agent, params: DeskParams)` | none | `ConfigInvalid` if `fee_bps > 1000`, `max_nav_change_bps == 0 or > 10000`, `max_nav_age == 0`, `max_settle_delay == 0`, `fund == dollar`, fund and dollar `decimals()` differ, or feed `decimals() > 18`. Stores `nav_decimals` from the feed. State starts at zero, `nav_anchor = None`, `next_redemption_id = 1` |
+| `deposit(env, lp, amount, min_shares) -> i128` | `lp` | `amount <= 0` → `InvalidAmount`; if `inventory > 0` read guarded NAV; `shares = floor(amount × (lp_supply + 1) / (assets_up + 1))`; `shares == 0` → `ZeroOutput`; `shares < min_shares` → `SlippageExceeded`; books: `cash += amount`, `lp_supply += shares`, `Lp(lp) += shares`; pull `amount` of the dollar token from `lp`; emit `Deposit` |
+| `withdraw(env, lp, shares, min_out) -> i128` | `lp` | `shares <= 0` → `InvalidAmount`; `Lp(lp) < shares` → `InsufficientShares`; if `inventory > 0` read guarded NAV; `out = floor(shares × (assets_down + 1) / (lp_supply + 1))`; `out == 0` → `ZeroOutput`; `out < min_out` → `SlippageExceeded`; `out > cash` → `InsufficientCash`; books; pay `out` in the dollar token; emit `Withdraw` |
+| `exit(env, seller, shares, min_out) -> i128` | `seller` | `shares <= 0` → `InvalidAmount`; desk not authorized on the fund SAC → `DeskNotAuthorized`; seller not authorized → `SellerNotAuthorized`; guarded NAV; `payout = floor(shares × nav × (10000 − fee_bps) / (10^nav_decimals × 10000))`; `payout == 0` → `ZeroOutput`; `payout < min_out` → `SlippageExceeded`; `payout > cash` → `InsufficientCash`; books: `cash −= payout`, `inventory += shares`; pull `shares` of the fund token from `seller`; pay `payout` in the dollar token; emit `Exit` |
+| `redeem_inventory(env, shares) -> u64` | none (permissionless: the desk refills itself) | `shares <= 0` → `InvalidAmount`; `shares > inventory` → `InsufficientInventory`; `DeskNotAuthorized`; **guarded NAV (stale, invalid and moved guards all apply)**; `amount_due = ceil(shares × nav / 10^nav_decimals)`; record `Redemption { shares, nav, amount_due, requested_at: now, due_by: now + max_settle_delay, overdue: false }` under `next_redemption_id`; books: `inventory −= shares`, `receivables += amount_due`; transfer `shares` to `redemption_agent` (a transfer to the issuer burns them); emit `RedemptionRequested`; return the id |
+| `settle(env, id) -> i128` | `redemption_agent` | unknown id → `UnknownRedemption`; **pays exactly the stored `amount_due`; never reads NAV** (the NAV stored at request time governs); books: `cash += amount_due` and `receivables −= amount_due` (or `overdue −= amount_due` if marked); delete the record; pull `amount_due` of the dollar token from the agent; emit `RedemptionSettled` |
+| `mark_overdue(env, id) -> i128` | none (any LP can protect itself) | unknown id → `UnknownRedemption`; already marked → `AlreadyOverdue`; `now <= due_by` → `NotYetDue`; books: `receivables −= amount_due`, `overdue += amount_due`; set `overdue = true`; emit `RedemptionOverdue` |
+| `accept_nav(env) -> PriceData` | `admin` | reads the feed; `NavUnavailable`, `NavInvalid`, `NavStale` apply; the move guard does not; sets `nav_anchor`; emits `NavAccepted` |
+| `quote_exit(env, shares) -> i128` | none | `exit`'s payout using the checked NAV, without updating the anchor (read-only) |
+| `total_assets(env) -> i128` | none | `assets_down` with the checked NAV (read-only) |
+| `config(env) -> DeskConfig`, `params(env) -> DeskParams`, `state(env) -> DeskState`, `lp_balance(env, lp) -> i128`, `redemption(env, id) -> Option<Redemption>` | none | views |
+
+**Authorization checks:** the desk calls `StellarAssetClient::try_authorized(addr)` on the fund SAC and treats anything other than
+`Ok(Ok(true))` as "not authorized". This maps a frozen holder **and** a holder with no trustline (whose `authorized` traps in the host) to the
+typed `SellerNotAuthorized`. Source (env-host 30.0.1 `balance.rs`): an account's authorization is its trustline's `AUTHORIZED` flag; a contract
+address with no balance entry of an `AUTH_REQUIRED` asset reads as not authorized until the admin's `set_authorized(addr, true)` creates the
+entry.
+
+**The guarded NAV** (used by `deposit`/`withdraw` when `inventory > 0`, and always by `exit` and `redeem_inventory`):
+1. `feed.lastprice(Asset::Stellar(fund))` is `None` → `NavUnavailable`.
+2. `price <= 0` → `NavInvalid`.
+3. `now.saturating_sub(timestamp) > max_nav_age` → `NavStale`. The demo uses 345,600 s (4 days), so a Friday NAV survives a weekend.
+4. With an anchor: `|price − anchor.price| × 10000 > anchor.price × max_nav_change_bps` → `NavMoved`.
+5. On success, a state-changing caller stores the read as the new anchor when there is none or the read is newer. Read-only views use steps
+   1 to 4 without storing. After a legitimate large move the desk refuses until the operator calls `accept_nav()`.
+
+**Rounding always favours the desk and existing LPs:** exit payouts round down; `amount_due` rounds up; inventory is valued rounding **up** when
+pricing a deposit (`assets_up`) and **down** when pricing a withdrawal or a view (`assets_down`); LP share mint and burn both round down; the
++1/+1 virtual offset (ERC-4626 style) defends against the first-depositor attack, and `min_shares`/`min_out` protect the caller.
+
+**Arithmetic:** a pure module (`contracts/desk/src/math.rs`) of checked `i128` functions returning `Option<i128>`; any `None` maps to
+`MathOverflow`. Named functions: `mul_div_floor`, `mul_div_ceil`, `pow10`, `value_floor`, `value_ceil`, `exit_payout`, `amount_due`,
+`shares_for_deposit`, `assets_for_shares`, `moved_too_far`.
+
+**Errors `DeskError` (codes are stable; the TypeScript name map mirrors them and a test checks it):**
+
+| Code | Name | Code | Name |
+|---|---|---|---|
+| 1 | `ConfigInvalid` | 10 | `SlippageExceeded` |
+| 2 | `InvalidAmount` | 11 | `ZeroOutput` |
+| 3 | `DeskNotAuthorized` | 12 | `InsufficientShares` |
+| 4 | `SellerNotAuthorized` | 13 | `InsufficientInventory` |
+| 5 | `NavUnavailable` | 14 | `UnknownRedemption` |
+| 6 | `NavInvalid` | 15 | `NotYetDue` |
+| 7 | `NavStale` | 16 | `AlreadyOverdue` |
+| 8 | `NavMoved` | 17 | `MathOverflow` |
+| 9 | `InsufficientCash` | | |
+
+**Events** (`#[contractevent]`; the first topic is the snake_case struct name, the data is a map of the non-topic fields):
+`Deposit { #[topic] lp, amount, shares }`, `Withdraw { #[topic] lp, shares, amount }`, `Exit { #[topic] seller, shares, nav, payout }`,
+`RedemptionRequested { #[topic] id, shares, nav, amount_due, due_by }`, `RedemptionSettled { #[topic] id, amount }`,
+`RedemptionOverdue { #[topic] id, amount_due }`, `NavAccepted { price, timestamp }`.
+
+### 5.4 Optional contract features
+
+- **#5 `redeem(env, from: Address, shares: i128, min_out: i128) -> i128`.** The same sell path as `exit`, with the same checks and the same
+  `Exit` event, but no `from.require_auth()`: the fund-SAC allowance is the authorization. The desk pulls with
+  `fund.transfer_from(desk, from, desk, shares)` and pays `from`. Matches Ballast's `Redeemer` signature (`from` must have approved the
+  redeemer; return at least `min_out` or fail). A test-only caller contract approves and redeems in one invocation. The README claims
+  compatibility only if this ships with that test.
+- **#4 `reconcile(env) -> i128`.** Permissionless. If `fund.balance(desk) < inventory`, set `inventory` to the real balance, emit
+  `Reconciled { shortfall, inventory }`, return the shortfall; otherwise return 0. LP value drops by the shortfall at NAV automatically.
+  Until #4 lands, a clawback of desk inventory leaves the books overstated and the next `redeem_inventory` of the missing shares fails in the
+  SAC; the README's LP risks say so.
+
+### 5.5 Invariants the property tests check
+
+- **I1** Exit payout ≤ the exact value `shares × nav / 10^d × (1 − fee)`, and within one unit of it.
+- **I2** `amount_due` ≥ the exact value, and within one unit of it.
+- **I3** Deposit then immediate withdraw of the minted shares never returns more than the deposit.
+- **I4** Deposit, withdraw and exit never lower the LP share price `(total_assets + 1) / (lp_supply + 1)` (compared by cross-multiplication).
+- **I5** No sequence `deposit → exit → withdraw` by one actor ends with more dollars plus fund value (at NAV) than it started with.
+- **I6** Over random sequences of deposit, withdraw, exit, redeem_inventory, settle and upward NAV strikes: `dollar.balance(desk) ≥ cash` and
+  `fund.balance(desk) ≥ inventory` after every step, and the LP share price never falls.
+
+## 6. The probe (runs first; output committed)
+
+The design rests on host source (section 5.3) and the probe confirms it on the live network before anything is built on it. The probe uses
+the client's own chain helpers, fresh Friendbot keys, and **no custom wasm**. A random contract address stands in for the desk.
+
+| # | Claim | Expected (from host source) | If contradicted |
+|---|---|---|---|
+| P1 | A contract address's balance of an `AUTH_REQUIRED` asset | `authorized(C)` reads false; a mint to `C` is refused; `set_authorized(C, true)` creates the entry; a mint then succeeds | The desk's authorization model changes; stop and replan |
+| P2 | Clawback on a contract balance | `clawback(C, n)` succeeds when the issuer set `AUTH_CLAWBACK_ENABLED` before the entry was created | #4 and the LP-risk text change |
+| P3 | A SAC `transfer` to the issuer is the redemption burn | succeeds; the holder's balance falls by exactly the amount (the issuer holds no trustline to credit) | `redeem_inventory` uses SAC `burn` instead, or a non-issuer agent account |
+| P4 | JS SDK 17.4.0 classic ops | three `setOptions` ops set `AUTH_REQUIRED`, `AUTH_REVOCABLE`, `AUTH_CLAWBACK_ENABLED` (issuer flags read back as 11); `setTrustLineFlags({authorized:false})` freezes a holder and SAC `authorized` then reads false | The client's classic builders change |
+| P5 | A pre-signed Soroban tx submitted after a freeze | it fails on-chain (status `FAILED`); the probe records whether the failed tx's diagnostic events carry the contract error | The demo's refusal beat decodes by re-simulation and says so |
+
+Output: `docs/probe/sac-probe.json` (machine-readable, one record per item: claim, expected, observed, `confirmed` or `contradicted`, tx hashes)
+and `docs/probe/sac-probe.md` (table). The verifier prints **`PROBE OK: 5/5 confirmed`**; any other output fails the probe-run task and the
+orchestrator routes it to the architect before anything depends on a wrong assumption. Probe item P5 proves only the SAC-level failure; the
+desk-level `SellerNotAuthorized` is asserted by the desk's unit tests and by the reference-run evidence gate (section 7.4).
+
+## 7. Client and demo (TypeScript, Windows)
+
+### 7.1 Package and commands
+
+Root `package.json`: `"type": "module"`, `"engines": { "node": ">=22.12" }`. Dependencies: `@stellar/stellar-sdk` `17.4.0` and `tsx` `4.23.16`
+(a runtime dependency, so `npm run demo` works after `npm ci`). Dev dependencies: `typescript` `5.9.3`, `vitest` `4.1.12`, `@types/node`
+`22.20.8`. All exact pins; `package-lock.json` committed.
+
+| Script | Command | Who runs it |
+|---|---|---|
+| `test` | `vitest run` | anyone (offline) |
+| `typecheck` | `tsc -p tsconfig.json` | anyone (offline) |
+| `probe` | `tsx src/probe/probe.ts` | human gate (testnet) |
+| `probe:verify` | `tsx src/probe/verify.ts` | gate (offline, reads committed output) |
+| `deploy:smoke` | `tsx src/demo/smoke.ts` | human gate (testnet) |
+| `deploy:smoke:verify` | `tsx src/demo/verify-smoke.ts` | gate (offline) |
+| `demo` | `tsx src/demo/main.ts` | judges; `--record` writes the evidence files (human gate when recording) |
+| `evidence:verify` | `tsx src/demo/verify-evidence.ts` | gate (offline) |
+| `demo:circle` | `tsx src/demo/circle.ts` | optional #6, human gate |
+
+Environment variables (names only; none is needed for `npm run demo`): `AFTERHOURS_RPC_URL` (default the testnet RPC),
+`AFTERHOURS_FRIENDBOT_URL` (default `https://friendbot.stellar.org`), `AFTERHOURS_CIRCLE_LP_SECRET` (#6 only: the burner key seeded with
+Circle USDC at preflight; never committed, never printed).
+
+### 7.2 Chain helpers (`src/chain/`)
+
+- Config and formatting: network constants, 7-decimal amount formatting and parsing on `bigint`, stellar.expert links
+  (`https://stellar.expert/explorer/testnet/{tx|contract|account}/<id>`).
+- RPC: build → `prepareTransaction` → sign → `sendTransaction` → `pollTransaction`; read-only simulation for views; a **prepare-now,
+  submit-later** path for the pre-signed beat (section 7.3).
+- Contract-error decoding: parse `Error(Contract, #N)` from simulation errors and from a failed transaction's diagnostic events; when the
+  failed tx carries none, re-simulate the same invocation and record `source: "resimulation"`.
+- Classic ops: issuer flags as **three `setOptions` ops** (one flag each, so no cast is needed against the `AuthFlag` union type);
+  `changeTrust`; `setTrustLineFlags` authorize and freeze; `payment`; multi-source transactions signed by every op source.
+- Friendbot funding with retry; deploy helpers: upload wasm when its hash is not on the ledger (a testnet reset may have wiped it),
+  `createCustomContract` with constructor args, `createStellarAssetContract`.
+
+### 7.3 `DeskParams` encoding (verified 2026-12-21)
+
+`nativeToScVal` on a plain object turns keys into `scvString` unless every key carries a type hint, and it orders keys with `localeCompare`,
+not by bytes. A `#[contracttype]` struct needs an `scvMap` whose keys are `scvSymbol` in ascending byte order with exactly typed values. So the
+client builds `DeskParams` explicitly:
+`scvMap([fee_bps: scvU32, max_nav_age: scvU64, max_nav_change_bps: scvU32, max_settle_delay: scvU64])`, keys as `scvSymbol` in that
+(byte-ascending) order. A unit test asserts the key types, key order and value types. The **deploy smoke** (human gate, before the story is
+built) deploys a feed and a desk on testnet from TypeScript, reads `params()` and `config()` back from the contract, and fails unless they match
+what was sent; the gate prints `DEPLOY SMOKE OK: DeskParams round-trip`. Every demo run repeats that read-back right after deploying and stops
+on a mismatch.
+
+### 7.4 The story (`npm run demo`)
+
+Every step prints a label, its tx hash and a stellar.expert link. A banner first says: testnet only; every fund, issuer, transfer agent, NAV
+publisher and dollar is a labelled mock; not audited, not production-ready.
+
+1. **Setup (mocks):** Friendbot funds seven fresh roles (operator, issuer, dollar issuer, LP, holders A, B, C). The issuer sets
+   `AUTH_REQUIRED | AUTH_REVOCABLE | AUTH_CLAWBACK_ENABLED` **before any trustline exists**. SACs are created for `MOCKFUND` and `TESTUSD`.
+   Holders and the LP add trustlines; the issuer authorizes the holders and pays each 10,000 MOCKFUND (C gets 2,000); the dollar issuer pays the
+   LP 25,000 TESTUSD.
+2. **Deploy:** upload the committed wasm if missing; deploy the feed (issuer as admin, 7 decimals); the issuer pushes NAV 1.0000000; deploy the
+   desk with fee 10 bps, max NAV age 345,600 s, max move 100 bps, settle delay 604,800 s; read `params()` back; **the issuer authorizes the desk**
+   (`set_authorized(desk, true)`).
+3. **LP deposits** 25,000 TESTUSD.
+4. **Money shot:** holder A exits 10,000 MOCKFUND with `min_out = quote_exit(...)` and receives 9,990 TESTUSD in one ledger. Printed side by
+   side: "Issuer redemption window: next business day" and "Afterhours: 1 ledger".
+5. **Freeze:** holder B prepares and signs an identical exit while still authorized. The transaction's timebounds are 600 s; B is the
+   transaction source, so its auth uses source-account credentials, and any address-credential auth entry is signed to expire at
+   `latest ledger + 720`. The issuer then freezes B (`setTrustLineFlags authorized: false`). B's pre-signed exit is submitted, **fails on-chain**,
+   and the script prints the failed tx hash and the decoded `SellerNotAuthorized` (code 4) with its source (`tx-diagnostics` or `resimulation`).
+6. **Surgical:** holder C exits 2,000 MOCKFUND and it clears.
+7. **Simulated next business day (labelled):** the issuer publishes NAV 1.0002000.
+8. **Refill:** `redeem_inventory(12,000)` books a receivable of 12,002.4 TESTUSD at the stored NAV; the shares burn at the issuer.
+9. **Settlement (labelled simulated next-business-day):** the issuer calls `settle(id)` and pays 12,002.4 TESTUSD.
+10. **LP result:** LP share value before and after; the LP withdraws everything; the script prints the profit (fee plus one simulated day of
+    accrual). Numbers are read from chain state, never hard-coded.
+11. **Summary:** contract IDs, every tx link, the "next business day vs 1 ledger" contrast.
+
+**Evidence (`--record`):** writes `deployments/testnet.json` and the transcript `docs/evidence/demo-run-testnet.md` (a table of every beat
+with its tx hash link, plus the console summary). `deployments/testnet.json` schema `afterhours.reference-run/v1`:
+
+```json
+{
+  "schema": "afterhours.reference-run/v1",
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "recordedAt": "2026-12-27T10:00:00.000Z",
+  "deployedLedger": 0,
+  "finalLedger": 0,
+  "wasm": { "desk": "<sha256 hex>", "navFeed": "<sha256 hex>" },
+  "contracts": { "desk": "C…", "navFeed": "C…", "fundSac": "C…", "dollarSac": "C…" },
+  "assets": { "fund": { "code": "MOCKFUND", "issuer": "G…" }, "dollar": { "code": "TESTUSD", "issuer": "G…" } },
+  "accounts": { "operator": "G…", "issuer": "G…", "dollarIssuer": "G…", "lp": "G…", "holderA": "G…", "holderB": "G…", "holderC": "G…" },
+  "params": { "feeBps": 10, "maxNavAge": 345600, "maxNavChangeBps": 100, "maxSettleDelay": 604800 },
+  "paramsRoundTrip": true,
+  "beats": [ { "id": "exit-b-refused", "label": "…", "status": "FAILED", "txHash": "<64 hex>", "ledger": 0, "closedAt": "…",
+               "contractError": { "code": 4, "name": "SellerNotAuthorized", "source": "tx-diagnostics" } } ],
+  "exits": [ { "seller": "G…", "shares": "100000000000", "payout": "99900000000", "nav": "10000000", "txHash": "<64 hex>", "ledger": 0, "closedAt": "…" } ],
+  "finalState": { "cash": "…", "inventory": "…", "receivables": "…", "overdue": "…", "lpSupply": "…", "totalAssets": "…",
+                  "nav": { "price": "…", "timestamp": 0 }, "deskAuthorized": true },
+  "lpResult": { "deposited": "…", "withdrawn": "…", "profit": "…", "shareValueBefore": "…", "shareValueAfter": "…" }
+}
+```
+
+All i128 amounts are decimal strings. **The evidence gate** (`npm run evidence:verify`, offline) fails unless: the schema matches; every
+contract ID is a valid C-strkey; every tx hash is 64 hex characters; the wasm hashes match `wasm/SHA256SUMS`; `paramsRoundTrip` is true;
+beat `exit-b-refused` has `status: "FAILED"`, a tx hash, and `contractError.name === "SellerNotAuthorized"` with `code === 4` (**the desk-level
+error, not only the SAC-level failure the probe proves**); beats `exit-a`, `exit-c`, `redeem-inventory`, `settle`, `lp-withdraw` are `SUCCESS`;
+`lpResult.profit > 0`; and the transcript names every tx hash. It prints `EVIDENCE OK: <n> transactions, SellerNotAuthorized asserted`.
+
+### 7.5 Reference runs and the `reference-musthave` tag
+
+- The **must-have reference run** (human gate) records the evidence with the must-have wasm. Right after committing it, the orchestrator
+  creates the annotated tag **`reference-musthave`** on that commit and pushes the tag. The README links the tag, so it always points at a valid
+  run.
+- The **final re-run** (optional tail, after #5/#4 rebuild the wasm) first checks that the tag exists, then overwrites
+  `deployments/testnet.json` and the transcript only on a passing evidence gate.
+- **Optional #6:** `npm run demo:circle` runs a shortened story (LP deposits 10 USDC from the faucet-seeded burner; one holder exits) against
+  Circle testnet USDC and writes `deployments/testnet-circle.json` and `docs/evidence/demo-run-circle.md`.
+
+## 8. Frontend contract
+
+**Wanted** (W1). Read-only; no wallet, no transactions, no forms. Visual decisions belong to Step 1.5 (frontend-taste, seesaw.website); this
+section fixes WHAT only.
+
+**Pages and routes:** one page, `/`, the **Exit window** for the reference desk in `deployments/testnet.json` (imported at build time, so a
+static build carries the snapshot).
+
+**Panels and the data each shows:**
+
+| Panel | Data | Live source | Snapshot source |
+|---|---|---|---|
+| Source banner | which source each panel is showing, the ledger or the recorded time, and the fallback reason | `getLatestLedger` | `recordedAt`, `finalLedger` |
+| Desk identity | desk contract ID (explorer link), network "testnet", fund and dollar asset codes with issuers, each labelled "mock", fee bps, max NAV age, max NAV move, settle delay | desk `config()` view | `contracts`, `assets`, `params` |
+| Issuer authorization | whether the issuer currently authorizes the desk ("issuer-authorized" or "deauthorized by issuer") | fund SAC `authorized(desk)` | `finalState.deskAuthorized` |
+| Reserves | cash, inventory (shares and value at NAV), receivables, overdue, total assets (`cash + receivables + floor(inventory × nav)`, derived client-side so a stale NAV never blanks it) | desk `state()` view + feed price | `finalState` |
+| NAV | price, timestamp, age, and status: fresh, or stale when age exceeds the desk's max NAV age | feed `lastprice(Asset::Stellar(fund))` | `finalState.nav` |
+| LP share value | total assets ÷ LP supply ("–" when the supply is 0) | derived from the views | derived from `finalState` |
+| Exit capacity | the most fund shares the desk can buy right now: `floor(cash ÷ (nav × (1 − fee)))` | derived | derived |
+| Recent exits | the last 20 `exit` events: time, seller (shortened, explorer link), shares, payout, NAV, tx link | RPC `getEvents` (desk contract, first topic `exit`) from `max(deployedLedger, oldestLedger)` | `exits` |
+| Mocks disclosure | "Every fund, issuer and dollar here is a labelled testnet mock. Not audited." | static | static |
+
+**Sources and labelling (must survive RPC event retention and testnet resets):** each panel carries its own source label. "Live · testnet ·
+ledger N" when the RPC read succeeded; "Snapshot · reference run of <recordedAt>" otherwise, with the reason:
+- `rpc-unreachable`: the RPC request failed or timed out (8 s).
+- `contract-missing`: `getLedgerEntries` finds no instance entry for the desk (a testnet reset). All contract panels show the snapshot.
+- `events-expired`: the RPC's `oldestLedger` is newer than `deployedLedger`, so some exits are past retention. The exits panel shows the
+  snapshot's exits plus any live exits newer than `finalLedger`, labelled per row.
+
+**User flows:** open the page and read it; a manual refresh control; automatic refresh every 30 s; open any explorer link in a new tab.
+
+**States:** loading (the first fetch; the snapshot is not shown as live), live, partial (some panels on the snapshot), snapshot (everything on
+the snapshot), empty exits ("No exits recorded"), stale NAV (a warning state on the NAV panel), desk deauthorized (a warning state on the
+authorization panel). There is no state in which the page shows nothing: the snapshot is always bundled.
+
+**Wallet/auth touchpoints:** none.
+
+**Responsive needs:** usable at 390 px wide (mobile) and 1440 px (desktop); no horizontal scrolling of the page body.
+
+**Hosting:** a static build (`npm --prefix web run build`). The live link is published at the gate-concierge closing pass (consent-gated) and
+is `TBD-post-build` until then.
+
+**Data layer (planned by the architect in `frontend-data`):** `web/package.json` (Vite, React, TypeScript, Vitest, `@stellar/stellar-sdk`
+17.4.0); `web/src/data/` types, snapshot loader, live readers (simulated view calls, `getLedgerEntries` instance check, `getEvents` with
+retention handling), a view-model composer that picks the source per panel and computes the derived values; `web/src/hooks/` a polling hook
+exposing the view model plus loading, error and refresh. No markup, layout or styling: the frontend-ui tasks are written at Step 1.5.
+
+## 9. Testing, and where every gate runs
+
+Every task's gate step carries a `Where:` line.
+
+- **WSL** (contracts): launched from the Windows repo root as `wsl -e bash -l contracts/wsl.sh <command>`. Verified 2026-12-21: `wsl -e` starts in
+  the Windows working directory (`/mnt/c/...`), and a login shell puts cargo on `PATH`. `contracts/wsl.sh` changes into `contracts/` and sets
+  `CARGO_TARGET_DIR` to `$HOME/.cache/afterhours-target` (a Linux-native, shared target directory: building on `/mnt/c` is slow and parallel
+  worktrees would each rebuild from scratch). `.gitattributes` keeps `*.sh` at LF because `core.autocrlf=true` here.
+  - Unit tests: `cargo test -p <crate> <filter>` against the real host SAC (`register_stellar_asset_contract_v2` with `IssuerFlags`
+    `RequiredFlag`, `RevocableFlag`, `ClawbackEnabledFlag`), the real nav-feed, and `env.ledger()` time control.
+  - Property tests (`proptest = "1.12.0"`, dev-dependency): the pure-math suite runs 2,000 cases per property (I1 to I4); the contract-sequence
+    suite runs 64 cases of up to 12 steps (I5, I6). Failure persistence is **off** (`failure_persistence: None`), so a failing run writes no files
+    outside the task's `Files:`.
+  - The wasm build (`contracts/build-wasm.sh`, the only gate that needs the `stellar` CLI) rebuilds and checks `wasm/SHA256SUMS`.
+- **Windows** (client, demo, web): `npx vitest run <file>` at the repo root; `npm --prefix web run test -- <file>` for the web package;
+  `npx tsc -p tsconfig.json` for type checks. Offline unit tests inject fakes for the RPC server and `fetch`; no test touches the network.
+- **Drift guard:** a vitest test parses `contracts/desk/src/errors.rs` and checks the TypeScript error-name map matches it code for code.
+- **Human gates** (Windows, run by the user or the gate-concierge with per-gate consent; the gate itself is the offline verifier over the
+  committed output):
+
+| Task | The human runs | Gate prints |
+|---|---|---|
+| Probe run | `npm run probe` | `PROBE OK: 5/5 confirmed` |
+| Deploy smoke | `npm run deploy:smoke` | `DEPLOY SMOKE OK: DeskParams round-trip` |
+| Must-have reference run | `npm run demo -- --record` | `EVIDENCE OK: <n> transactions, SellerNotAuthorized asserted` |
+| Final reference re-run (optional tail) | tag check, then `npm run demo -- --record` | same as above |
+| Circle reference run (#6) | `npm run demo:circle -- --record` with `AFTERHOURS_CIRCLE_LP_SECRET` set | `EVIDENCE OK (circle): <n> transactions` |
+
+## 10. Build plan
+
+**Plans (one per subsystem):** `client`, `contracts`, `demo`, `frontend-data` (wanted), `optionals`; Step 1.5 adds `frontend-ui`.
+
+**DAG outline:** `client` scaffold and chain helpers → probe script → **probe run (human)** → the desk's authorization-dependent tasks and the
+demo story. `contracts` starts in parallel (workspace, sep40, nav-feed, math, property tests); desk `exit` and `redeem_inventory` depend on the
+probe run. `contracts` wasm build → `demo` stack deploy → **deploy smoke (human)** → story → recorder → **must-have reference run (human)** →
+README. `frontend-data` depends on the recorder (the snapshot schema). `optionals` depend only on must-have tasks; each optional's tasks are
+independent of the others until the final wasm rebuild and the final re-run.
+
+**Effort and model tier policy:** the desk's `exit` path is `xhigh` (tier `top`); desk math, NAV guard, deposit/withdraw,
+redeem/settle/overdue, both property-test suites and optional #5 are `high`, tier `top` (security-sensitive); `nav-feed` is `medium`, tier `top`;
+TypeScript helpers and the story `medium` to `high`, tier `standard`; scaffolds `low`, tier `fast`; the README `medium`, `standard`; every
+human-gated task tier `top` (pin rule).
+
+**Review mode for the orchestrator kickoff:** `checkpoint` for every `contracts:*` task and every contract-touching `optionals:*` task (the user
+sees each gate-passed diff before commit); `autonomous` otherwise.
+
+**Human gates in the manifest:** probe run, deploy smoke, must-have reference run, final re-run, Circle run. **Outside the manifest:** Stellar CLI
+30.0.1 and `rustup target add wasm32v1-none` inside WSL (runsheet 0b/0d, before Step 2); Circle-faucet seeding of the #6 burner (preflight);
+web hosting, repo public flip and the DoraHacks submission (closing pass).
+
+**Calendar:** spec 2026-12-21; plans + manifest 2026-12-22; Step 1.5 2026-12-23 morning; build 2026-12-23 to 2026-12-27; cut triggers in
+section 2; freeze 2026-12-28 20:00 WAT.
+
+## 11. README and submission
+
+### 11.1 README schema
+
+`R2-contract-protocol v1 + event-overlay` (the contracts and the one-command run are the pitch; the web window is a viewer). Stamp on line 1:
+`<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->`. Resolved headings, in order:
+
+```
+# Afterhours
+## Demo
+## What it does
+## Quickstart
+## Built at Stellar Hacks: Full Orbit
+## Contract addresses
+## How it works
+## Security notes
+## Build & test
+## Deploy
+## Who it is for
+## How to run
+## Roadmap
+## License
+```
+
+`## Who it is for` and `## How to run` are the event overlay: the event requires a README covering "what it does, who it is for, and how to
+run it", with setup, environment variables (no secrets) and the one command in a "How to run" section.
+
+### 11.2 First screen
+
+Directly under the one-liner: "Testnet demo. Every fund, issuer, transfer agent, NAV publisher and dollar in this repo is a labelled mock
+(`MOCKFUND`, `TESTUSD`). Not audited, not production-ready." The novelty line says "an LP-funded, issuer-authorized exit desk", names Ballast and
+Firebreak as neighbours, and never says "first".
+
+### 11.3 `### LP risks` (inside `## Security notes`)
+
+1. **Issuer settlement:** a receivable counts at face value until `due_by`. If the issuer never settles, LPs lose it; before `mark_overdue`,
+   LPs who withdraw first are paid first. After `mark_overdue` the loss is shared pro rata; a late settlement restores it.
+2. **NAV-publisher trust:** one issuer feed is the authoritative source because a fund's NAV is struck by its administrator. Guards: staleness
+   (4 days in the demo), a per-read move bound (100 bps), and an operator re-anchor. A compromised publisher can still walk the price within the
+   bound. Production would cross-check RedStone's SEP-40 RWA feed (mainnet only; roadmap).
+3. **Clawback exposure:** the issuer can claw back the desk's inventory. Until #4 lands the books overstate inventory after a clawback; with #4,
+   `reconcile()` writes it down.
+4. **Immutability:** no upgrade path. A bug cannot be fixed in place; LPs would withdraw and redeploy.
+5. **Permissionless refill:** anyone can call `redeem_inventory`, which locks the current NAV; the worst case is LPs forgoing accrual between
+   strikes.
+6. **Mocks:** every party and asset in this repo is a testnet mock.
+
+### 11.4 Submission draft
+
+`docs/gates/submission-draft.md`, pre-filled from the brief and this spec. Build-time facts are `TBD-post-build:<what>`: the public repo URL,
+the reference-run contract IDs and tx hashes, the **live link (deployed read-only page, closing pass)**, and the Circle reference IDs (#6). The
+demo video is marked "optional, not produced (Step 2.5 skipped by strategy)", so the closing pass does not wait for it.
+
+## 12. Stack requirements (appended to the tollgate report at Stage 4)
+
+| Tool | Version the plans assume | Where | Probe |
+|---|---|---|---|
+| cargo / rustc | ≥ 1.91 (soroban-sdk 30.0.0 `rust-version`) | WSL | `wsl -e bash -lc 'cargo --version'` |
+| `wasm32v1-none` target | installed | WSL | `wsl -e bash -lc 'rustup target list --installed'` lists `wasm32v1-none` |
+| Stellar CLI | 30.0.1 | WSL | `wsl -e bash -lc 'stellar --version'` prints `stellar 30.0.1` |
+| Node | ≥ 22.12 | Windows | `node --version` |
+| npm | any recent | Windows | `npm --version` |
+
+## 13. Design decisions
+
+| # | Question | Answer | Source |
+|---|---|---|---|
+| 1 | Contract host and SDK | WSL + soroban-sdk 30.0.0 + Stellar CLI 30.0.1 | user, 2026-12-21 |
+| 2 | Which optionals to plan | #3 (web window), #4, #5, #6; items 1 and 2 cut | user, 2026-12-21 |
+| 3 | Web window status | Wanted, not optional; cut last, only as a last resort | user, 2026-12-21 |
+| 4 | Cut order and triggers | #5, #6, #4 after 12-25 20:00 WAT; consider the web window after 12-26 20:00 WAT | user, 2026-12-21 |
+| 5 | Architecture | Approach A: two small contracts + a shared types crate, internal books, non-transferable LP positions | user approved Section 1 |
+| 6 | NAV used by `settle` | The NAV stored at `redeem_inventory` time; `settle` never reads NAV | user amendment |
+| 7 | What LPs bear on non-settlement | Face value until `due_by`; then `mark_overdue` (permissionless) moves it out of LP value; a late settle restores it | derived; user asked for a definition |
+| 8 | Guards on `redeem_inventory` | All NAV guards plus `DeskNotAuthorized` | user amendment |
+| 9 | SEP-40 wording | "SEP-40-shaped subset", never "compliant" | user amendment |
+| 10 | `DeskParams` from TypeScript | Explicit `scvMap` of `scvSymbol` keys in byte order with `scvU32`/`scvU64` values; unit test + deploy-smoke read-back | user amendment; stellar-base 15.0.0 `scval.js` |
+| 11 | Pre-signed freeze beat | 600 s timebounds; source-account auth; any address-credential entry expires at latest + 720 ledgers; evidence gate asserts the desk-level `SellerNotAuthorized` | user amendment |
+| 12 | Keep a valid run for the README | Annotated tag `reference-musthave` on the must-have reference-run commit, before the final re-run | user amendment |
+| 13 | README schema | R2-contract-protocol v1 + event overlay | readme-schemas.md tie-breaker; event.md |
+| 14 | Authorization check | `try_authorized` on the fund SAC, anything but `Ok(Ok(true))` = not authorized | env-host 30.0.1 source |
+| 15 | Fee model | Flat `fee_bps`, set at construction, immutable | brief (utilization fee cut) |
+
+## 14. Risks
+
+1. **Stellar CLI 30.0.1 flags** (`stellar contract build --out-dir`, `--optimize`) were read from CLI 28.1.0's help; the wasm-build task's gate
+   catches a difference on day 1.
+2. **Failed-tx diagnostics:** if the testnet RPC returns no diagnostic events for a failed tx, the refusal is decoded by re-simulation and the
+   evidence says so (probe P5 decides which).
+3. **Testnet reset before judging:** contracts vanish; the README's committed evidence, the `reference-musthave` tag and the web snapshot remain,
+   and `npm run demo` redeploys from the committed wasm.
+4. **Executor familiarity with SDK 30:** the plans paste complete code checked against the 30.0.0 sources (`#[contractevent]`, `env.register`
+   with constructor args, `register_stellar_asset_contract_v2`, `IssuerFlags`, `MuxedAddress` in `transfer`).
