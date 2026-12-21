@@ -1338,7 +1338,7 @@
       "commit": "feat(desk): permissionless reconcile() writes inventory down after a clawback",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:2",
@@ -1375,7 +1375,7 @@
       "commit": "feat(desk): allowance-authorized redeem() with the Ballast Redeemer signature",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:3",

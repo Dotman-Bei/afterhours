@@ -41,3 +41,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | frontend-data:4 | 11c47a2 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 6 tests; verbatim |
 | frontend-data:5 | ad2c729 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 5 tests; verbatim |
 | demo:9 | 65f621b | top | human (user ran npm run demo -- --record) | n/a | HUMAN GATE run by user on testnet (evidence 2026-12-21 23:49 local); orchestrator gate re-run: EVIDENCE OK: 18 transactions, SellerNotAuthorized asserted; no S-keys; tagged reference-musthave |
+| (merge) | 1208d74 | - | - | - | optionals-contracts merged into main after reference-musthave (65f621b); cargo test --workspace on merged main: 13 binaries, 92 passed; optionals:1 + optionals:2 marked done |
