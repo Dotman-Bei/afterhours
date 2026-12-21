@@ -40,7 +40,7 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
   1. **Tokenized assets put to work in DeFi** (borrow against or exit a tokenized fund/treasury via Blend, Templar, Curve or AXIS). Ideas tab: "very little of it is used in DeFi". Fits the user's DeFi skill and Market fit (25). Risk: testnet may lack tokenized-asset liquidity; 0a must verify what exists on testnet, else this lane drops to a mock the README must admit.
   2. **Agents with limits** (smart-account budgets for agent payments over x402/MPP, or a Stellar CLI payer). Fits TypeScript and the fresh 2026 primitives. Risk: x402 paywalls are on the "already built" list, so only the policy/limits layer is novel.
   3. **Oracle safety / price guard** (median of Reflector, RedStone, Pyth, Chainlink with staleness checks; the "mild" idea). Highest Working-product certainty, small surface, strong Code-quality story, and it composes with lane 1 as a guard for a lending flow (the double-dip: one build that reads as "two mixtape tracks connected"). Risk: low novelty alone.
-- **Risk appetite: `safe-feasible`**, differentiated by lane choice and integration depth rather than a moonshot. Reasons: Working product (30) plus Code quality (20) are half the score and judges verify by cloning; ties break on Working product; the page itself says a sharp working mild project beats an unfinished moonshot; Soroban/Rust is outside the user's listed skills; 8 days. The user decides.
+- **Risk appetite: `safe-feasible` (SUPERSEDED, see "Guide review of the pack": now `novel-wow`).** Original text: differentiated by lane choice and integration depth rather than a moonshot. Reasons: Working product (30) plus Code quality (20) are half the score and judges verify by cloning; ties break on Working product; the page itself says a sharp working mild project beats an unfinished moonshot; Soroban/Rust is outside the user's listed skills; 8 days. The user decides.
 - **Sponsor depth for 0a.** Deep (addresses, testnet IDs, entry-point signatures, examples, gotchas): Stellar core + Soroban docs and Stellar CLI (28.x) · Scaffold Stellar and OpenZeppelin Stellar Contracts v0.8 · Smart Account Kit · Blend v2.1 · Templar · Reflector, RedStone, Pyth, Chainlink oracles · x402 and MPP on Stellar · Stellar Registry. Shallow: Curve, Sushi, AXIS, Zenex, DeFindex/Spectra, CCTP/Axelar/LayerZero, Confidential Tokens, Noir/RISC Zero verifiers, Varial wallet (needed for the demo path only), Stellar Skills / Raven MCP.
 - Mode: guided (first campaign on this machine for this event; autopilot only on the user's explicit ask).
 
@@ -48,7 +48,7 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
 | Step | Status | Artifact | Verification | Seat settings |
 |---|---|---|---|---|
 | guide boot | done | this runsheet, tollgate, repo | self | `claude-sonnet-5-5`, effort high |
-| 0a | pending | | | |
+| 0a | **done, verified 2026-12-21** | `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (commit `11b32ff`): INDEX, event, tracks, prior-art, 7 sponsor files | Guide review below | `claude-opus-5-5`, effort high |
 | 0 | pending | | | |
 | 1 | pending | | | |
 | 1.5 | pending (conditional) | | | |
@@ -56,13 +56,27 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
 | 2.5 | skipped | | | |
 | 3 preflight / closing | pending | | | |
 
+## Guide review of the pack (2026-12-21)
+- **Verified against the live page** (read independently before the pack existed): judging weights 30/25/25/20, tie-break, prize ladder ($10,000, ten places), deadline (page UTC+1 21:00 = 20:00 UTC = 21:00 WAT, also matched by the API `timeline_end`), submission requirements, "Already built (a lot)" list. All match. Rules §3–§9 captured verbatim, with the source, fetch date and confidence for each source in INDEX.md; gaps are named, not guessed.
+- **Rules that bind us:** repo must be **public** at the deadline (private today; Step 3 flip, consent-gated); only work after 2026-12-14 is scored (our repo started 2026-12-21, fine); hidden or misleading judge-targeted content disqualifies; winners pass Didit ID verification and file W-8BEN within 14 days; tax may be withheld; no mandated licence (recommend MIT or Apache-2.0).
+- **Eligibility is the user's self-confirmation.** Excluded: Cuba, Iran, North Korea, Syria, Russian-controlled Ukraine, comprehensively sanctioned places, listed persons, anywhere holding crypto is illegal or unlicensed; 18+; not an SDF/organiser/judge relative. The guide makes no determination.
+- **Plan changes forced by the pack:**
+  1. **Saturation.** Lane 2 (agent spending limits) and lane 3 (oracle price guard) as stand-alone products each have 10+ Full Orbit-period repos and a first-party or audited incumbent (OZ spending-limit policy; Templar's Halborn-audited median aggregator). Lane 1 (tokenized assets) is the least crowded, but Ballast already covers "borrow against" (Blend accepts tokenized funds as collateral). Open white space per the pack: the **exit/redemption** half, issuer-flag reality (auth-required, clawback), and Protocol-30-native features (muxed contract addresses, ML-DSA, shared executables). Lane shortlist revised accordingly; lanes 2 and 3 are demoted to "only as a component".
+  2. **Risk appetite revised to `novel-wow`** (was `safe-feasible`). Reason: the field is crowded (651 builds, past winners skew to a concrete buyer) and Innovation is judged against what exists, so a safe pick lands mid-pack. idea-forge's buildability wall still caps the swing, and the kickoff adds a scope rule (one end-to-end demo path, everything else cut). The user decides.
+  3. **Version conflict is smaller than it looks.** Event pins CLI 30.0.1 / soroban-sdk 30.0.0 / JS SDK 17.4.0. A contract on an older SDK uploads fine to a P30 network (only the reverse fails), so OZ v0.8 crates (soroban-sdk 28) are usable. But CLI 28.1.0 is on this machine and Bell features need CLI 30. **Recommendation: the user upgrades the Stellar CLI to 30.0.1 before Step 2** (the architect records the pin in the stack rows; the tollgate installs nothing).
+  4. **Gated dependencies must not be must-haves.** OZ Channels API key (x402 facilitator, relayer), Pyth subscription, Blend testnet token faucet (none found), RedStone SEP-40 (mainnet-only), OZ recipient guard (RC only, self-deploy). The kickoff tells idea-forge to avoid them as load-bearing parts of the demo path.
+- Pack gaps accepted: Blend v2.1 notes, Chainlink feed IDs, npm versions (check at build time), OZ "Agent Wallet" docs page, Registry contract IDs.
+
 ## Calendar fit (today 2026-12-21; deadline 2026-12-29 21:00 WAT)
 Roughly 8 days. Proposed schedule: 12-21 Step 0a + 0 · 12-22 Step 1 (+1.5) and gate preflight in parallel · 12-23 to 12-27 Step 2 build · 12-27 green or cut scope · 12-28 README, deploy, contract IDs/tx hashes, repo public flip · 12-29 morning submit, afternoon buffer. Fits only if idea-forge returns a must-have list of one demo path plus polish; if it returns more, re-run idea-forge with tighter inputs.
 
 ## Next action
-User opens a fresh session at `top` tier (`opus`), effort `high`, and pastes the Step 0a kickoff (handed over in the guide chat, 2026-12-21).
+User confirms eligibility and the risk-appetite call, opens a fresh session at `top` tier (`opus`), effort `max`, and pastes the Step 0 (idea-forge) kickoff handed over in the guide chat, 2026-12-21. Time box 75 minutes.
 
 ## Open blockers / decisions
+0. **Eligibility self-confirmation (user, before Step 0).** Not a blocker for generating a brief, but it must be settled before the build investment; Didit ID check and W-8BEN apply to any winner.
+0b. **Upgrade Stellar CLI 28.1.0 → 30.0.1** before Step 2 (user's call).
+0c. Optional keys (OZ Channels, Pyth) are the user's decision at Step 3 preflight only if the brief needs them.
 1. Kit branch drift (tollgate row 3): decide whether to merge `origin/main` into `seesaw-frontend` before Step 1.5 (frontend-taste exists only on this branch; main has 18 newer commits). Not a blocker for 0a/0.
 2. Official Rules unread: eligibility and prize-payment terms. Step 0a captures them; the guide reviews before green-lighting Step 0.
 3. Rows 7, 8 (inbox, Stellar wallet) are unprobed until Step 3.
