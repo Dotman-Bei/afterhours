@@ -1,0 +1,45 @@
+/* Visual source: docs/design/frontend-reference.md. Charcoal footer, legal small print, ghost wordmark. */
+.disclosure {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+}
+
+.disclosure .cell {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.disclosure__text {
+  max-width: 720px;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.disclosure__legal {
+  max-width: 720px;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--color-legal-on-dark);
+}
+
+.disclosure__ghost {
+  position: absolute;
+  bottom: -0.14em;
+  left: var(--space-cell-x);
+  font-size: clamp(120px, 22vw, 320px);
+  line-height: 1;
+  font-weight: var(--weight-label);
+  letter-spacing: -0.04em;
+  color: var(--color-ghost);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 899px) {
+  .disclosure {
+    min-height: 360px;
+  }
+}
