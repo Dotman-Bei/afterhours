@@ -1942,7 +1942,7 @@
       "commit": "feat(web-ui): assemble the exit window with the mocks disclosure footer",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:9",

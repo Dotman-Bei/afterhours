@@ -52,3 +52,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | frontend-ui:4 | 4a00c80 | standard | claude-sonnet-5-5 | high | gate 2/2 files, 6 tests re-run in main; verbatim; tokens only; executor skipped red-first step (code verbatim, accepted) |
 | frontend-ui:5 | 5c4b015 | standard | claude-sonnet-5-5 | high | gate 2/2 files, 5 tests re-run in main; verbatim; tokens only; executor skipped red-first step (code verbatim, accepted) |
 | frontend-ui:7 | fd31060 | standard | claude-sonnet-5-5 | high | gate 2/2 files, 4 tests re-run in main; verbatim; tokens only |
+| frontend-ui:8 | d35fc1a | standard | claude-sonnet-5-5 | high | full web suite 16/16 files, 60 tests re-run in main; verbatim; tokens only; red-first observed |
