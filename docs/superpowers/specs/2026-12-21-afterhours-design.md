@@ -87,8 +87,9 @@ first screen, the demo's banner and the web page all say so.
 **Repo layout (all paths are repo-relative; the repo root is the project clone):**
 
 ```
-.gitattributes            *.sh text eol=lf, *.wasm binary (git here has core.autocrlf=true)
-.gitignore                node_modules/, contracts/target/, web/node_modules/, web/dist/, .env
+.gitattributes            *.sh text eol=lf, SHA256SUMS text eol=lf, *.wasm binary (git here has core.autocrlf=true)
+.gitignore                node_modules/, web/node_modules/, web/dist/, contracts/target/, test_snapshots/, .env, .env.*, *.log
+.npmrc                    legacy-peer-deps=true (npm 10.9 rejects a peer range of vitest 4.1.12 / @types/node 22 otherwise)
 LICENSE                   Apache-2.0
 package.json              root Node package: client + probe + demo (scripts in section 7.1)
 package-lock.json
@@ -104,7 +105,7 @@ wasm/                     afterhours_nav_feed.wasm, afterhours_desk.wasm, SHA256
 deployments/              testnet.json (reference run), testnet-circle.json (#6)
 docs/probe/               sac-probe.json, sac-probe.md
 docs/evidence/            deploy-smoke.json, demo-run-testnet.md, demo-run-circle.md (#6)
-web/                      the exit window (W1): its own package.json, Vite + React + TypeScript
+web/                      the exit window (W1): its own package.json, package-lock.json and .npmrc; Vite + React + TypeScript
 ```
 
 ## 5. Contracts
@@ -156,7 +157,7 @@ Errors `NavFeedError`: `InvalidPrice = 1`, `InvalidDecimals = 2`. Event `NavSet 
 #[contracttype] pub struct DeskConfig { pub admin: Address, pub fund: Address, pub dollar: Address, pub nav_feed: Address,
                                         pub redemption_agent: Address, pub params: DeskParams, pub nav_decimals: u32 }
 #[contracttype] pub struct DeskState { pub cash: i128, pub inventory: i128, pub receivables: i128, pub overdue: i128,
-                                       pub lp_supply: i128, pub nav_anchor: Option<PriceData>, pub next_redemption_id: u64 }
+                                       pub lp_supply: i128, pub next_redemption_id: u64 }
 #[contracttype] pub struct Redemption { pub shares: i128, pub nav: i128, pub amount_due: i128, pub requested_at: u64,
                                         pub due_by: u64, pub overdue: bool }
 ```
@@ -168,7 +169,8 @@ cannot move the LP share price.
 **LP value:** `total_assets = cash + receivables + value(inventory at guarded NAV)`. `overdue` is excluded. When `inventory == 0`, no NAV read
 is needed, so LPs can still withdraw cash from a desk whose feed is stale.
 
-**Storage:** instance: `Config`, `State`. Persistent: `Lp(Address) -> i128`, `Redemption(u64) -> Redemption`. TTL: every state-changing call
+**Storage:** instance: `Config`, `State`, `NavAnchor -> PriceData` (its own key, absent until the first guarded read; see decision 19).
+Persistent: `Lp(Address) -> i128`, `Redemption(u64) -> Redemption`. TTL: every state-changing call
 extends the instance (contract + code) to 518,400 ledgers (about 30 days at 5 s) when below 501,120; persistent entries get the same
 extension on write.
 
@@ -176,7 +178,7 @@ extension on write.
 
 | Function | Auth | Rule (in this order) |
 |---|---|---|
-| `__constructor(env, admin, fund, dollar, nav_feed, redemption_agent, params: DeskParams)` | none | `ConfigInvalid` if `fee_bps > 1000`, `max_nav_change_bps == 0 or > 10000`, `max_nav_age == 0`, `max_settle_delay == 0`, `fund == dollar`, fund and dollar `decimals()` differ, or feed `decimals() > 18`. Stores `nav_decimals` from the feed. State starts at zero, `nav_anchor = None`, `next_redemption_id = 1` |
+| `__constructor(env, admin, fund, dollar, nav_feed, redemption_agent, params: DeskParams)` | none | `ConfigInvalid` if `fee_bps > 1000`, `max_nav_change_bps == 0 or > 10000`, `max_nav_age == 0`, `max_settle_delay == 0`, `fund == dollar`, fund and dollar `decimals()` differ, or feed `decimals() > 18`. Stores `nav_decimals` from the feed. State starts at zero with `next_redemption_id = 1`; no NAV anchor is stored |
 | `deposit(env, lp, amount, min_shares) -> i128` | `lp` | `amount <= 0` → `InvalidAmount`; if `inventory > 0` read guarded NAV; `shares = floor(amount × (lp_supply + 1) / (assets_up + 1))`; `shares == 0` → `ZeroOutput`; `shares < min_shares` → `SlippageExceeded`; books: `cash += amount`, `lp_supply += shares`, `Lp(lp) += shares`; pull `amount` of the dollar token from `lp`; emit `Deposit` |
 | `withdraw(env, lp, shares, min_out) -> i128` | `lp` | `shares <= 0` → `InvalidAmount`; `Lp(lp) < shares` → `InsufficientShares`; if `inventory > 0` read guarded NAV; `out = floor(shares × (assets_down + 1) / (lp_supply + 1))`; `out == 0` → `ZeroOutput`; `out < min_out` → `SlippageExceeded`; `out > cash` → `InsufficientCash`; books; pay `out` in the dollar token; emit `Withdraw` |
 | `exit(env, seller, shares, min_out) -> i128` | `seller` | `shares <= 0` → `InvalidAmount`; desk not authorized on the fund SAC → `DeskNotAuthorized`; seller not authorized → `SellerNotAuthorized`; guarded NAV; `payout = floor(shares × nav × (10000 − fee_bps) / (10^nav_decimals × 10000))`; `payout == 0` → `ZeroOutput`; `payout < min_out` → `SlippageExceeded`; `payout > cash` → `InsufficientCash`; books: `cash −= payout`, `inventory += shares`; pull `shares` of the fund token from `seller`; pay `payout` in the dollar token; emit `Exit` |
@@ -186,7 +188,7 @@ extension on write.
 | `accept_nav(env) -> PriceData` | `admin` | reads the feed; `NavUnavailable`, `NavInvalid`, `NavStale` apply; the move guard does not; sets `nav_anchor`; emits `NavAccepted` |
 | `quote_exit(env, shares) -> i128` | none | `exit`'s payout using the checked NAV, without updating the anchor (read-only) |
 | `total_assets(env) -> i128` | none | `assets_down` with the checked NAV (read-only) |
-| `config(env) -> DeskConfig`, `params(env) -> DeskParams`, `state(env) -> DeskState`, `lp_balance(env, lp) -> i128`, `redemption(env, id) -> Option<Redemption>` | none | views |
+| `config(env) -> DeskConfig`, `params(env) -> DeskParams`, `state(env) -> DeskState`, `lp_balance(env, lp) -> i128`, `redemption(env, id) -> Option<Redemption>`, `nav_anchor(env) -> Option<PriceData>` | none | views |
 
 **Authorization checks:** the desk calls `StellarAssetClient::try_authorized(addr)` on the fund SAC and treats anything other than
 `Ok(Ok(true))` as "not authorized". This maps a frozen holder **and** a holder with no trustline (whose `authorized` traps in the host) to the
@@ -287,7 +289,8 @@ Root `package.json`: `"type": "module"`, `"engines": { "node": ">=22.12" }`. Dep
 | `deploy:smoke:verify` | `tsx src/demo/verify-smoke.ts` | gate (offline) |
 | `demo` | `tsx src/demo/main.ts` | judges; `--record` writes the evidence files (human gate when recording) |
 | `evidence:verify` | `tsx src/demo/verify-evidence.ts` | gate (offline) |
-| `demo:circle` | `tsx src/demo/circle.ts` | optional #6, human gate |
+| `demo:circle` | `tsx src/demo/circle.ts` | optional #6, human gate (added by the optionals plan) |
+| `evidence:circle:verify` | `tsx src/demo/verify-circle.ts` | gate (offline), optional #6 |
 
 Environment variables (names only; none is needed for `npm run demo`): `AFTERHOURS_RPC_URL` (default the testnet RPC),
 `AFTERHOURS_FRIENDBOT_URL` (default `https://friendbot.stellar.org`), `AFTERHOURS_CIRCLE_LP_SECRET` (#6 only: the burner key seeded with
@@ -298,7 +301,8 @@ Circle USDC at preflight; never committed, never printed).
 - Config and formatting: network constants, 7-decimal amount formatting and parsing on `bigint`, stellar.expert links
   (`https://stellar.expert/explorer/testnet/{tx|contract|account}/<id>`).
 - RPC: build → `prepareTransaction` → sign → `sendTransaction` → `pollTransaction`; read-only simulation for views; a **prepare-now,
-  submit-later** path for the pre-signed beat (section 7.3).
+  submit-later** path for the pre-signed beat (section 7.4). Every `TxOutcome` carries the contract events of the transaction
+  (`TransactionMeta` v4 `operations[].events`), which is how the client reads `Exit` events.
 - Contract-error decoding: parse `Error(Contract, #N)` from simulation errors and from a failed transaction's diagnostic events; when the
   failed tx carries none, re-simulate the same invocation and record `source: "resimulation"`.
 - Classic ops: issuer flags as **three `setOptions` ops** (one flag each, so no cast is needed against the `AuthFlag` union type);
@@ -308,11 +312,14 @@ Circle USDC at preflight; never committed, never printed).
 
 ### 7.3 `DeskParams` encoding (verified 2026-12-21)
 
-`nativeToScVal` on a plain object turns keys into `scvString` unless every key carries a type hint, and it orders keys with `localeCompare`,
-not by bytes. A `#[contracttype]` struct needs an `scvMap` whose keys are `scvSymbol` in ascending byte order with exactly typed values. So the
-client builds `DeskParams` explicitly:
+`@stellar/stellar-sdk` 17.4.0 has its own XDR layer (it no longer re-exports stellar-base). Its `nativeToScVal` on a plain object sorts map
+keys by bytes but still emits `scvString` keys unless every key carries a type hint, and it picks integer widths from the value. A
+`#[contracttype]` struct needs an `scvMap` whose keys are `scvSymbol` in ascending byte order with exactly typed values. So the client builds
+`DeskParams` explicitly:
 `scvMap([fee_bps: scvU32, max_nav_age: scvU64, max_nav_change_bps: scvU32, max_settle_delay: scvU64])`, keys as `scvSymbol` in that
-(byte-ascending) order. A unit test asserts the key types, key order and value types. The **deploy smoke** (human gate, before the story is
+(byte-ascending) order. A unit test asserts the key types, key order and value types, and a golden test compares the encoding byte for byte
+with the XDR that soroban-sdk 30.0.0 prints for the same struct (also for `DeskState`, `DeskConfig`, a Stellar `Asset`, `Option<PriceData>`
+and the `Exit` event). The **deploy smoke** (human gate, before the story is
 built) deploys a feed and a desk on testnet from TypeScript, reads `params()` and `config()` back from the contract, and fails unless they match
 what was sent; the gate prints `DEPLOY SMOKE OK: DeskParams round-trip`. Every demo run repeats that read-back right after deploying and stops
 on a mismatch.
@@ -324,8 +331,9 @@ publisher and dollar is a labelled mock; not audited, not production-ready.
 
 1. **Setup (mocks):** Friendbot funds seven fresh roles (operator, issuer, dollar issuer, LP, holders A, B, C). The issuer sets
    `AUTH_REQUIRED | AUTH_REVOCABLE | AUTH_CLAWBACK_ENABLED` **before any trustline exists**. SACs are created for `MOCKFUND` and `TESTUSD`.
-   Holders and the LP add trustlines; the issuer authorizes the holders and pays each 10,000 MOCKFUND (C gets 2,000); the dollar issuer pays the
-   LP 25,000 TESTUSD.
+   Holders and the LP add trustlines; the issuer authorizes the holders and pays each 10,000 MOCKFUND (C gets 2,000); the LP, the fund issuer
+   and the holders add TESTUSD trustlines; the dollar issuer pays the LP 25,000 TESTUSD and the fund issuer, who is also the redemption agent,
+   20,000 TESTUSD to settle with.
 2. **Deploy:** upload the committed wasm if missing; deploy the feed (issuer as admin, 7 decimals); the issuer pushes NAV 1.0000000; deploy the
    desk with fee 10 bps, max NAV age 345,600 s, max move 100 bps, settle delay 604,800 s; read `params()` back; **the issuer authorizes the desk**
    (`set_authorized(desk, true)`).
@@ -430,8 +438,9 @@ authorization panel). There is no state in which the page shows nothing: the sna
 `AFTERHOURS_WEB_BASE` (default `/`; for a GitHub Pages project site, `/afterhours/`). The live link is published at the gate-concierge closing
 pass (consent-gated) and is `TBD-post-build` until then.
 
-**Data layer (planned by the architect in `frontend-data`):** `web/package.json` (Vite, React, TypeScript, Vitest, `@stellar/stellar-sdk`
-17.4.0); `web/src/data/` types, snapshot loader, live readers (simulated view calls, `getLedgerEntries` instance check, `getEvents` with
+**Data layer (planned by the architect in `frontend-data`):** `web/package.json` (Vite 8.4.5, React 19.3.1, TypeScript 5.9.3, Vitest 4.1.12,
+jsdom 31.3.0, `@stellar/stellar-sdk` 17.4.0; `engines.node >= 22.22.2`, which jsdom 31.3.0 requires). Data tests run in vitest's node
+environment because the SDK's XDR checks reject jsdom's `Uint8Array` (another realm); React tests opt into jsdom per file; `web/src/data/` types, snapshot loader, live readers (simulated view calls, `getLedgerEntries` instance check, `getEvents` with
 retention handling), a view-model composer that picks the source per panel and computes the derived values; `web/src/hooks/` a polling hook
 exposing the view model plus loading, error and refresh. No markup, layout or styling: the frontend-ui tasks are written at Step 1.5.
 
@@ -439,16 +448,25 @@ exposing the view model plus loading, error and refresh. No markup, layout or st
 
 Every task's gate step carries a `Where:` line.
 
-- **WSL** (contracts): launched from the Windows repo root as `wsl -e bash -l contracts/wsl.sh <command>`. Verified 2026-12-21: `wsl -e` starts in
-  the Windows working directory (`/mnt/c/...`), and a login shell puts cargo on `PATH`. `contracts/wsl.sh` changes into `contracts/` and sets
-  `CARGO_TARGET_DIR` to `$HOME/.cache/afterhours-target` (a Linux-native, shared target directory: building on `/mnt/c` is slow and parallel
-  worktrees would each rebuild from scratch). `.gitattributes` keeps `*.sh` at LF because `core.autocrlf=true` here.
+- **WSL** (contracts): launched from the Windows repo root (PowerShell or Git Bash) as `wsl -e bash -lc 'bash contracts/wsl.sh <command>'`.
+  Verified 2026-12-21: `wsl -e` starts in the Windows working directory (`/mnt/c/...`), and the login shell (`-l`) puts cargo and `stellar` on
+  `PATH`. `contracts/wsl.sh` changes into `contracts/` and sets `CARGO_TARGET_DIR=$HOME/.cache/afterhours-target` (a Linux-native, shared
+  target directory: building on `/mnt/c` is slow and parallel worktrees would each rebuild from scratch) and **`CARGO_BUILD_JOBS=2`**: WSL here
+  has about 7.8 GB of RAM and 8 cores, and a parallel build was OOM-killed once; no command raises it. `.gitattributes` keeps `*.sh` at LF
+  because `core.autocrlf=true` here. The exact gate forms:
+  - a test gate: `wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test exit'` → `test result: ok. 15 passed`;
+  - the wasm gate: `wsl -e bash -lc 'bash contracts/wsl.sh bash build-wasm.sh --check'` → `WASM OK: rebuild matches wasm/SHA256SUMS`;
+  - the full suite (a step, not a gate): `wsl -e bash -lc 'bash contracts/wsl.sh cargo test --workspace'`.
   - Unit tests: `cargo test -p <crate> <filter>` against the real host SAC (`register_stellar_asset_contract_v2` with `IssuerFlags`
     `RequiredFlag`, `RevocableFlag`, `ClawbackEnabledFlag`), the real nav-feed, and `env.ledger()` time control.
   - Property tests (`proptest = "1.12.0"`, dev-dependency): the pure-math suite runs 2,000 cases per property (I1 to I4); the contract-sequence
     suite runs 64 cases of up to 12 steps (I5, I6). Failure persistence is **off** (`failure_persistence: None`), so a failing run writes no files
     outside the task's `Files:`.
-  - The wasm build (`contracts/build-wasm.sh`, the only gate that needs the `stellar` CLI) rebuilds and checks `wasm/SHA256SUMS`.
+  - The wasm build (`contracts/build-wasm.sh`, the only gate that needs the `stellar` CLI) checks `stellar --version` is 30.0.1, runs
+    `stellar contract build --locked --optimize=false --out-dir <temp dir>`, and either records `wasm/SHA256SUMS` (no argument) or compares the
+    rebuild byte for byte with the committed files (`--check`). `--optimize=false` because the optimizer's output depends on how the CLI binary
+    was built, so a committed hash would depend on the machine; the unoptimized release build (`opt-level = "z"`, LTO) is deterministic:
+    verified 2026-12-21 from two checkout paths (desk 24,035 B, nav-feed 5,331 B).
 - **Windows** (client, demo, web): `npx vitest run <file>` at the repo root; `npm --prefix web run test -- <file>` for the web package;
   `npx tsc -p tsconfig.json` for type checks. Offline unit tests inject fakes for the RPC server and `fetch`; no test touches the network.
 - **Drift guard:** a vitest test parses `contracts/desk/src/errors.rs` and checks the TypeScript error-name map matches it code for code.
@@ -471,7 +489,9 @@ Every task's gate step carries a `Where:` line.
 demo story. `contracts` starts in parallel (workspace, sep40, nav-feed, math, property tests); desk `exit` and `redeem_inventory` depend on the
 probe run. `contracts` wasm build → `demo` stack deploy → **deploy smoke (human)** → story → recorder → **must-have reference run (human)** →
 README. `frontend-data` depends on the recorder (the snapshot schema). `optionals` depend only on must-have tasks; each optional's tasks are
-independent of the others until the final wasm rebuild and the final re-run.
+independent of the others until the final wasm rebuild and the final re-run. Optionals plan order: #4 `reconcile`, #5 `redeem`, wasm rebuild,
+final re-run (human), README re-fill, #6 script, Circle run (human), README additions for #6 and #5. The plan header spells out what each cut
+removes; only cutting #5 edits a surviving task (the wasm rebuild drops its `optionals:2` dependency).
 
 **Effort and model tier policy:** the desk's `exit` path is `xhigh` (tier `top`); desk math, NAV guard, deposit/withdraw,
 redeem/settle/overdue, both property-test suites and optional #5 are `high`, tier `top` (security-sensitive); `nav-feed` is `medium`, tier `top`;
@@ -546,16 +566,18 @@ demo video is marked "optional, not produced (Step 2.5 skipped by strategy)", so
 
 ## 12. Stack requirements (appended to the tollgate report at Stage 4)
 
-| Tool | Version the plans assume | Where | Probe |
-|---|---|---|---|
-| cargo / rustc | ≥ 1.91 (soroban-sdk 30.0.0 `rust-version`) | WSL | `wsl -e bash -lc 'cargo --version'` |
-| `wasm32v1-none` target | installed | WSL | `wsl -e bash -lc 'rustup target list --installed'` lists `wasm32v1-none` |
-| Stellar CLI | 30.0.1 | WSL | `wsl -e bash -lc 'stellar --version'` prints `stellar 30.0.1` |
+| Tool | Version the plans assume | Where | Probe | 2026-12-21 |
+|---|---|---|---|---|
+| cargo / rustc | ≥ 1.91 (soroban-sdk 30.0.0 `rust-version`) | WSL | `wsl -e bash -lc 'cargo --version'` | 1.100.1 |
+| `wasm32v1-none` target | installed | WSL | `wsl -e bash -lc 'rustup target list --installed'` lists `wasm32v1-none` | installed |
+| Stellar CLI | 30.0.1 | WSL | `wsl -e bash -lc 'stellar --version'` prints `stellar 30.0.1` | 30.0.1 (stellar-xdr 30.0.0) |
+| Cargo build jobs | 2 | WSL | `contracts/wsl.sh` exports `CARGO_BUILD_JOBS=2` (7.8 GB RAM) | n/a |
+| Node | ≥ 22.12 (root); ≥ 22.22.2 (web, jsdom 31.3.0) | Windows | `node --version` | 22.23.4 |
+| npm | 10.x, with `legacy-peer-deps=true` from the committed `.npmrc` | Windows | `npm --version` | 10.9.9 |
 
-Both WSL rows below the cargo row (`wasm32v1-none`, Stellar CLI 30.0.1) were **not installed** when probed on 2026-12-21: the user installs them
-before Step 2 (runsheet 0b/0d); the orchestrator's boot re-probes them and stops on a FAIL.
-| Node | ≥ 22.12 | Windows | `node --version` |
-| npm | any recent | Windows | `npm --version` |
+The guide installed the two WSL rows that were missing at the first probe (`wasm32v1-none`, Stellar CLI 30.0.1) and verified them on
+2026-12-21 with a scratch soroban-sdk 30.0.0 crate (`cargo test` and `stellar contract build`). The orchestrator's boot re-probes every row
+and stops on a FAIL.
 
 ## 13. Design decisions
 
@@ -570,7 +592,7 @@ before Step 2 (runsheet 0b/0d); the orchestrator's boot re-probes them and stops
 | 7 | What LPs bear on non-settlement | Face value until `due_by`; then `mark_overdue` (permissionless) moves it out of LP value; a late settle restores it | derived; user asked for a definition |
 | 8 | Guards on `redeem_inventory` | All NAV guards plus `DeskNotAuthorized` | user amendment |
 | 9 | SEP-40 wording | "SEP-40-shaped subset", never "compliant" | user amendment |
-| 10 | `DeskParams` from TypeScript | Explicit `scvMap` of `scvSymbol` keys in byte order with `scvU32`/`scvU64` values; unit test + deploy-smoke read-back | user amendment; stellar-base 15.0.0 `scval.js` |
+| 10 | `DeskParams` from TypeScript | Explicit `scvMap` of `scvSymbol` keys in byte order with `scvU32`/`scvU64` values; unit test, golden XDR test, deploy-smoke read-back | user amendment; `@stellar/stellar-sdk` 17.4.0 XDR layer, soroban-sdk 30.0.0 XDR |
 | 11 | Pre-signed freeze beat | 600 s timebounds; source-account auth; any address-credential entry expires at latest + 720 ledgers; evidence gate asserts the desk-level `SellerNotAuthorized` | user amendment |
 | 12 | Keep a valid run for the README | Annotated tag `reference-musthave` on the must-have reference-run commit, before the final re-run | user amendment |
 | 13 | README schema | R2-contract-protocol v1 + event overlay | readme-schemas.md tie-breaker; event.md |
@@ -579,11 +601,15 @@ before Step 2 (runsheet 0b/0d); the orchestrator's boot re-probes them and stops
 | 16 | Review mode | `checkpoint` only for nav-feed, deposit/withdraw, exit, redeem/settle/overdue, #5, #4; everything else autonomous | user, 2026-12-21 |
 | 17 | Step 1.5 timing | Immediately after plans + manifest (2026-12-22 evening), parallel with preflight | user, 2026-12-21 |
 | 18 | Web base path | Vite `base` from `AFTERHOURS_WEB_BASE`, default `/` | user, 2026-12-21 |
+| 19 | Where the NAV anchor lives | Its own instance key `NavAnchor` with a `nav_anchor()` view, not a `DeskState` field: an `Option<PriceData>` inside a `#[contracttype]` struct does not build with the testutils feature | architect, verified against soroban-sdk 30.0.0 |
+| 20 | Release wasm build | `stellar contract build --locked --optimize=false --out-dir`; the hash is checked by rebuilding | architect; CLI 30.0.1 help, verified build |
 
 ## 14. Risks
 
-1. **Stellar CLI 30.0.1 flags** (`stellar contract build --out-dir`, `--optimize`) were read from CLI 28.1.0's help; the wasm-build task's gate
-   catches a difference on day 1.
+1. **Stellar CLI 30.0.1 flags: closed 2026-12-21.** The guide confirmed CLI 30.0.1's `stellar contract build` flags on the live machine
+   (`--out-dir`, `--optimize[=false]`, `--manifest-path`, `--package`, `--profile`, `--locked`, `--features`, `--meta`,
+   `--print-commands-only`, container options, and a new `build archive` subcommand). `build-wasm.sh` uses `--locked --optimize=false
+   --out-dir`, and the architect built both crates with it in WSL and rebuilt them byte-identical from a second checkout path. The gate stays.
 2. **Failed-tx diagnostics:** if the testnet RPC returns no diagnostic events for a failed tx, the refusal is decoded by re-simulation and the
    evidence says so (probe P5 decides which).
 3. **Testnet reset before judging:** contracts vanish; the README's committed evidence, the `reference-musthave` tag and the web snapshot remain,

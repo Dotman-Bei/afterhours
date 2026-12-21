@@ -1,0 +1,1623 @@
+{
+  "project": "afterhours",
+  "spec": "docs/superpowers/specs/2026-12-21-afterhours-design.md",
+  "subsystems": [
+    "client",
+    "contracts",
+    "demo",
+    "frontend-data",
+    "optionals"
+  ],
+  "tasks": [
+    {
+      "id": "client:1",
+      "subsystem": "client",
+      "title": "Repository scaffold: Node package, TypeScript, vitest, license",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          ".gitattributes",
+          ".gitignore",
+          ".npmrc",
+          "LICENSE",
+          "package.json",
+          "package-lock.json",
+          "tsconfig.json",
+          "vitest.config.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/smoke.test.ts",
+          "test/typecheck.test.ts"
+        ]
+      },
+      "provides": [
+        "npx vitest run <files> test/typecheck.test.ts",
+        "tsc -p tsconfig.json (strict, noUncheckedIndexedAccess)"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npx vitest run test/smoke.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "chore: scaffold Node 22 package with pinned Stellar SDK 17.4.0, vitest and Apache-2.0 license",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "client:2",
+      "subsystem": "client",
+      "title": "Chain config, amount formatting and ScVal helpers",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [
+        "client:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "src/chain/config.ts",
+          "src/chain/format.ts",
+          "src/chain/values.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/chain/format.test.ts",
+          "test/chain/values.test.ts"
+        ]
+      },
+      "provides": [
+        "loadConfig(env?: Record<string, string | undefined>): ChainConfig",
+        "formatAmount(units: bigint, decimals?: number): string",
+        "explorerLink(kind: \"tx\" | \"contract\" | \"account\", id: string): string",
+        "structOf(value: xdr.ScVal): Map<string, xdr.ScVal>",
+        "i128Val(value: bigint): xdr.ScVal"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npx vitest run test/chain/format.test.ts test/chain/values.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "feat(client): testnet config, 7-decimal amount formatting and ScVal helpers",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "client:3",
+      "subsystem": "client",
+      "title": "Contract error and event decoding",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [
+        "client:2"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "src/chain/contract-errors.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/chain/contract-errors.test.ts"
+        ]
+      },
+      "provides": [
+        "contractErrorFromDiagnostics(events: readonly xdr.DiagnosticEvent[], contractId?: string): number | undefined",
+        "contractEventsOf(response: { resultMetaXdr?: xdr.TransactionMeta }): xdr.ContractEvent[]"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npx vitest run test/chain/contract-errors.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(client): decode Soroban contract errors and v4 contract events",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "client:4",
+      "subsystem": "client",
+      "title": "RPC layer: build, simulate, sign, submit, poll, explain failures",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [
+        "client:3"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "src/chain/rpc.ts",
+          "test/support/fake-rpc.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/chain/rpc.test.ts"
+        ]
+      },
+      "provides": [
+        "invoke(server: RpcLike, networkPassphrase: string, signer: Keypair, call: ContractCall): Promise<TxOutcome>",
+        "simulateRead(server, networkPassphrase: string, call: ContractCall, source?: string): Promise<xdr.ScVal>",
+        "prepareSigned(server, networkPassphrase, signer: Keypair, operation: xdr.Operation, label: string, options?: { timeoutSeconds?: number; authValidLedgers?: number }): Promise<Transaction>",
+        "interface TxOutcome { hash, status, ledger, ..., events: xdr.ContractEvent[] }"
+      ],
+      "requires": [
+        "contractErrorFromDiagnostics(events: readonly xdr.DiagnosticEvent[], contractId?: string): number | undefined",
+        "contractEventsOf(response: { resultMetaXdr?: xdr.TransactionMeta }): xdr.ContractEvent[]"
+      ],
+      "gate": {
+        "run": "npx vitest run test/chain/rpc.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(client): Soroban RPC submit/poll with contract-error explanation and pre-signed transactions",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "client:5",
+      "subsystem": "client",
+      "title": "Classic operations and Friendbot",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [
+        "client:2"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "src/chain/classic.ts",
+          "src/chain/friendbot.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/chain/classic.test.ts"
+        ]
+      },
+      "provides": [
+        "issuerFlagOps(issuer: string): xdr.Operation[]",
+        "authorizeOp(issuer: string, trustor: string, asset: Asset, authorized: boolean): xdr.Operation",
+        "fundAccount(fetchFn: FetchLike, friendbotUrl: string, address: string, options?: FundOptions): Promise<\"funded\" | \"already-funded\">"
+      ],
+      "requires": [
+        "formatAmount(units: bigint, decimals?: number): string"
+      ],
+      "gate": {
+        "run": "npx vitest run test/chain/classic.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(client): issuer flag, trustline, authorization and payment ops; Friendbot funding",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "client:6",
+      "subsystem": "client",
+      "title": "Wasm upload and contract deployment",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [
+        "client:4"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "src/chain/deploy.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/chain/deploy.test.ts"
+        ]
+      },
+      "provides": [
+        "ensureWasm(server: RpcLike, networkPassphrase: string, signer: Keypair, wasm: Uint8Array): Promise<{ hash: string; uploaded: boolean; outcome?: TxOutcome }>",
+        "deployContract(server: RpcLike, networkPassphrase: string, signer: Keypair, wasmHash: string, constructorArgs: xdr.ScVal[], salt?: Uint8Array): Promise<{ contractId: string; outcome: TxOutcome }>",
+        "deployAssetContract(server: RpcLike, networkPassphrase: string, signer: Keypair, asset: Asset): Promise<{ contractId: string; outcome?: TxOutcome }>"
+      ],
+      "requires": [
+        "invoke(server: RpcLike, networkPassphrase: string, signer: Keypair, call: ContractCall): Promise<TxOutcome>"
+      ],
+      "gate": {
+        "run": "npx vitest run test/chain/deploy.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(client): idempotent wasm upload, contract deploy with constructor args, SAC deploy",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "client:7",
+      "subsystem": "client",
+      "title": "SAC authorization probe script and verifier",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [
+        "client:4",
+        "client:5",
+        "client:6"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "src/probe/report.ts",
+          "src/probe/probe.ts",
+          "src/probe/verify.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/probe/report.test.ts"
+        ]
+      },
+      "provides": [
+        "npm run probe (writes docs/probe/sac-probe.json and docs/probe/sac-probe.md); npm run probe:verify prints PROBE OK: 5/5 confirmed"
+      ],
+      "requires": [
+        "issuerFlagOps(issuer: string): xdr.Operation[]",
+        "authorizeOp(issuer: string, trustor: string, asset: Asset, authorized: boolean): xdr.Operation",
+        "fundAccount(fetchFn: FetchLike, friendbotUrl: string, address: string, options?: FundOptions): Promise<\"funded\" | \"already-funded\">",
+        "deployAssetContract(server: RpcLike, networkPassphrase: string, signer: Keypair, asset: Asset): Promise<{ contractId: string; outcome?: TxOutcome }>",
+        "prepareSigned(server, networkPassphrase, signer: Keypair, operation: xdr.Operation, label: string, options?: { timeoutSeconds?: number; authValidLedgers?: number }): Promise<Transaction>"
+      ],
+      "gate": {
+        "run": "npx vitest run test/probe/report.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(probe): testnet probe of SAC authorization, clawback, burn, classic flags and pre-signed freeze",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "client:8",
+      "subsystem": "client",
+      "title": "Run the probe on testnet and commit its output (human gate)",
+      "plan": "docs/superpowers/plans/2026-12-21-client.md",
+      "depends_on": [
+        "client:7"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/probe/sac-probe.json",
+          "docs/probe/sac-probe.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "docs/probe/sac-probe.json: P1-P5 confirmed on testnet (SAC authorization of a contract address, clawback, transfer-to-issuer burn, classic flag ops, pre-signed tx fails after a freeze)"
+      ],
+      "requires": [
+        "npm run probe (writes docs/probe/sac-probe.json and docs/probe/sac-probe.md); npm run probe:verify prints PROBE OK: 5/5 confirmed"
+      ],
+      "gate": {
+        "run": "npm run probe:verify",
+        "expect": "PROBE OK: 5/5 confirmed"
+      },
+      "commit": "docs(probe): testnet SAC/SDK probe output, 5/5 confirmed",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:1",
+      "subsystem": "contracts",
+      "title": "Cargo workspace, WSL runner and the SEP-40 type crate",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "client:1"
+      ],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "contracts/Cargo.toml",
+          "contracts/Cargo.lock",
+          "contracts/wsl.sh",
+          "contracts/sep40/Cargo.toml",
+          "contracts/sep40/src/lib.rs"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "enum Asset { Stellar(Address), Other(Symbol) }",
+        "struct PriceData { price: i128, timestamp: u64 }",
+        "trait PriceFeed { fn decimals(env: Env) -> u32; fn lastprice(env: Env, asset: Asset) -> Option<PriceData>; } (client: PriceFeedClient)"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-sep40'",
+        "expect": "test result: ok. 2 passed"
+      },
+      "commit": "feat(contracts): cargo workspace on soroban-sdk 30.0.0, WSL runner, SEP-40 types",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:2",
+      "subsystem": "contracts",
+      "title": "NAV feed contract (issuer-pushed, SEP-40-shaped subset)",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/nav-feed/Cargo.toml",
+          "contracts/nav-feed/src/lib.rs"
+        ],
+        "modify": [
+          "contracts/Cargo.toml",
+          "contracts/Cargo.lock"
+        ],
+        "test": [
+          "contracts/nav-feed/tests/nav_feed.rs"
+        ]
+      },
+      "provides": [
+        "NavFeed::__constructor(admin: Address, asset: Address, decimals: u32) -> Result<(), NavFeedError>",
+        "NavFeed::set_nav(price: i128) -> Result<PriceData, NavFeedError>",
+        "NavFeed::lastprice(asset: Asset) -> Option<PriceData>"
+      ],
+      "requires": [
+        "enum Asset { Stellar(Address), Other(Symbol) }",
+        "struct PriceData { price: i128, timestamp: u64 }"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-nav-feed --test nav_feed'",
+        "expect": "test result: ok. 7 passed"
+      },
+      "commit": "feat(nav-feed): issuer-pushed NAV feed, SEP-40-shaped subset",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:3",
+      "subsystem": "contracts",
+      "title": "Desk scaffold: types, errors, events, storage, constructor and views",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:2"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/Cargo.toml",
+          "contracts/desk/src/lib.rs",
+          "contracts/desk/src/errors.rs",
+          "contracts/desk/src/events.rs",
+          "contracts/desk/src/types.rs",
+          "contracts/desk/src/storage.rs",
+          "contracts/desk/src/init.rs"
+        ],
+        "modify": [
+          "contracts/Cargo.toml",
+          "contracts/Cargo.lock"
+        ],
+        "test": [
+          "contracts/desk/tests/common/mod.rs",
+          "contracts/desk/tests/init.rs"
+        ]
+      },
+      "provides": [
+        "Desk::__constructor(admin: Address, fund: Address, dollar: Address, nav_feed: Address, redemption_agent: Address, params: DeskParams) -> Result<(), DeskError>",
+        "struct DeskParams { fee_bps: u32, max_nav_age: u64, max_nav_change_bps: u32, max_settle_delay: u64 }",
+        "Desk::config() -> DeskConfig; Desk::params() -> DeskParams; Desk::state() -> DeskState; Desk::lp_balance(lp: Address) -> i128; Desk::redemption(id: u64) -> Option<Redemption>",
+        "enum DeskError: #[contracterror] codes 1-17 in contracts/desk/src/errors.rs"
+      ],
+      "requires": [
+        "NavFeed::__constructor(admin: Address, asset: Address, decimals: u32) -> Result<(), NavFeedError>",
+        "NavFeed::set_nav(price: i128) -> Result<PriceData, NavFeedError>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test init'",
+        "expect": "test result: ok. 11 passed"
+      },
+      "commit": "feat(desk): constructor with parameter validation, storage, events and read views",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:4",
+      "subsystem": "contracts",
+      "title": "Desk math: rounding toward the desk",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:3"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/src/math.rs"
+        ],
+        "modify": [
+          "contracts/desk/src/lib.rs"
+        ],
+        "test": []
+      },
+      "provides": [
+        "math::exit_payout(shares: i128, nav: i128, decimals: u32, fee_bps: u32) -> Option<i128>; math::amount_due(shares: i128, nav: i128, decimals: u32) -> Option<i128>; math::value_floor(shares: i128, nav: i128, decimals: u32) -> Option<i128>; math::shares_for_deposit(amount: i128, supply: i128, assets: i128) -> Option<i128>; math::assets_for_shares(shares: i128, assets: i128, supply: i128) -> Option<i128>"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --lib'",
+        "expect": "test result: ok. 8 passed"
+      },
+      "commit": "feat(desk): checked mul-div math, exit payout, amount due, LP share conversion, NAV move bound",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:5",
+      "subsystem": "contracts",
+      "title": "Property tests for the desk math (invariants I1-I4)",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:4"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "contracts/Cargo.toml",
+          "contracts/desk/Cargo.toml",
+          "contracts/Cargo.lock"
+        ],
+        "test": [
+          "contracts/desk/tests/math_props.rs"
+        ]
+      },
+      "provides": [],
+      "requires": [
+        "math::exit_payout(shares: i128, nav: i128, decimals: u32, fee_bps: u32) -> Option<i128>; math::amount_due(shares: i128, nav: i128, decimals: u32) -> Option<i128>; math::value_floor(shares: i128, nav: i128, decimals: u32) -> Option<i128>; math::shares_for_deposit(amount: i128, supply: i128, assets: i128) -> Option<i128>; math::assets_for_shares(shares: i128, assets: i128, supply: i128) -> Option<i128>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test math_props'",
+        "expect": "test result: ok. 5 passed"
+      },
+      "commit": "test(desk): proptest invariants I1-I4 for payout, amount due and LP share conversion",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:6",
+      "subsystem": "contracts",
+      "title": "Guarded NAV: stale, invalid and moved-price refusals, accept_nav, quote and total assets",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:1",
+        "contracts:4",
+        "contracts:5"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/src/nav.rs"
+        ],
+        "modify": [
+          "contracts/desk/src/lib.rs"
+        ],
+        "test": [
+          "contracts/desk/tests/nav_guard.rs"
+        ]
+      },
+      "provides": [
+        "Desk::accept_nav() -> Result<PriceData, DeskError>; Desk::nav_anchor() -> Option<PriceData>; Desk::quote_exit(shares: i128) -> Result<i128, DeskError>; Desk::total_assets() -> Result<i128, DeskError>"
+      ],
+      "requires": [
+        "trait PriceFeed { fn decimals(env: Env) -> u32; fn lastprice(env: Env, asset: Asset) -> Option<PriceData>; } (client: PriceFeedClient)",
+        "math::exit_payout(shares: i128, nav: i128, decimals: u32, fee_bps: u32) -> Option<i128>; math::amount_due(shares: i128, nav: i128, decimals: u32) -> Option<i128>; math::value_floor(shares: i128, nav: i128, decimals: u32) -> Option<i128>; math::shares_for_deposit(amount: i128, supply: i128, assets: i128) -> Option<i128>; math::assets_for_shares(shares: i128, assets: i128, supply: i128) -> Option<i128>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test nav_guard'",
+        "expect": "test result: ok. 12 passed"
+      },
+      "commit": "feat(desk): guarded NAV read, operator accept_nav, quote_exit and total_assets",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:7",
+      "subsystem": "contracts",
+      "title": "LP deposit and withdraw",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:6"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/src/lp.rs"
+        ],
+        "modify": [
+          "contracts/desk/src/lib.rs"
+        ],
+        "test": [
+          "contracts/desk/tests/lp.rs"
+        ]
+      },
+      "provides": [
+        "Desk::deposit(lp: Address, amount: i128, min_shares: i128) -> Result<i128, DeskError>; Desk::withdraw(lp: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>"
+      ],
+      "requires": [
+        "Desk::accept_nav() -> Result<PriceData, DeskError>; Desk::nav_anchor() -> Option<PriceData>; Desk::quote_exit(shares: i128) -> Result<i128, DeskError>; Desk::total_assets() -> Result<i128, DeskError>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test lp'",
+        "expect": "test result: ok. 10 passed"
+      },
+      "commit": "feat(desk): LP deposit and withdraw at the guarded share price",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:8",
+      "subsystem": "contracts",
+      "title": "Exit: the holder sells fund shares for dollars",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:7",
+        "client:8"
+      ],
+      "effort": "xhigh",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/src/holders.rs",
+          "contracts/desk/src/sell.rs"
+        ],
+        "modify": [
+          "contracts/desk/src/lib.rs"
+        ],
+        "test": [
+          "contracts/desk/tests/exit.rs"
+        ]
+      },
+      "provides": [
+        "Desk::exit(seller: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>",
+        "event Exit { #[topic] seller: Address, shares: i128, nav: i128, payout: i128 } (topics: [\"exit\", seller])"
+      ],
+      "requires": [
+        "Desk::deposit(lp: Address, amount: i128, min_shares: i128) -> Result<i128, DeskError>; Desk::withdraw(lp: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>",
+        "docs/probe/sac-probe.json: P1-P5 confirmed on testnet (SAC authorization of a contract address, clawback, transfer-to-issuer burn, classic flag ops, pre-signed tx fails after a freeze)"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test exit'",
+        "expect": "test result: ok. 15 passed"
+      },
+      "commit": "feat(desk): exit at guarded NAV minus fee, issuer authorization of desk and seller",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:9",
+      "subsystem": "contracts",
+      "title": "Refill and settlement: redeem_inventory, settle, mark_overdue",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:8",
+        "client:8"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/src/redemption.rs"
+        ],
+        "modify": [
+          "contracts/desk/src/lib.rs"
+        ],
+        "test": [
+          "contracts/desk/tests/redemption.rs"
+        ]
+      },
+      "provides": [
+        "Desk::redeem_inventory(shares: i128) -> Result<u64, DeskError>; Desk::settle(id: u64) -> Result<i128, DeskError>; Desk::mark_overdue(id: u64) -> Result<i128, DeskError>"
+      ],
+      "requires": [
+        "Desk::exit(seller: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>",
+        "docs/probe/sac-probe.json: P1-P5 confirmed on testnet (SAC authorization of a contract address, clawback, transfer-to-issuer burn, classic flag ops, pre-signed tx fails after a freeze)"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test redemption'",
+        "expect": "test result: ok. 13 passed"
+      },
+      "commit": "feat(desk): permissionless redeem_inventory, settle of the stored amount, mark_overdue",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:10",
+      "subsystem": "contracts",
+      "title": "Sequence property tests (invariants I5-I6)",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:5",
+        "contracts:9"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": [
+          "contracts/desk/tests/sequence_props.rs"
+        ]
+      },
+      "provides": [],
+      "requires": [
+        "Desk::redeem_inventory(shares: i128) -> Result<u64, DeskError>; Desk::settle(id: u64) -> Result<i128, DeskError>; Desk::mark_overdue(id: u64) -> Result<i128, DeskError>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test sequence_props'",
+        "expect": "test result: ok. 2 passed"
+      },
+      "commit": "test(desk): proptest sequences keep balances covering the books and the LP share price from falling",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "contracts:11",
+      "subsystem": "contracts",
+      "title": "Release wasm build with Stellar CLI 30.0.1 and committed hashes",
+      "plan": "docs/superpowers/plans/2026-12-21-contracts.md",
+      "depends_on": [
+        "contracts:9",
+        "contracts:10"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "contracts/build-wasm.sh",
+          "wasm/afterhours_desk.wasm",
+          "wasm/afterhours_nav_feed.wasm",
+          "wasm/SHA256SUMS"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "wasm/afterhours_desk.wasm, wasm/afterhours_nav_feed.wasm and wasm/SHA256SUMS (sha256sum format), rebuilt by build-wasm.sh --check"
+      ],
+      "requires": [
+        "Desk::redeem_inventory(shares: i128) -> Result<u64, DeskError>; Desk::settle(id: u64) -> Result<i128, DeskError>; Desk::mark_overdue(id: u64) -> Result<i128, DeskError>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh bash build-wasm.sh --check'",
+        "expect": "WASM OK: rebuild matches wasm/SHA256SUMS"
+      },
+      "commit": "build(contracts): reproducible release wasm for desk and nav-feed with SHA-256 sums",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:1",
+      "subsystem": "demo",
+      "title": "DeskParams encoding and the desk error table",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "client:2",
+        "contracts:3"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "src/desk/params.ts",
+          "src/desk/errors.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/desk/params.test.ts",
+          "test/desk/errors.test.ts"
+        ]
+      },
+      "provides": [
+        "encodeDeskParams(params: DeskParams): xdr.ScVal; decodeDeskParams(value: xdr.ScVal): DeskParams; DEMO_PARAMS",
+        "deskErrorName(code: number): DeskErrorName | undefined; parseRustErrorEnum(source: string, enumName: string): Map<number, string>"
+      ],
+      "requires": [
+        "struct DeskParams { fee_bps: u32, max_nav_age: u64, max_nav_change_bps: u32, max_settle_delay: u64 }",
+        "enum DeskError: #[contracterror] codes 1-17 in contracts/desk/src/errors.rs",
+        "i128Val(value: bigint): xdr.ScVal"
+      ],
+      "gate": {
+        "run": "npx vitest run test/desk/params.test.ts test/desk/errors.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "feat(client): DeskParams ScVal encoding and the desk/nav-feed error tables",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:2",
+      "subsystem": "demo",
+      "title": "Typed desk client, decoders and golden XDR fixtures",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:1",
+        "client:4",
+        "contracts:2",
+        "contracts:6",
+        "contracts:7",
+        "contracts:8",
+        "contracts:9"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "src/desk/client.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/desk/client.test.ts",
+          "test/desk/golden.test.ts"
+        ]
+      },
+      "provides": [
+        "deskCalls.{deposit, withdraw, exit, redeemInventory, settle, markOverdue, acceptNav}; class DeskReader { config, params, state, lpBalance, redemption, navAnchor, quoteExit, totalAssets }; exitEventsOf(events: readonly xdr.ContractEvent[], deskId: string): ExitEvent[]"
+      ],
+      "requires": [
+        "encodeDeskParams(params: DeskParams): xdr.ScVal; decodeDeskParams(value: xdr.ScVal): DeskParams; DEMO_PARAMS",
+        "invoke(server: RpcLike, networkPassphrase: string, signer: Keypair, call: ContractCall): Promise<TxOutcome>",
+        "simulateRead(server, networkPassphrase: string, call: ContractCall, source?: string): Promise<xdr.ScVal>",
+        "NavFeed::__constructor(admin: Address, asset: Address, decimals: u32) -> Result<(), NavFeedError>",
+        "Desk::accept_nav() -> Result<PriceData, DeskError>; Desk::nav_anchor() -> Option<PriceData>; Desk::quote_exit(shares: i128) -> Result<i128, DeskError>; Desk::total_assets() -> Result<i128, DeskError>",
+        "Desk::deposit(lp: Address, amount: i128, min_shares: i128) -> Result<i128, DeskError>; Desk::withdraw(lp: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>",
+        "Desk::exit(seller: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>",
+        "Desk::redeem_inventory(shares: i128) -> Result<u64, DeskError>; Desk::settle(id: u64) -> Result<i128, DeskError>; Desk::mark_overdue(id: u64) -> Result<i128, DeskError>"
+      ],
+      "gate": {
+        "run": "npx vitest run test/desk/golden.test.ts test/desk/client.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "feat(client): typed desk, feed and SAC calls with decoders checked against soroban-sdk XDR",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:3",
+      "subsystem": "demo",
+      "title": "Demo context and the testnet stack: roles, mock assets, deployment",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:2",
+        "client:5",
+        "client:6"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "src/demo/context.ts",
+          "src/demo/stack.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/demo/stack.test.ts"
+        ]
+      },
+      "provides": [
+        "deployStack(ctx, roles, assets, wasm): Promise<Stack>; readWasmSums(dir?): { desk: string; navFeed: string }; createAssets, seedBalances, fundRoles, newRoles",
+        "interface Beat { id, label, status, txHash, ledger, closedAt, contractError? }; record(ctx, id, label, outcome, contractError?): Beat"
+      ],
+      "requires": [
+        "deskCalls.{deposit, withdraw, exit, redeemInventory, settle, markOverdue, acceptNav}; class DeskReader { config, params, state, lpBalance, redemption, navAnchor, quoteExit, totalAssets }; exitEventsOf(events: readonly xdr.ContractEvent[], deskId: string): ExitEvent[]",
+        "issuerFlagOps(issuer: string): xdr.Operation[]",
+        "fundAccount(fetchFn: FetchLike, friendbotUrl: string, address: string, options?: FundOptions): Promise<\"funded\" | \"already-funded\">",
+        "ensureWasm(server: RpcLike, networkPassphrase: string, signer: Keypair, wasm: Uint8Array): Promise<{ hash: string; uploaded: boolean; outcome?: TxOutcome }>",
+        "deployContract(server: RpcLike, networkPassphrase: string, signer: Keypair, wasmHash: string, constructorArgs: xdr.ScVal[], salt?: Uint8Array): Promise<{ contractId: string; outcome: TxOutcome }>",
+        "deployAssetContract(server: RpcLike, networkPassphrase: string, signer: Keypair, asset: Asset): Promise<{ contractId: string; outcome?: TxOutcome }>"
+      ],
+      "gate": {
+        "run": "npx vitest run test/demo/stack.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(demo): mock fund and dollar issuers, role funding, deployment with DeskParams read-back",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:4",
+      "subsystem": "demo",
+      "title": "Deploy smoke script and its verifier",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:3"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "src/demo/smoke.ts",
+          "src/demo/verify-smoke.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/demo/smoke.test.ts"
+        ]
+      },
+      "provides": [
+        "npm run deploy:smoke (writes docs/evidence/deploy-smoke.json); npm run deploy:smoke:verify prints DEPLOY SMOKE OK: DeskParams round-trip"
+      ],
+      "requires": [
+        "deployStack(ctx, roles, assets, wasm): Promise<Stack>; readWasmSums(dir?): { desk: string; navFeed: string }; createAssets, seedBalances, fundRoles, newRoles"
+      ],
+      "gate": {
+        "run": "npx vitest run test/demo/smoke.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(demo): deploy smoke that proves the TS-encoded DeskParams round-trip on testnet",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:5",
+      "subsystem": "demo",
+      "title": "Run the deploy smoke on testnet (human gate)",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:4",
+        "contracts:11"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/evidence/deploy-smoke.json"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "docs/evidence/deploy-smoke.json: TS-encoded DeskParams read back from the testnet desk"
+      ],
+      "requires": [
+        "npm run deploy:smoke (writes docs/evidence/deploy-smoke.json); npm run deploy:smoke:verify prints DEPLOY SMOKE OK: DeskParams round-trip",
+        "wasm/afterhours_desk.wasm, wasm/afterhours_nav_feed.wasm and wasm/SHA256SUMS (sha256sum format), rebuilt by build-wasm.sh --check"
+      ],
+      "gate": {
+        "run": "npm run deploy:smoke:verify",
+        "expect": "DEPLOY SMOKE OK: DeskParams round-trip"
+      },
+      "commit": "docs(evidence): testnet deploy smoke, DeskParams round-trip confirmed",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:6",
+      "subsystem": "demo",
+      "title": "The story: nine beats against a desk interface",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:3"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "src/demo/story.ts",
+          "test/support/model-desk.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/demo/story.test.ts"
+        ]
+      },
+      "provides": [
+        "interface StoryDesk; runStory(ctx: DemoContext, desk: StoryDesk): Promise<StoryResult>"
+      ],
+      "requires": [
+        "interface Beat { id, label, status, txHash, ledger, closedAt, contractError? }; record(ctx, id, label, outcome, contractError?): Beat"
+      ],
+      "gate": {
+        "run": "npx vitest run test/demo/story.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(demo): the exit-desk story with the freeze beat asserting SellerNotAuthorized",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:7",
+      "subsystem": "demo",
+      "title": "LiveDesk: the story's desk on testnet",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:6",
+        "client:4"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "src/demo/live-desk.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/demo/live-desk.test.ts"
+        ]
+      },
+      "provides": [
+        "class LiveDesk implements StoryDesk"
+      ],
+      "requires": [
+        "interface StoryDesk; runStory(ctx: DemoContext, desk: StoryDesk): Promise<StoryResult>",
+        "prepareSigned(server, networkPassphrase, signer: Keypair, operation: xdr.Operation, label: string, options?: { timeoutSeconds?: number; authValidLedgers?: number }): Promise<Transaction>"
+      ],
+      "gate": {
+        "run": "npx vitest run test/demo/live-desk.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(demo): live desk adapter with pre-signed exit and on-chain refusal decoding",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:8",
+      "subsystem": "demo",
+      "title": "Recorder: reference-run evidence, the demo entry point and the evidence verifier",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:7"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "src/demo/evidence.ts",
+          "src/demo/main.ts",
+          "src/demo/verify-evidence.ts"
+        ],
+        "modify": [],
+        "test": [
+          "test/demo/evidence.test.ts"
+        ]
+      },
+      "provides": [
+        "interface ReferenceRun (schema afterhours.reference-run/v1, deployments/testnet.json); checkEvidence(value: unknown, transcript: string, sums): string[]; npm run demo -- --record; npm run evidence:verify"
+      ],
+      "requires": [
+        "class LiveDesk implements StoryDesk"
+      ],
+      "gate": {
+        "run": "npx vitest run test/demo/evidence.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(demo): npm run demo, recorded reference-run evidence and its offline verifier",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:9",
+      "subsystem": "demo",
+      "title": "Must-have reference run on testnet (human gate)",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:8",
+        "demo:5"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "deployments/testnet.json",
+          "docs/evidence/demo-run-testnet.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)"
+      ],
+      "requires": [
+        "interface ReferenceRun (schema afterhours.reference-run/v1, deployments/testnet.json); checkEvidence(value: unknown, transcript: string, sums): string[]; npm run demo -- --record; npm run evidence:verify",
+        "docs/evidence/deploy-smoke.json: TS-encoded DeskParams read back from the testnet desk"
+      ],
+      "gate": {
+        "run": "npm run evidence:verify",
+        "expect": "transactions, SellerNotAuthorized asserted"
+      },
+      "commit": "docs(evidence): must-have reference run on testnet",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "demo:10",
+      "subsystem": "demo",
+      "title": "README from the reference run",
+      "plan": "docs/superpowers/plans/2026-12-21-demo.md",
+      "depends_on": [
+        "demo:9"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "README.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "README.md (R2-contract-protocol v1 + event-overlay), filled from deployments/testnet.json"
+      ],
+      "requires": [
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)"
+      ],
+      "gate": {
+        "run": "$want = @('# Afterhours','## Demo','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: README with contract addresses and reference-run transactions",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:1",
+      "subsystem": "frontend-data",
+      "title": "Web scaffold: Vite + React with a configurable base path",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-data.md",
+      "depends_on": [
+        "client:1"
+      ],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "web/.npmrc",
+          "web/package.json",
+          "web/package-lock.json",
+          "web/tsconfig.json",
+          "web/vite.config.ts",
+          "web/vitest.config.ts",
+          "web/index.html",
+          "web/src/main.tsx",
+          "web/src/App.tsx"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/scaffold.test.tsx",
+          "web/test/typecheck.test.ts"
+        ]
+      },
+      "provides": [
+        "web/ package: npm --prefix web run test|build|typecheck; AFTERHOURS_WEB_BASE"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm --prefix web run test -- test/scaffold.test.tsx test/typecheck.test.ts; if ($?) { $env:AFTERHOURS_WEB_BASE = '/afterhours/'; npm --prefix web run build *> $null; Select-String -Path web/dist/index.html -Pattern '/afterhours/assets/' -SimpleMatch -Quiet }",
+        "expect": "True"
+      },
+      "commit": "chore(web): Vite 8 + React 19 scaffold with AFTERHOURS_WEB_BASE base path",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:2",
+      "subsystem": "frontend-data",
+      "title": "Snapshot: the committed reference run as the page's fallback",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-data.md",
+      "depends_on": [
+        "frontend-data:1",
+        "demo:8"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/data/types.ts",
+          "web/src/data/snapshot.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/fixtures/reference-run.json",
+          "web/test/data/snapshot.test.ts"
+        ]
+      },
+      "provides": [
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined"
+      ],
+      "requires": [
+        "interface ReferenceRun (schema afterhours.reference-run/v1, deployments/testnet.json); checkEvidence(value: unknown, transcript: string, sums): string[]; npm run demo -- --record; npm run evidence:verify"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/data/snapshot.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-data): parse and bundle the committed reference run as the fallback snapshot",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:3",
+      "subsystem": "frontend-data",
+      "title": "Live contract views with timeouts",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-data.md",
+      "depends_on": [
+        "frontend-data:2",
+        "contracts:2",
+        "contracts:3",
+        "contracts:6"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "web/src/data/scval.ts",
+          "web/src/data/live.ts",
+          "web/test/support/fake-live-rpc.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/data/live.test.ts"
+        ]
+      },
+      "provides": [
+        "interface LiveRpc; readLiveDesk(server: LiveRpc, snapshot: Snapshot): Promise<LiveDesk>; withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T>"
+      ],
+      "requires": [
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "Desk::config() -> DeskConfig; Desk::params() -> DeskParams; Desk::state() -> DeskState; Desk::lp_balance(lp: Address) -> i128; Desk::redemption(id: u64) -> Option<Redemption>",
+        "Desk::accept_nav() -> Result<PriceData, DeskError>; Desk::nav_anchor() -> Option<PriceData>; Desk::quote_exit(shares: i128) -> Result<i128, DeskError>; Desk::total_assets() -> Result<i128, DeskError>",
+        "NavFeed::lastprice(asset: Asset) -> Option<PriceData>"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/data/live.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-data): read-only live desk and feed views over Soroban RPC with timeouts",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:4",
+      "subsystem": "frontend-data",
+      "title": "Recent exits from RPC events, merged with the snapshot past retention",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-data.md",
+      "depends_on": [
+        "frontend-data:3",
+        "contracts:8"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "web/src/data/exits.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/data/exits.test.ts"
+        ]
+      },
+      "provides": [
+        "readLiveExits(server, snapshot: Snapshot): Promise<LiveExits>; latestExits(rows); mergeExpired(snapshot, live)"
+      ],
+      "requires": [
+        "interface LiveRpc; readLiveDesk(server: LiveRpc, snapshot: Snapshot): Promise<LiveDesk>; withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T>",
+        "event Exit { #[topic] seller: Address, shares: i128, nav: i128, payout: i128 } (topics: [\"exit\", seller])"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/data/exits.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-data): exit rows from RPC events with snapshot fill past event retention",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:5",
+      "subsystem": "frontend-data",
+      "title": "View model: inventory value, LP share value, exit capacity",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-data.md",
+      "depends_on": [
+        "frontend-data:4"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/data/view-model.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/data/view-model.test.ts"
+        ]
+      },
+      "provides": [
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel"
+      ],
+      "requires": [
+        "readLiveExits(server, snapshot: Snapshot): Promise<LiveExits>; latestExits(rows); mergeExpired(snapshot, live)"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/data/view-model.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-data): exit-window view model with per-panel live/snapshot source",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:6",
+      "subsystem": "frontend-data",
+      "title": "Loader and the useExitWindow hook",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-data.md",
+      "depends_on": [
+        "frontend-data:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/data/load.ts",
+          "web/src/hooks/useExitWindow.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/data/load.test.ts",
+          "web/test/hooks/useExitWindow.test.tsx"
+        ]
+      },
+      "provides": [
+        "loadExitWindow(deps: LoadDeps): Promise<ExitWindowModel>; liveLoader(snapshot: Snapshot): () => Promise<ExitWindowModel>; useExitWindow(load, intervalMs?): ExitWindowState"
+      ],
+      "requires": [
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/data/load.test.ts test/hooks/useExitWindow.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "feat(web-data): exit-window loader with labelled snapshot fallback and refreshing hook",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:1",
+      "subsystem": "optionals",
+      "title": "#4 reconcile(): write inventory down after a clawback",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "contracts:9"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/src/reconcile.rs"
+        ],
+        "modify": [
+          "contracts/desk/src/lib.rs",
+          "contracts/desk/src/events.rs"
+        ],
+        "test": [
+          "contracts/desk/tests/reconcile.rs"
+        ]
+      },
+      "provides": [
+        "Desk::reconcile() -> Result<i128, DeskError>; event Reconciled { shortfall: i128, inventory: i128 }"
+      ],
+      "requires": [
+        "Desk::redeem_inventory(shares: i128) -> Result<u64, DeskError>; Desk::settle(id: u64) -> Result<i128, DeskError>; Desk::mark_overdue(id: u64) -> Result<i128, DeskError>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test reconcile'",
+        "expect": "test result: ok. 3 passed"
+      },
+      "commit": "feat(desk): permissionless reconcile() writes inventory down after a clawback",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:2",
+      "subsystem": "optionals",
+      "title": "#5 redeem(from, shares, min_out): the Ballast Redeemer signature",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "contracts:8",
+        "contracts:9"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "contracts/desk/src/redeem.rs"
+        ],
+        "modify": [
+          "contracts/desk/src/lib.rs"
+        ],
+        "test": [
+          "contracts/desk/tests/redeem.rs"
+        ]
+      },
+      "provides": [
+        "Desk::redeem(from: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>"
+      ],
+      "requires": [
+        "Desk::exit(seller: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh cargo test -p afterhours-desk --test redeem'",
+        "expect": "test result: ok. 4 passed"
+      },
+      "commit": "feat(desk): allowance-authorized redeem() with the Ballast Redeemer signature",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:3",
+      "subsystem": "optionals",
+      "title": "Rebuild the release wasm with the shipped optionals",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "optionals:1",
+        "optionals:2",
+        "contracts:11",
+        "demo:9"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "wasm/afterhours_desk.wasm",
+          "wasm/SHA256SUMS"
+        ],
+        "test": []
+      },
+      "provides": [
+        "wasm/ rebuilt with reconcile() and redeem(); wasm/SHA256SUMS updated"
+      ],
+      "requires": [
+        "Desk::reconcile() -> Result<i128, DeskError>; event Reconciled { shortfall: i128, inventory: i128 }",
+        "Desk::redeem(from: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>",
+        "wasm/afterhours_desk.wasm, wasm/afterhours_nav_feed.wasm and wasm/SHA256SUMS (sha256sum format), rebuilt by build-wasm.sh --check",
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)"
+      ],
+      "gate": {
+        "run": "wsl -e bash -lc 'bash contracts/wsl.sh bash build-wasm.sh --check'",
+        "expect": "WASM OK: rebuild matches wasm/SHA256SUMS"
+      },
+      "commit": "build(contracts): rebuild desk wasm with the shipped optional entry points",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:4",
+      "subsystem": "optionals",
+      "title": "Final re-run on testnet with the final wasm (human gate)",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "optionals:3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "deployments/testnet.json",
+          "docs/evidence/demo-run-testnet.md"
+        ],
+        "test": []
+      },
+      "provides": [
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md re-recorded with the final wasm"
+      ],
+      "requires": [
+        "wasm/ rebuilt with reconcile() and redeem(); wasm/SHA256SUMS updated"
+      ],
+      "gate": {
+        "run": "npm run evidence:verify",
+        "expect": "transactions, SellerNotAuthorized asserted"
+      },
+      "commit": "docs(evidence): final reference run with the final wasm",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:5",
+      "subsystem": "optionals",
+      "title": "README from the final run, with reconcile()",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "optionals:4",
+        "demo:10"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [
+        "README.md re-filled from the final run, with reconcile()"
+      ],
+      "requires": [
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md re-recorded with the final wasm",
+        "README.md (R2-contract-protocol v1 + event-overlay), filled from deployments/testnet.json"
+      ],
+      "gate": {
+        "run": "$want = @('# Afterhours','## Demo','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: README from the final reference run, reconcile() documented",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:6",
+      "subsystem": "optionals",
+      "title": "#6 Circle USDC run script",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "demo:8"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "src/demo/circle.ts",
+          "src/demo/verify-circle.ts"
+        ],
+        "modify": [
+          "package.json"
+        ],
+        "test": [
+          "test/demo/circle.test.ts"
+        ]
+      },
+      "provides": [
+        "npm run demo:circle -- --record (reads AFTERHOURS_CIRCLE_LP_SECRET); npm run evidence:circle:verify prints EVIDENCE OK (circle)"
+      ],
+      "requires": [
+        "interface ReferenceRun (schema afterhours.reference-run/v1, deployments/testnet.json); checkEvidence(value: unknown, transcript: string, sums): string[]; npm run demo -- --record; npm run evidence:verify"
+      ],
+      "gate": {
+        "run": "npx vitest run test/demo/circle.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(demo): optional reference run against Circle testnet USDC",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:7",
+      "subsystem": "optionals",
+      "title": "Circle USDC run on testnet (human gate, secret)",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "optionals:6",
+        "optionals:3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "deployments/testnet-circle.json",
+          "docs/evidence/demo-run-circle.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [
+        "deployments/testnet-circle.json and docs/evidence/demo-run-circle.md"
+      ],
+      "requires": [
+        "npm run demo:circle -- --record (reads AFTERHOURS_CIRCLE_LP_SECRET); npm run evidence:circle:verify prints EVIDENCE OK (circle)",
+        "wasm/ rebuilt with reconcile() and redeem(); wasm/SHA256SUMS updated"
+      ],
+      "gate": {
+        "run": "npm run evidence:circle:verify",
+        "expect": "EVIDENCE OK (circle):"
+      },
+      "commit": "docs(evidence): reference run against Circle testnet USDC",
+      "human_gate": true,
+      "gate_profile": "secret",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:8",
+      "subsystem": "optionals",
+      "title": "README: the Circle USDC run",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "optionals:5",
+        "optionals:7"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [
+        "README.md re-filled from the final run, with reconcile()",
+        "deployments/testnet-circle.json and docs/evidence/demo-run-circle.md"
+      ],
+      "gate": {
+        "run": "$want = @('# Afterhours','## Demo','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: README links the Circle USDC reference run",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "optionals:9",
+      "subsystem": "optionals",
+      "title": "README: redeem() for lending protocols",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "optionals:5",
+        "optionals:2"
+      ],
+      "effort": "medium",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [
+        "README.md re-filled from the final run, with reconcile()",
+        "Desk::redeem(from: Address, shares: i128, min_out: i128) -> Result<i128, DeskError>"
+      ],
+      "gate": {
+        "run": "$want = @('# Afterhours','## Demo','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: README documents redeem() and its Ballast Redeemer signature",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    }
+  ]
+}
