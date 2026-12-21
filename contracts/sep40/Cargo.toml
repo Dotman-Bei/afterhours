@@ -1,0 +1,19 @@
+[package]
+name = "afterhours-sep40"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[features]
+# Turns on the XDR conversions `#[contracttype]` generates for tests in crates that embed these types.
+testutils = ["soroban-sdk/testutils"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
