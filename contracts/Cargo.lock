@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "afterhours-nav-feed"
+version = "0.1.0"
+dependencies = [
+ "afterhours-sep40",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "afterhours-sep40"
 version = "0.1.0"
 dependencies = [

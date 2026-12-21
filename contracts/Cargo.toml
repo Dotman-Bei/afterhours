@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["sep40"]
+members = ["sep40", "nav-feed"]
 
 [workspace.package]
 version = "0.1.0"
