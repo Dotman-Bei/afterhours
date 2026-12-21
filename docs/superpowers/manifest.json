@@ -1618,7 +1618,7 @@
       "commit": "docs: README documents redeem() and its Ballast Redeemer signature",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:1",
