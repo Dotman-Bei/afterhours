@@ -1012,7 +1012,7 @@
       "commit": "feat(demo): npm run demo, recorded reference-run evidence and its offline verifier",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:9",

@@ -33,3 +33,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | demo:6 | 52aabe0 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main twice: 2 passed, 6 tests; verbatim; executor saw one transient vitest startup error in worktree (flake, not reproduced on main) |
 | demo:7 | 230fd6b | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 7 tests; verbatim; fail-first observed |
 | demo:5 | ccc7a83 | top | human (user ran npm run deploy:smoke) | n/a | HUMAN GATE run by user on testnet (evidence 2026-12-21 23:33 local); orchestrator gate re-run: DEPLOY SMOKE OK: DeskParams round-trip; 9/9 beats SUCCESS; deployed wasm = committed SHA256SUMS; no S-keys |
+| demo:8 | 5e081fe | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 5 tests; verbatim; demo not run (demo:9 HG); no env secret reads |
