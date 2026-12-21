@@ -426,8 +426,9 @@ authorization panel). There is no state in which the page shows nothing: the sna
 
 **Responsive needs:** usable at 390 px wide (mobile) and 1440 px (desktop); no horizontal scrolling of the page body.
 
-**Hosting:** a static build (`npm --prefix web run build`). The live link is published at the gate-concierge closing pass (consent-gated) and
-is `TBD-post-build` until then.
+**Hosting:** a static build (`npm --prefix web run build`). The Vite `base` path is configurable through the build-time environment variable
+`AFTERHOURS_WEB_BASE` (default `/`; for a GitHub Pages project site, `/afterhours/`). The live link is published at the gate-concierge closing
+pass (consent-gated) and is `TBD-post-build` until then.
 
 **Data layer (planned by the architect in `frontend-data`):** `web/package.json` (Vite, React, TypeScript, Vitest, `@stellar/stellar-sdk`
 17.4.0); `web/src/data/` types, snapshot loader, live readers (simulated view calls, `getLedgerEntries` instance check, `getEvents` with
@@ -477,14 +478,17 @@ redeem/settle/overdue, both property-test suites and optional #5 are `high`, tie
 TypeScript helpers and the story `medium` to `high`, tier `standard`; scaffolds `low`, tier `fast`; the README `medium`, `standard`; every
 human-gated task tier `top` (pin rule).
 
-**Review mode for the orchestrator kickoff:** `checkpoint` for every `contracts:*` task and every contract-touching `optionals:*` task (the user
-sees each gate-passed diff before commit); `autonomous` otherwise.
+**Review mode for the orchestrator kickoff (user decision, 2026-12-21):** `checkpoint` (the user sees the gate-passed diff before commit) only
+for the `nav-feed` task, the deposit/withdraw task, the exit task, the redeem/settle/overdue task, and the contract-touching optional tasks
+(#5 `redeem`, #4 `reconcile`). `autonomous` for everything else: scaffolds, math helpers, the NAV-guard module, property tests, the wasm build,
+and all TypeScript. The plan header of each plan lists its checkpoint task ids.
 
 **Human gates in the manifest:** probe run, deploy smoke, must-have reference run, final re-run, Circle run. **Outside the manifest:** Stellar CLI
 30.0.1 and `rustup target add wasm32v1-none` inside WSL (runsheet 0b/0d, before Step 2); Circle-faucet seeding of the #6 burner (preflight);
 web hosting, repo public flip and the DoraHacks submission (closing pass).
 
-**Calendar:** spec 2026-12-21; plans + manifest 2026-12-22; Step 1.5 2026-12-23 morning; build 2026-12-23 to 2026-12-27; cut triggers in
+**Calendar (user decision, 2026-12-21):** spec 2026-12-21; plans + manifest by 2026-12-22; **Step 1.5 (frontend-taste) runs immediately after
+the plans and manifest land (2026-12-22 evening), in parallel with the gate-concierge preflight**; build 2026-12-23 to 2026-12-27; cut triggers in
 section 2; freeze 2026-12-28 20:00 WAT.
 
 ## 11. README and submission
@@ -547,6 +551,9 @@ demo video is marked "optional, not produced (Step 2.5 skipped by strategy)", so
 | cargo / rustc | ≥ 1.91 (soroban-sdk 30.0.0 `rust-version`) | WSL | `wsl -e bash -lc 'cargo --version'` |
 | `wasm32v1-none` target | installed | WSL | `wsl -e bash -lc 'rustup target list --installed'` lists `wasm32v1-none` |
 | Stellar CLI | 30.0.1 | WSL | `wsl -e bash -lc 'stellar --version'` prints `stellar 30.0.1` |
+
+Both WSL rows below the cargo row (`wasm32v1-none`, Stellar CLI 30.0.1) were **not installed** when probed on 2026-12-21: the user installs them
+before Step 2 (runsheet 0b/0d); the orchestrator's boot re-probes them and stops on a FAIL.
 | Node | ≥ 22.12 | Windows | `node --version` |
 | npm | any recent | Windows | `npm --version` |
 
@@ -569,6 +576,9 @@ demo video is marked "optional, not produced (Step 2.5 skipped by strategy)", so
 | 13 | README schema | R2-contract-protocol v1 + event overlay | readme-schemas.md tie-breaker; event.md |
 | 14 | Authorization check | `try_authorized` on the fund SAC, anything but `Ok(Ok(true))` = not authorized | env-host 30.0.1 source |
 | 15 | Fee model | Flat `fee_bps`, set at construction, immutable | brief (utilization fee cut) |
+| 16 | Review mode | `checkpoint` only for nav-feed, deposit/withdraw, exit, redeem/settle/overdue, #5, #4; everything else autonomous | user, 2026-12-21 |
+| 17 | Step 1.5 timing | Immediately after plans + manifest (2026-12-22 evening), parallel with preflight | user, 2026-12-21 |
+| 18 | Web base path | Vite `base` from `AFTERHOURS_WEB_BASE`, default `/` | user, 2026-12-21 |
 
 ## 14. Risks
 
