@@ -942,7 +942,7 @@
       "commit": "feat(demo): the exit-desk story with the freeze beat asserting SellerNotAuthorized",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:7",
