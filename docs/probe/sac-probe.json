@@ -1,0 +1,78 @@
+{
+  "schema": "afterhours.sac-probe/v1",
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "ranAt": "2026-12-21T21:52:52.449Z",
+  "sdk": "@stellar/stellar-sdk 17.4.0",
+  "asset": {
+    "code": "AHPROBE",
+    "issuer": "GBZD56RHBANWEUQUW6IWSZMAOZ5MFTNZO3C7XD5SXCAHVWFERUL2WHVU",
+    "sac": "CCHYG2GOQMQSOEALBUDECLIACXXRHJ46YC2TRG53BYB5CI4OHHRLYNJT"
+  },
+  "standInContract": "CD3YWUAV32ORE7CDXGUUFZIWXRVPUGBK2JB6HANPKZZELRHIDIUED77V",
+  "p5": {
+    "failedTxHash": "1ee658f59f9546bd362e64810e4e525a1f4524ac09559538d20aff89d9ad7a56",
+    "diagnosticsCarryError": true,
+    "decoded": {
+      "code": 11,
+      "source": "tx-diagnostics"
+    }
+  },
+  "items": [
+    {
+      "id": "P1",
+      "claim": "A contract address's balance of an AUTH_REQUIRED asset",
+      "expected": "authorized(C) reads false; a mint to C is refused; set_authorized(C, true) creates the entry; a mint then succeeds",
+      "observed": "authorized before: false; first mint: refused in simulation (HostError: Error(Contract, #11)); authorized after set_authorized: true; balance after mint: 1000",
+      "status": "confirmed",
+      "txHashes": [
+        "27bb4d2c4b4323d8334816dd4eebf1929d9bbed8324ad824ee523d080f19a633",
+        "7baacf44aa40c00047ed177052637ef715ae99dd8906947ce203319dadbd4be3"
+      ]
+    },
+    {
+      "id": "P2",
+      "claim": "Clawback on a contract balance",
+      "expected": "clawback(C, n) succeeds when the issuer set AUTH_CLAWBACK_ENABLED before the entry was created",
+      "observed": "clawback(C, 400) succeeded; balance now 600",
+      "status": "confirmed",
+      "txHashes": [
+        "ce7137fa88b3bf0693bb3bb082f3bf9ded28dd68e08a109b93a3e7ac2ee6c535"
+      ]
+    },
+    {
+      "id": "P3",
+      "claim": "A SAC transfer to the issuer is the redemption burn",
+      "expected": "succeeds; the holder's balance falls by exactly the amount (the issuer holds no trustline to credit)",
+      "observed": "transfer(holder, issuer, 2500) succeeded; holder balance 10000 -> 7500",
+      "status": "confirmed",
+      "txHashes": [
+        "82a6b9b213185b69e1da0a1ff02aed19ef0005ab5d124734787752f835ce322c",
+        "f4414784853146ee9f7e09ff2f97881103b08ec4357a045c760861eace488d35"
+      ]
+    },
+    {
+      "id": "P4",
+      "claim": "JS SDK 17.4.0 classic ops",
+      "expected": "three setOptions ops set AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (issuer flags read back as 11); setTrustLineFlags({authorized:false}) freezes a holder and SAC authorized then reads false",
+      "observed": "issuer flags read back as 11; holder authorized before freeze: true; after: false",
+      "status": "confirmed",
+      "txHashes": [
+        "56a91a48a69d4abcc07e3f4fa3590f2cfd83320017c6c4cfca7d2b3fe9114b4d",
+        "da928782858dde52adc9b8f09c32d46e498f202c53361141362a43ee618ec1a9",
+        "996ac3bb2e7fde2e5ec57f776ad499801c4521cd8f4e9774dfe7aab5f1641dbf"
+      ]
+    },
+    {
+      "id": "P5",
+      "claim": "A pre-signed Soroban tx submitted after a freeze",
+      "expected": "it fails on-chain (status FAILED); the probe records whether the failed tx's diagnostic events carry the contract error",
+      "observed": "pre-signed transfer status FAILED; diagnostics carry the contract error: true; decoded: #11 via tx-diagnostics",
+      "status": "confirmed",
+      "txHashes": [
+        "1ee658f59f9546bd362e64810e4e525a1f4524ac09559538d20aff89d9ad7a56"
+      ]
+    }
+  ]
+}
