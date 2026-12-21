@@ -750,7 +750,7 @@
       "commit": "feat(client): DeskParams ScVal encoding and the desk/nav-feed error tables",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:2",
