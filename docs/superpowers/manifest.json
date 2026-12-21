@@ -1891,7 +1891,7 @@
       "commit": "feat(web-ui): recent exits as ruled rows with per-row source labels",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:8",
