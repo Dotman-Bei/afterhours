@@ -1,0 +1,44 @@
+/* Visual source: docs/design/frontend-reference.md. White split cell: identity text half, authorization as the filled half. */
+.desk__title {
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+}
+
+.desk__id {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  overflow-wrap: anywhere;
+}
+
+.auth {
+  --band-bg: var(--color-black);
+  --band-fg: var(--color-on-dark);
+  --rule: var(--rule-dark);
+  --tag: var(--color-bronze-on-dark);
+  --meta: var(--color-muted-on-dark);
+}
+
+.auth--revoked {
+  --band-bg: var(--color-danger);
+  --tag: var(--color-white);
+  --meta: var(--color-white);
+}
+
+.auth .cell__body {
+  margin-top: auto;
+  padding-top: var(--space-16);
+}
+
+.auth__state {
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+}
+
+.auth__note {
+  max-width: 440px;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--meta);
+}
