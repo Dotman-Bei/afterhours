@@ -47,3 +47,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | optionals:3 | daa9dfd | standard | claude-sonnet-5-5 | high | gate WASM OK (rebuild matches); desk 5a8b8c8c, nav-feed unchanged |
 | frontend-data:6 | 4fc8ce1 | standard | claude-sonnet-5-5 | high | gate 3/3 files, 8 tests re-run in main; verbatim |
 | frontend-ui:3 | f81d517 | standard | claude-sonnet-5-5 | high | gate 2/2 files, 6 tests re-run in main; verbatim; tokens only |
+| optionals:6 | 6216aa8 | top | claude-opus-5-5 | medium | gate 2/2 files, 5 tests re-run in main; verbatim; secret read once, only public key logged |
