@@ -16,7 +16,9 @@
     "deploy:smoke": "tsx src/demo/smoke.ts",
     "deploy:smoke:verify": "tsx src/demo/verify-smoke.ts",
     "demo": "tsx src/demo/main.ts",
-    "evidence:verify": "tsx src/demo/verify-evidence.ts"
+    "evidence:verify": "tsx src/demo/verify-evidence.ts",
+    "demo:circle": "tsx src/demo/circle.ts",
+    "evidence:circle:verify": "tsx src/demo/verify-circle.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0",
