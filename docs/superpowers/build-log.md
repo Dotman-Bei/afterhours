@@ -44,3 +44,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | (merge) | 1208d74 | - | - | - | optionals-contracts merged into main after reference-musthave (65f621b); cargo test --workspace on merged main: 13 binaries, 92 passed; optionals:1 + optionals:2 marked done |
 | frontend-ui:2 | d0ff9ae | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 7 tests; verbatim |
 | demo:10 | 216c207 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: PASS; 108/121 lines verbatim, 13 token-filled lines all traced to deployments/testnet.json + SHA256SUMS; live-link left TBD for closing pass |
+| optionals:3 | daa9dfd | standard | claude-sonnet-5-5 | high | gate WASM OK (rebuild matches); desk 5a8b8c8c, nav-feed unchanged |

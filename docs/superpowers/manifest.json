@@ -1413,7 +1413,7 @@
       "commit": "build(contracts): rebuild desk wasm with the shipped optional entry points",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:4",
