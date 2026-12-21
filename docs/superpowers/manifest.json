@@ -191,7 +191,7 @@
       "commit": "feat(client): issuer flag, trustline, authorization and payment ops; Friendbot funding",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "client:6",
