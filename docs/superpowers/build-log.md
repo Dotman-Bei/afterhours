@@ -6,3 +6,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | Task | Commit | Requested tier | Resolved model | Dispatched effort | Note |
 |---|---|---|---|---|---|
 | client:1 | a3bbb21 | fast | claude-haiku-5-5 | low | gate re-run: Test Files 2 passed (2); all files verbatim from plan (LICENSE fetched per Step 4) |
+| contracts:1 | 0cc26fe | fast | claude-haiku-5-5 | low | gate re-run: test result ok, 2 passed; all files verbatim; soroban-sdk 30.0.0 locked |

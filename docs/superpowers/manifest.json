@@ -337,7 +337,7 @@
       "commit": "feat(contracts): cargo workspace on soroban-sdk 30.0.0, WSL runner, SEP-40 types",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:2",
