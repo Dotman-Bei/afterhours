@@ -50,7 +50,7 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
 | guide boot | done | this runsheet, tollgate, repo | self | `claude-sonnet-5-5`, effort high |
 | 0a | **done, verified 2026-12-21** | `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (commit `11b32ff`): INDEX, event, tracks, prior-art, 7 sponsor files | Guide review below | `claude-opus-5-5`, effort high |
 | 0 | **done, verified 2026-12-21** | `docs/idea-forge/2026-12-21-afterhours-brief.md` (commit `526e347`, pushed): **Afterhours**, an LP-funded, issuer-authorized 24/7 exit desk for tokenized-fund shares | Guide review below | `claude-opus-5-5`, effort max, `novel-wow` |
-| 1 | pending | | | |
+| 1 | **in progress**: spec reviewed and approved by the guide 2026-12-21 (commit `6021549`, `docs/superpowers/specs/2026-12-21-afterhours-design.md`); plans, manifest, submission draft and stack rows still to come | | spec: `claude-opus-5-5`, effort xhigh. User decisions in the spec §13: WSL + soroban-sdk 30.0.0; web window WANTED (Frontend contract present, so **Step 1.5 will run**); optionals #4, #5, #6 kept; cut order #5, #6, #4, web last |
 | 1.5 | pending (conditional) | | | |
 | 2 | pending | | | |
 | 2.5 | skipped | | | |
@@ -89,6 +89,8 @@ User opens a fresh session at `top` tier (`opus`), effort `xhigh`, in the projec
 0. **Eligibility self-confirmation (user, before Step 0).** Not a blocker for generating a brief, but it must be settled before the build investment; Didit ID check and W-8BEN apply to any winner.
 0b. **Upgrade Stellar CLI 28.1.0 → 30.0.1** before Step 2 (user's call). Recommended location: **inside WSL** (see tollgate stack rows), plus the `wasm32v1-none` target there. Fallback if blocked: soroban-sdk 28 with CLI 28.1.0 (the brief uses no P30-only feature).
 0d. **Contract test host:** WSL (recommended) or MSVC Build Tools (user's call). Must be settled before Step 2; stack rows must PASS before the orchestrator kickoff.
+0e. **WSL re-probe 2026-12-21 after spec approval: `stellar` NOT installed, `wasm32v1-none` NOT installed** (only `wasm32-unknown-unknown` and the Linux host target). User must install CLI 30.0.1 + target before Step 2.
+0f. **Hosting for the live link:** GitHub Pages from the public repo (no new account) is the suggested route; the Vercel connector is not authorized in this setup. Vite `base` must be configurable. Consent-gated at the closing pass.
 0c. Optional keys (OZ Channels, Pyth) are the user's decision at Step 3 preflight only if the brief needs them.
 1. Kit branch drift (tollgate row 3): decide whether to merge `origin/main` into `seesaw-frontend` before Step 1.5 (frontend-taste exists only on this branch; main has 18 newer commits). Not a blocker for 0a/0.
 2. Official Rules unread: eligibility and prize-payment terms. Step 0a captures them; the guide reviews before green-lighting Step 0.
