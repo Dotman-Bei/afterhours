@@ -6,6 +6,7 @@
 mod errors;
 mod events;
 mod init;
+pub mod math;
 mod storage;
 mod types;
 
