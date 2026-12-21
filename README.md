@@ -36,6 +36,7 @@ A tokenized fund's holder can normally leave only through the issuer's redemptio
 Afterhours is a Soroban contract that stands between the holder and that window:
 
 - **Holders** call `exit(seller, shares, min_out)` and receive NAV minus a flat fee in dollars in the same transaction.
+- **Lending protocols and liquidators** call `redeem(from, shares, min_out)`: the same sale, authorized by a fund-SAC allowance from `from` instead of its signature. It has the signature of Ballast's `Redeemer` interface and is tested with a liquidator contract that approves and redeems in one invocation (`contracts/desk/tests/redeem.rs`); it has not been run against Ballast itself.
 - **LPs** deposit dollars and earn the exit fee plus the fund's NAV accrual on the shares the desk holds until the issuer settles.
 - **The desk refills itself**: `redeem_inventory` sends its shares to the issuer (a transfer to the issuer burns them) and books a receivable at the NAV of that moment; the issuer's transfer agent pays it with `settle`.
 - **The issuer keeps control**: the desk holds shares only because the issuer authorized its contract address, a holder the issuer freezes cannot exit, and deauthorizing the desk stops it.
@@ -171,7 +172,6 @@ The one command that starts the demo: `npm run demo`.
 
 - Cross-check the issuer NAV against RedStone's SEP-40 RWA feed (mainnet).
 - A redemption-queue ticket market and a utilization-based fee (designed, not built).
-- A Ballast-compatible `redeem(from, shares, min_out)` so liquidators can exit through the desk atomically.
 - Mainnet with a real fund issuer and Circle USDC.
 
 ## License
