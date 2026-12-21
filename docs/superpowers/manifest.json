@@ -1157,7 +1157,7 @@
       "commit": "feat(web-data): parse and bundle the committed reference run as the fallback snapshot",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:3",
