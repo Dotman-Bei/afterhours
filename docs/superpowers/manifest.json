@@ -977,7 +977,7 @@
       "commit": "feat(demo): live desk adapter with pre-signed exit and on-chain refusal decoding",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:8",
