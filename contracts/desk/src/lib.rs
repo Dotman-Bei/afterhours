@@ -10,6 +10,7 @@ mod init;
 mod lp;
 pub mod math;
 mod nav;
+mod redemption;
 mod sell;
 mod storage;
 mod types;
