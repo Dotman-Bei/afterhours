@@ -1851,7 +1851,7 @@
       "commit": "feat(web-ui): NAV with stale state, LP share value, exit capacity and reserves panels",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:7",
