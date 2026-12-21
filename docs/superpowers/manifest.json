@@ -567,7 +567,7 @@
       "commit": "feat(desk): LP deposit and withdraw at the guarded share price",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:8",

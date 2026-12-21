@@ -22,3 +22,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | demo:1 | e5a0465 | standard | claude-sonnet-5-5 | high | executor-high variant, worktree; gate re-run on main: 3 passed, 8 tests; verbatim; fail-first observed |
 | contracts:5 | 5d4d5fa | top | claude-opus-5-5 | high | executor-high; gate re-run: 5 passed (I1-I4, 2000 cases each); verbatim; lock adds proptest 1.12.0, soroban-sdk still 30.0.0 |
 | contracts:6 | 8874112 | top | claude-opus-5-5 | high | executor-high; gate re-run: 12 passed; verbatim; reviewed guard order + anchor semantics (per-step move bound, future ts = fresh; per plan) |
+| contracts:7 | 7b3b46c | top | claude-opus-5-5 | high | CHECKPOINT approved by user; executor-high; gate re-run: 10 passed; verbatim |
