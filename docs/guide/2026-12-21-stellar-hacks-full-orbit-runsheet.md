@@ -12,8 +12,8 @@
 - NOT YET READ: Official Rules (eligibility, winner verification, payment), Resources tab. Step 0a captures both. **Eligibility check is a gate before Step 0.**
 
 ## Project repo
-- **`Dotman-Bei/stellar-hacks-full-orbit-2026`** (private), created by the guide on 2026-12-21 per `repo-bootstrap.md`. Will be renamed to the project slug by idea-forge Step 4 (then update this line). Public flip at submission is a consent-gated Step 3 action; DoraHacks requires a public repo.
-- Local clone: `C:\Users\bamig\Documents\VIBE CODE\Hackathons\stellar-hacks-full-orbit-2026`
+- **`Dotman-Bei/afterhours`** (private). Created by the guide on 2026-12-21 as `Dotman-Bei/stellar-hacks-full-orbit-2026`; **renamed by idea-forge Step 4 to `afterhours`** (verified: `origin` is `https://github.com/Dotman-Bei/afterhours.git`, description = the brief's Solution line). GitHub redirects the old name. **Every kickoff from now on carries `REPO: Dotman-Bei/afterhours`.** Public flip at submission is a consent-gated Step 3 action; DoraHacks requires a public repo.
+- Local clone (folder name kept on purpose; do not move it mid-campaign): `C:\Users\bamig\Documents\VIBE CODE\Hackathons\stellar-hacks-full-orbit-2026`
 - Kit: `C:\Users\bamig\Documents\VIBE CODE\Hackathons\build-system` (branch `seesaw-frontend`, has frontend-taste; 18 behind / 6 ahead of origin/main). A second worktree `build-system-main` is at origin/main and lacks frontend-taste. Use `build-system` for this campaign.
 
 ## Tollgate
@@ -49,7 +49,7 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
 |---|---|---|---|---|
 | guide boot | done | this runsheet, tollgate, repo | self | `claude-sonnet-5-5`, effort high |
 | 0a | **done, verified 2026-12-21** | `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (commit `11b32ff`): INDEX, event, tracks, prior-art, 7 sponsor files | Guide review below | `claude-opus-5-5`, effort high |
-| 0 | pending | | | |
+| 0 | **done, verified 2026-12-21** | `docs/idea-forge/2026-12-21-afterhours-brief.md` (commit `526e347`, pushed): **Afterhours**, an LP-funded, issuer-authorized 24/7 exit desk for tokenized-fund shares | Guide review below | `claude-opus-5-5`, effort max, `novel-wow` |
 | 1 | pending | | | |
 | 1.5 | pending (conditional) | | | |
 | 2 | pending | | | |
@@ -67,15 +67,28 @@ Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar co
   4. **Gated dependencies must not be must-haves.** OZ Channels API key (x402 facilitator, relayer), Pyth subscription, Blend testnet token faucet (none found), RedStone SEP-40 (mainnet-only), OZ recipient guard (RC only, self-deploy). The kickoff tells idea-forge to avoid them as load-bearing parts of the demo path.
 - Pack gaps accepted: Blend v2.1 notes, Chainlink feed IDs, npm versions (check at build time), OZ "Agent Wallet" docs page, Registry contract IDs.
 
+## Guide review of the brief (2026-12-21)
+- **Baton verified:** brief committed and pushed (`526e347`, repo synced, clean); repo renamed and described; all fields present (event + constraints, problem, solution, must-haves, cut-first optionals, lane, verbatim judging, why it wins, money shot, out of scope, feasibility notes transcribed from the pack with named files, "verify" items marked, rubric mapping); emitted architect block's DOCS line names the brief, the pack and the event URL.
+- **Scope rule held:** must-haves are exactly one demo path (desk + NAV-feed contracts, one-command `npm run demo` on Node only with the wasm committed, honest README); six optionals ordered cut-first.
+- **Calendar fit: yes.** Small custom contract surface; the rest is TypeScript against fixed interfaces. Longest pole is the desk's exit path and share/NAV accounting (needs `checkpoint` review and property tests). Targets: spec approved 12-22, plans + manifest 12-22/23, build 12-23 to 12-27, freeze 12-28 20:00 WAT.
+- **White-space claim: accepted, with a caveat.** It rests on the pack's sweep plus seven GitHub queries (not an exhaustive market check). Ballast defines a `Redeemer` trait but ships only a test mock; Firebreak never exits. The brief honestly retires the Protocol-30 idea after finding Firebreak ships CAP-84/85/87. The README must therefore make the novelty claim narrowly ("LP-funded, issuer-authorized exit desk") and never overclaim "first".
+- **Risks the guide is handing to the architect:**
+  1. **Day-1 SAC probe is gating.** How a contract (C…) balance of an `AUTH_REQUIRED` asset is authorized, clawback on contract balances, the redemption transfer to the issuer, and the JS SDK flag operations are all "verify", not in the pack. The spec's contract design must rest on probe evidence, so this probe is task 1 and its output is committed.
+  2. **Market-fit story.** The judge asks "would they actually use it?" The desk only works if an issuer (or its affiliate) authorizes it, and every fund here is a mock. The README/spec must state who runs it, who authorizes it and why an issuer would, plainly.
+  3. **Windows toolchain.** Host is `x86_64-pc-windows-gnu` with no MSVC; Ballast's README (secondary) says soroban-sdk 30 test builds fail to link there. WSL Ubuntu 24.04 has cargo 1.100.1, gcc and Node 24 but no Stellar CLI. Stack rows must probe through `wsl -e bash -lc`, and every contract gate command must say where it runs.
+  4. **Demo realism.** Every asset is self-issued and every step simulated; the README must say so in the first screen (hidden or misleading content disqualifies).
+  5. If the optional read-only "exit window" survives, the spec carries a `## Frontend contract` and Step 1.5 runs before Step 2; otherwise 1.5 is skipped.
+
 ## Calendar fit (today 2026-12-21; deadline 2026-12-29 21:00 WAT)
 Roughly 8 days. Proposed schedule: 12-21 Step 0a + 0 · 12-22 Step 1 (+1.5) and gate preflight in parallel · 12-23 to 12-27 Step 2 build · 12-27 green or cut scope · 12-28 README, deploy, contract IDs/tx hashes, repo public flip · 12-29 morning submit, afternoon buffer. Fits only if idea-forge returns a must-have list of one demo path plus polish; if it returns more, re-run idea-forge with tighter inputs.
 
 ## Next action
-User confirms eligibility and the risk-appetite call, opens a fresh session at `top` tier (`opus`), effort `max`, and pastes the Step 0 (idea-forge) kickoff handed over in the guide chat, 2026-12-21. Time box 75 minutes.
+User opens a fresh session at `top` tier (`opus`), effort `xhigh`, in the project clone, and pastes the Step 1 (architect) kickoff handed over in the guide chat, 2026-12-21 (the idea-forge block plus guide notes). It is a dialogue with a hard design-approval gate; budget 1.5 to 2 hours of real attention.
 
 ## Open blockers / decisions
 0. **Eligibility self-confirmation (user, before Step 0).** Not a blocker for generating a brief, but it must be settled before the build investment; Didit ID check and W-8BEN apply to any winner.
-0b. **Upgrade Stellar CLI 28.1.0 → 30.0.1** before Step 2 (user's call).
+0b. **Upgrade Stellar CLI 28.1.0 → 30.0.1** before Step 2 (user's call). Recommended location: **inside WSL** (see tollgate stack rows), plus the `wasm32v1-none` target there. Fallback if blocked: soroban-sdk 28 with CLI 28.1.0 (the brief uses no P30-only feature).
+0d. **Contract test host:** WSL (recommended) or MSVC Build Tools (user's call). Must be settled before Step 2; stack rows must PASS before the orchestrator kickoff.
 0c. Optional keys (OZ Channels, Pyth) are the user's decision at Step 3 preflight only if the brief needs them.
 1. Kit branch drift (tollgate row 3): decide whether to merge `origin/main` into `seesaw-frontend` before Step 1.5 (frontend-taste exists only on this branch; main has 18 newer commits). Not a blocker for 0a/0.
 2. Official Rules unread: eligibility and prize-payment terms. Step 0a captures them; the guide reviews before green-lighting Step 0.
