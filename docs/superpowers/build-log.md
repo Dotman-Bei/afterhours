@@ -24,3 +24,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | contracts:6 | 8874112 | top | claude-opus-5-5 | high | executor-high; gate re-run: 12 passed; verbatim; reviewed guard order + anchor semantics (per-step move bound, future ts = fresh; per plan) |
 | contracts:7 | 7b3b46c | top | claude-opus-5-5 | high | CHECKPOINT approved by user; executor-high; gate re-run: 10 passed; verbatim |
 | contracts:8 | ff141f1 | top | claude-opus-5-5 | xhigh | CHECKPOINT approved by user; executor-xhigh; gate re-run: 15 passed; verbatim |
+| contracts:9 | ab04eb1 | top | claude-opus-5-5 | high | CHECKPOINT approved by user; executor-high; gate re-run: 13 passed; verbatim; note: no min redemption size (nuisance only) |

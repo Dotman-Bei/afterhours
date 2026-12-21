@@ -645,7 +645,7 @@
       "commit": "feat(desk): permissionless redeem_inventory, settle of the stored amount, mark_overdue",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:10",
