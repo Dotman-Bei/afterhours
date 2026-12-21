@@ -873,7 +873,7 @@
       "commit": "feat(demo): deploy smoke that proves the TS-encoded DeskParams round-trip on testnet",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:5",

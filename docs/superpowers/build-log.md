@@ -29,3 +29,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | contracts:11 | bc861c9 | standard | claude-sonnet-5-5 | high | executor-high; gate re-run: WASM OK: rebuild matches wasm/SHA256SUMS; desk bb4a0cc9..., nav_feed 0b232a29...; build-wasm.sh LF |
 | demo:2 | 48a5e1f | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 3 passed, 15 tests; verbatim; fail-first observed |
 | demo:3 | b628693 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 6 tests; verbatim; fail-first observed |
+| demo:4 | 193db25 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 5 tests; verbatim; smoke not run (demo:5 HG); keys Keypair.random, report holds no secrets |
