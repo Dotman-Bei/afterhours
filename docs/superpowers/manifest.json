@@ -426,7 +426,7 @@
       "commit": "feat(desk): constructor with parameter validation, storage, events and read views",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:4",
