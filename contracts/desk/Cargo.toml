@@ -17,3 +17,4 @@ afterhours-sep40 = { workspace = true }
 soroban-sdk = { workspace = true, features = ["testutils"] }
 afterhours-sep40 = { workspace = true, features = ["testutils"] }
 afterhours-nav-feed = { workspace = true }
+proptest = { workspace = true }
