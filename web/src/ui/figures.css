@@ -1,0 +1,63 @@
+/* Visual source: docs/design/frontend-reference.md. Paper-band article cells and the Reserves strip. */
+.cell[data-state="stale"] .figure__value {
+  color: var(--warn);
+}
+
+.reserves__strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  margin-top: var(--space-4);
+  background: var(--rule);
+  border-block: 1px solid var(--rule);
+}
+
+@media (min-width: 900px) {
+  .reserves__strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.reserves__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4) 0;
+  background: var(--band-bg);
+}
+
+@media (min-width: 900px) {
+  .reserves__item {
+    padding: var(--space-8) var(--space-4) var(--space-8) 0;
+  }
+
+  .reserves__item + .reserves__item {
+    padding-left: var(--space-8);
+  }
+}
+
+.reserves__item dt {
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--meta);
+}
+
+.reserves__item--total dt {
+  color: var(--band-fg);
+}
+
+.reserves__item dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Five columns are narrow: the unit sits under the figure instead of breaking mid-word beside it. */
+.reserves__item .figure__unit {
+  display: block;
+  margin-left: 0;
+}
