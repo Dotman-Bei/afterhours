@@ -1980,7 +1980,7 @@
       "commit": "test(web-ui): visual check with screenshots at 1440 and 390 px",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
