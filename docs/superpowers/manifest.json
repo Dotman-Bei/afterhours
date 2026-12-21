@@ -839,7 +839,7 @@
       "commit": "feat(demo): mock fund and dollar issuers, role funding, deployment with DeskParams read-back",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:4",
