@@ -1233,7 +1233,7 @@
       "commit": "feat(web-data): exit rows from RPC events with snapshot fill past event retention",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:5",

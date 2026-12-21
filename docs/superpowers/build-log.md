@@ -38,3 +38,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | frontend-data:2 | cfb9ee1 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 4 tests; verbatim; no file:.. in web lock |
 | frontend-data:3 | b5eec98 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 6 tests; verbatim |
 | optionals:2 | 45eb9c1 (branch optionals-contracts) | top | claude-opus-5-5 | high | CHECKPOINT approved by user; held on branch (option B); gate 4 passed; full desk suite on branch 83 passed (10 binaries) |
+| frontend-data:4 | 11c47a2 | standard | claude-sonnet-5-5 | high | executor-high, worktree; gate re-run on main: 2 passed, 6 tests; verbatim |
