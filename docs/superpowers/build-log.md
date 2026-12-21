@@ -18,3 +18,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | contracts:2 | f629b9b | top | claude-opus-5-5 | medium | CHECKPOINT approved by user; gate re-run: 7 passed; verbatim |
 | contracts:3 | 58a766f | top | claude-opus-5-5 | medium | gate re-run: 11 passed; verbatim; 5 dead-code warnings (helpers used by later tasks) |
 | contracts:4 | 4adc71d | top | claude-opus-5-5 | high | executor-high variant; gate re-run: 8 passed; verbatim; reviewed rounding (all toward desk, +1 virtual offsets, checked overflow) |
+| client:8 | 77b1373 | top | human (user ran npm run probe) | n/a | HUMAN GATE run by user on testnet 2026-12-21T21:52:52Z; orchestrator gate re-run: PROBE OK: 5/5 confirmed; no S-keys in outputs |
