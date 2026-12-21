@@ -1,0 +1,68 @@
+# Runsheet: Stellar Hacks: Full Orbit
+
+## Event
+- URL: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail (tabs: Resources, Ideas, Rules; Official Rules linked from the page)
+- **Deadline: 2026-12-29 21:00 UTC+1 (= 21:00 WAT = 20:00 UTC).** Submissions opened 2026-12-14 17:00 UTC+1. Internal code freeze: 2026-12-28 20:00 WAT. Internal submit target: 2026-12-29 12:00 WAT.
+- Virtual. Prize pool $10,000 paid in XLM to the **top ten**: 1st $3,000 · 2nd $2,000 · 3rd $1,250 · 4th $1,000 · 5th $750 · 6th–10th $400 each. As of 2026-12-21: 650 builds, 1,542 hackers.
+- **There are no tracks.** The page says "No required theme, no required tech." One leaderboard, one prize ladder. The "mixtape" lanes and the Ideas tab are prompts, not tracks.
+- Judging (100 pts, read 2026-12-21): **Working product 30** (builds, runs, does what the README says) · **Innovation 25** (new for Stellar, or a real twist; judged against what already exists) · **Market fit 25** (who uses it) · **Code quality 20** (another developer would trust and build on it). Ties go to the higher Working-product score. "Anything the judges can't confirm counts as not done." Only work done during the hackathon is scored. Gaming the judging disqualifies.
+- Submission requirements: public GitHub/GitLab/Bitbucket repo with full source + README (what / who for / how to run; say so if anything is mocked); runs on Stellar testnet or mainnet with **contract IDs or tx hashes**; "How to run" section (setup, env vars without secrets, one command that starts the demo) or an AGENTS.md; a live link also works. **Demo video optional.** Platform field: GitHub/Gitlab/Bitbucket link required.
+- "Already built (a lot)", so originality is judged harder: shielded pools and mixers, x402 paywalls, agent registries and marketplaces, ZK KYC gates, proof-of-reserves demos, Battleship/poker clones.
+- Page quote: "A sharp, working 'mild' project beats an unfinished moonshot."
+- NOT YET READ: Official Rules (eligibility, winner verification, payment), Resources tab. Step 0a captures both. **Eligibility check is a gate before Step 0.**
+
+## Project repo
+- **`Dotman-Bei/stellar-hacks-full-orbit-2026`** (private), created by the guide on 2026-12-21 per `repo-bootstrap.md`. Will be renamed to the project slug by idea-forge Step 4 (then update this line). Public flip at submission is a consent-gated Step 3 action; DoraHacks requires a public repo.
+- Local clone: `C:\Users\bamig\Documents\VIBE CODE\Hackathons\stellar-hacks-full-orbit-2026`
+- Kit: `C:\Users\bamig\Documents\VIBE CODE\Hackathons\build-system` (branch `seesaw-frontend`, has frontend-taste; 18 behind / 6 ahead of origin/main). A second worktree `build-system-main` is at origin/main and lacks frontend-taste. Use `build-system` for this campaign.
+
+## Tollgate
+- `docs/tollgate/2026-12-21-tollgate.md`. Verdicts: 0a CLEAR · 0 CLEAR · 1 CLEAR · 1.5 CLEAR · 2 CLEAR (stack rows await the architect) · 2.5 N-A (skipped) · 3 CLEAR (rows 7, 8 at its session card). Row 3 WARN (kit not synced to main).
+
+## Goal
+Win the event and take first place ($3,000 XLM). Realistic bar: a top-ten finish is the floor, first needs a high Working-product score plus a clearly original angle.
+
+## Skills
+Solidity/DeFi, TypeScript/React, Python/ML. Not listed: Rust/Soroban. Stellar contracts are Rust, so the pipeline's executors write the Soroban code; the user's review bandwidth goes to the spec and the demo path.
+
+## Strategy decisions
+| Step | Decision | Reason |
+|---|---|---|
+| 0a extractor | run, 45-minute box, deep on the lanes below | The 2026 Stellar toolbox (x402/MPP, Smart Account Kit, Blend, oracles, Registry) changed this year; the architect needs real testnet addresses and signatures, and the Resources tab and Official Rules are unread |
+| 0 idea-forge | run, 75-minute box | No project idea yet; Innovation (25) is judged against a crowded field of 650 builds, so the idea decides the score |
+| 1 architect | run | |
+| 1.5 frontend-taste | run only if the spec has a `## Frontend contract` | Judges "clone and run"; a live link is accepted. A thin UI helps Market fit, a contract-only build would skip it |
+| 2 orchestrator | run; review mode `checkpoint` for the first contract-touching tasks, then `autonomous` | Money-moving contracts are security-sensitive even on testnet; 8 days leaves no room for a plan-bug cascade, so budget one full day of slack |
+| 2.5 demo-studio | skip | Video is optional and the 8-day runway is better spent on Working product. Reconsider only if the build is green by 2026-12-27; the user may record a 90-second screen capture instead |
+| 3 gate-concierge | preflight pass (testnet keypair + friendbot funds, Stellar wallet, any API keys) right after Step 1; closing pass (deploy, repo public flip, DoraHacks submission) after green | Contract IDs/tx hashes are a hard submission requirement |
+
+- **Lane shortlist (≤3).** These are mixtape lanes to hand idea-forge as its "target tracks", not event tracks:
+  1. **Tokenized assets put to work in DeFi** (borrow against or exit a tokenized fund/treasury via Blend, Templar, Curve or AXIS). Ideas tab: "very little of it is used in DeFi". Fits the user's DeFi skill and Market fit (25). Risk: testnet may lack tokenized-asset liquidity; 0a must verify what exists on testnet, else this lane drops to a mock the README must admit.
+  2. **Agents with limits** (smart-account budgets for agent payments over x402/MPP, or a Stellar CLI payer). Fits TypeScript and the fresh 2026 primitives. Risk: x402 paywalls are on the "already built" list, so only the policy/limits layer is novel.
+  3. **Oracle safety / price guard** (median of Reflector, RedStone, Pyth, Chainlink with staleness checks; the "mild" idea). Highest Working-product certainty, small surface, strong Code-quality story, and it composes with lane 1 as a guard for a lending flow (the double-dip: one build that reads as "two mixtape tracks connected"). Risk: low novelty alone.
+- **Risk appetite: `safe-feasible`**, differentiated by lane choice and integration depth rather than a moonshot. Reasons: Working product (30) plus Code quality (20) are half the score and judges verify by cloning; ties break on Working product; the page itself says a sharp working mild project beats an unfinished moonshot; Soroban/Rust is outside the user's listed skills; 8 days. The user decides.
+- **Sponsor depth for 0a.** Deep (addresses, testnet IDs, entry-point signatures, examples, gotchas): Stellar core + Soroban docs and Stellar CLI (28.x) · Scaffold Stellar and OpenZeppelin Stellar Contracts v0.8 · Smart Account Kit · Blend v2.1 · Templar · Reflector, RedStone, Pyth, Chainlink oracles · x402 and MPP on Stellar · Stellar Registry. Shallow: Curve, Sushi, AXIS, Zenex, DeFindex/Spectra, CCTP/Axelar/LayerZero, Confidential Tokens, Noir/RISC Zero verifiers, Varial wallet (needed for the demo path only), Stellar Skills / Raven MCP.
+- Mode: guided (first campaign on this machine for this event; autopilot only on the user's explicit ask).
+
+## Step status
+| Step | Status | Artifact | Verification | Seat settings |
+|---|---|---|---|---|
+| guide boot | done | this runsheet, tollgate, repo | self | `claude-sonnet-5-5`, effort high |
+| 0a | pending | | | |
+| 0 | pending | | | |
+| 1 | pending | | | |
+| 1.5 | pending (conditional) | | | |
+| 2 | pending | | | |
+| 2.5 | skipped | | | |
+| 3 preflight / closing | pending | | | |
+
+## Calendar fit (today 2026-12-21; deadline 2026-12-29 21:00 WAT)
+Roughly 8 days. Proposed schedule: 12-21 Step 0a + 0 · 12-22 Step 1 (+1.5) and gate preflight in parallel · 12-23 to 12-27 Step 2 build · 12-27 green or cut scope · 12-28 README, deploy, contract IDs/tx hashes, repo public flip · 12-29 morning submit, afternoon buffer. Fits only if idea-forge returns a must-have list of one demo path plus polish; if it returns more, re-run idea-forge with tighter inputs.
+
+## Next action
+User opens a fresh session at `top` tier (`opus`), effort `high`, and pastes the Step 0a kickoff (handed over in the guide chat, 2026-12-21).
+
+## Open blockers / decisions
+1. Kit branch drift (tollgate row 3): decide whether to merge `origin/main` into `seesaw-frontend` before Step 1.5 (frontend-taste exists only on this branch; main has 18 newer commits). Not a blocker for 0a/0.
+2. Official Rules unread: eligibility and prize-payment terms. Step 0a captures them; the guide reviews before green-lighting Step 0.
+3. Rows 7, 8 (inbox, Stellar wallet) are unprobed until Step 3.
