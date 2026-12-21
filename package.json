@@ -1,0 +1,30 @@
+{
+  "name": "afterhours",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An LP-funded, issuer-authorized exit desk for tokenized funds on Stellar testnet.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "probe": "tsx src/probe/probe.ts",
+    "probe:verify": "tsx src/probe/verify.ts",
+    "deploy:smoke": "tsx src/demo/smoke.ts",
+    "deploy:smoke:verify": "tsx src/demo/verify-smoke.ts",
+    "demo": "tsx src/demo/main.ts",
+    "evidence:verify": "tsx src/demo/verify-evidence.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0",
+    "tsx": "4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

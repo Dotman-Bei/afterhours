@@ -1,0 +1,4 @@
+# Shell scripts run inside WSL and must keep LF; core.autocrlf=true on this machine.
+*.sh text eol=lf
+SHA256SUMS text eol=lf
+*.wasm binary
