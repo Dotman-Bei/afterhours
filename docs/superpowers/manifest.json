@@ -6,7 +6,8 @@
     "contracts",
     "demo",
     "frontend-data",
-    "optionals"
+    "optionals",
+    "frontend-ui"
   ],
   "tasks": [
     {
@@ -1615,6 +1616,368 @@
         "expect": "PASS"
       },
       "commit": "docs: README documents redeem() and its Ballast Redeemer signature",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:1",
+      "subsystem": "frontend-ui",
+      "title": "Design tokens and self-hosted fonts",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-data:1"
+      ],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "web/src/styles/tokens.css",
+          "web/src/styles/base.css"
+        ],
+        "modify": [
+          "web/package.json",
+          "web/package-lock.json",
+          "web/src/main.tsx",
+          "web/vitest.config.ts"
+        ],
+        "test": [
+          "web/test/ui/tokens.test.ts"
+        ]
+      },
+      "provides": [
+        "web/src/styles/tokens.css (--color-*, --rule-*, --font-*, --text-*, --lh-*, --space-*, --radius-*, --motion); web/src/styles/base.css (.visually-hidden)"
+      ],
+      "requires": [
+        "web/ package: npm --prefix web run test|build|typecheck; AFTERHOURS_WEB_BASE"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/tokens.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): design tokens and self-hosted Inter and Roboto Mono from the seesaw reference",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:2",
+      "subsystem": "frontend-ui",
+      "title": "Display formatting for amounts, keys, times and sources",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:1",
+        "frontend-data:2",
+        "frontend-data:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/format.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/ui/format.test.ts"
+        ]
+      },
+      "provides": [
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\""
+      ],
+      "requires": [
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/format.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): display formatting for amounts, keys, times and per-panel source labels",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:3",
+      "subsystem": "frontend-ui",
+      "title": "Cell primitives: bands, labelled cells, figures, links and the pill button",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:2"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/Cell.tsx",
+          "web/src/ui/cell.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/ui/cell.test.tsx"
+        ]
+      },
+      "provides": [
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone"
+      ],
+      "requires": [
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\""
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/cell.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): ruled cell primitives with per-panel source tags",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:4",
+      "subsystem": "frontend-ui",
+      "title": "Masthead and the Source banner",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:2",
+        "frontend-ui:3",
+        "frontend-data:2",
+        "frontend-data:5",
+        "frontend-data:6"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/Masthead.tsx",
+          "web/src/ui/SourceBanner.tsx",
+          "web/src/ui/masthead.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/ui/masthead.test.tsx"
+        ]
+      },
+      "provides": [
+        "Masthead({ onRefresh, refreshing }); SourceBanner({ state }: { state: ExitWindowState })"
+      ],
+      "requires": [
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\"",
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel",
+        "loadExitWindow(deps: LoadDeps): Promise<ExitWindowModel>; liveLoader(snapshot: Snapshot): () => Promise<ExitWindowModel>; useExitWindow(load, intervalMs?): ExitWindowState"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/masthead.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): masthead with refresh and the Source banner",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:5",
+      "subsystem": "frontend-ui",
+      "title": "Desk identity and Issuer authorization panels",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:2",
+        "frontend-ui:3",
+        "frontend-data:2",
+        "frontend-data:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/DeskPanels.tsx",
+          "web/src/ui/desk.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/ui/desk.test.tsx"
+        ]
+      },
+      "provides": [
+        "IdentityPanel({ model }); AuthorizationPanel({ model })"
+      ],
+      "requires": [
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\"",
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/desk.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): desk identity and issuer authorization panels with the deauthorized warning",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:6",
+      "subsystem": "frontend-ui",
+      "title": "NAV, LP share value, Exit capacity and Reserves panels",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:2",
+        "frontend-ui:3",
+        "frontend-data:2",
+        "frontend-data:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/FigurePanels.tsx",
+          "web/src/ui/figures.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/ui/figures.test.tsx"
+        ]
+      },
+      "provides": [
+        "NavPanel({ model }); ShareValuePanel({ model }); CapacityPanel({ model }); ReservesPanel({ model })"
+      ],
+      "requires": [
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\"",
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/figures.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): NAV with stale state, LP share value, exit capacity and reserves panels",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:7",
+      "subsystem": "frontend-ui",
+      "title": "Recent exits panel",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:2",
+        "frontend-ui:3",
+        "frontend-data:2",
+        "frontend-data:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/ExitsPanel.tsx",
+          "web/src/ui/exits.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/ui/exits-panel.test.tsx"
+        ]
+      },
+      "provides": [
+        "ExitsPanel({ model }: { model: ExitWindowModel | undefined })"
+      ],
+      "requires": [
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\"",
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/exits-panel.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): recent exits as ruled rows with per-row source labels",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:8",
+      "subsystem": "frontend-ui",
+      "title": "Mocks disclosure and the assembled exit window",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:3",
+        "frontend-ui:4",
+        "frontend-ui:5",
+        "frontend-ui:6",
+        "frontend-ui:7",
+        "frontend-data:2",
+        "frontend-data:5",
+        "frontend-data:6"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/Disclosure.tsx",
+          "web/src/ui/disclosure.css"
+        ],
+        "modify": [
+          "web/src/App.tsx",
+          "web/test/scaffold.test.tsx"
+        ],
+        "test": [
+          "web/test/ui/app.test.tsx"
+        ]
+      },
+      "provides": [
+        "App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE"
+      ],
+      "requires": [
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "Masthead({ onRefresh, refreshing }); SourceBanner({ state }: { state: ExitWindowState })",
+        "IdentityPanel({ model }); AuthorizationPanel({ model })",
+        "NavPanel({ model }); ShareValuePanel({ model }); CapacityPanel({ model }); ReservesPanel({ model })",
+        "ExitsPanel({ model }: { model: ExitWindowModel | undefined })",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel",
+        "loadExitWindow(deps: LoadDeps): Promise<ExitWindowModel>; liveLoader(snapshot: Snapshot): () => Promise<ExitWindowModel>; useExitWindow(load, intervalMs?): ExitWindowState"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test",
+        "expect": "Test Files  16 passed (16)"
+      },
+      "commit": "feat(web-ui): assemble the exit window with the mocks disclosure footer",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:9",
+      "subsystem": "frontend-ui",
+      "title": "Visual check: screenshots at 1440 px and 390 px",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:8",
+        "demo:9"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/scripts/visual-check.mjs",
+          "docs/design/build/exit-window-desktop.png",
+          "docs/design/build/exit-window-mobile.png"
+        ],
+        "modify": [
+          "web/package.json",
+          "web/package-lock.json"
+        ],
+        "test": []
+      },
+      "provides": [
+        "npm --prefix web run visual (docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)"
+      ],
+      "requires": [
+        "App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE",
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)"
+      ],
+      "gate": {
+        "run": "Remove-Item Env:AFTERHOURS_WEB_BASE -ErrorAction SilentlyContinue; npm --prefix web run build; if ($?) { npm --prefix web run visual }",
+        "expect": "VISUAL CHECK PASS: 2 screenshots, 9 panels, no horizontal overflow"
+      },
+      "commit": "test(web-ui): visual check with screenshots at 1440 and 390 px",
       "human_gate": false,
       "allow_empty": false,
       "status": "pending"
