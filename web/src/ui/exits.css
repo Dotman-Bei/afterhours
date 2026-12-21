@@ -1,0 +1,107 @@
+/* Visual source: docs/design/frontend-reference.md. Black ticker rows as a ruled table. */
+.exits__title {
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+}
+
+.exits__empty {
+  font-size: var(--text-figure);
+  line-height: var(--lh-figure);
+  color: var(--meta);
+}
+
+.exits__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.exits__table th {
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--meta);
+}
+
+.exits__table td {
+  padding: 20px var(--space-4) 20px 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+}
+
+.exits__table .num {
+  text-align: right;
+}
+
+.exits__table .mono {
+  font-family: var(--font-mono);
+  color: var(--meta);
+  white-space: nowrap;
+}
+
+.exits__source {
+  font-size: var(--text-label);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--tag);
+}
+
+@media (max-width: 899px) {
+  .exits__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .exits__table,
+  .exits__table tbody,
+  .exits__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .exits__table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .exits__table td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .exits__table .num {
+    text-align: left;
+  }
+
+  .exits__table .mono {
+    white-space: normal;
+  }
+
+  .exits__table td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    line-height: var(--lh-label);
+    font-weight: var(--weight-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+}
