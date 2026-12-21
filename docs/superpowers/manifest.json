@@ -1266,7 +1266,7 @@
       "commit": "feat(web-data): exit-window view model with per-panel live/snapshot source",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:6",
