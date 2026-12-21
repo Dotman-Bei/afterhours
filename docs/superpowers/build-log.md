@@ -57,3 +57,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | optionals:4 | d84aa39 | human | human | - | human-run; gate EVIDENCE OK: 19 transactions, SellerNotAuthorized asserted; desk wasm 5a8b8c8c matches SHA256SUMS; no secret keys in outputs |
 | optionals:5 | a40ee77 | standard | claude-sonnet-5-5 | high | README gate PASS re-run in PowerShell; all 14 hashes + addresses/ledgers/recordedAt cross-checked vs deployments/testnet.json; no stale values, tokens or secrets; live-link TBD kept for closing pass |
 | optionals:9 | 303039f | standard | claude-sonnet-5-5 | high | README gate PASS re-run in PowerShell; diff = one How-it-works bullet + one roadmap line removed; referenced tests/redeem.rs exists; filled values untouched |
+| optionals:7 | ff793fe | human | human | - | human-run (secret); gate EVIDENCE OK (circle): 9 transactions; desk wasm 5a8b8c8c; no secret keys in outputs |

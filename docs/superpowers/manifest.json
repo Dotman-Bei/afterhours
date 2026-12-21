@@ -1554,7 +1554,7 @@
       "human_gate": true,
       "gate_profile": "secret",
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:8",
