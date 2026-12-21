@@ -10,12 +10,14 @@ mod init;
 mod lp;
 pub mod math;
 mod nav;
+mod reconcile;
 mod redemption;
 mod sell;
 mod storage;
 mod types;
 
 pub use errors::DeskError;
+pub use events::Reconciled;
 pub use events::{
     Deposit, Exit, NavAccepted, RedemptionOverdue, RedemptionRequested, RedemptionSettled,
     Withdraw,
