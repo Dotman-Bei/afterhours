@@ -378,7 +378,7 @@
       "commit": "feat(nav-feed): issuer-pushed NAV feed, SEP-40-shaped subset",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:3",
