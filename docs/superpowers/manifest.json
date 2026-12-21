@@ -492,7 +492,7 @@
       "commit": "test(desk): proptest invariants I1-I4 for payout, amount due and LP share conversion",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:6",
