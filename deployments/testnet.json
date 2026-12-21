@@ -1,0 +1,236 @@
+{
+  "schema": "afterhours.reference-run/v1",
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "recordedAt": "2026-12-21T22:49:02.886Z",
+  "deployedLedger": 6373927,
+  "finalLedger": 6373937,
+  "wasm": {
+    "desk": "bb4a0cc97c60bef31f960a784f964d6a80f24ca7b3676d4107df815a954917af",
+    "navFeed": "0b232a2920957604ec8c7b33495516fbc28c603bea94bbc94761485ad8a0e42a"
+  },
+  "contracts": {
+    "desk": "CCFJXHEK7EMZIVPW4LXZI24EZ2FFUCZYBZFOK63FM6SJCW7H5RE6JDZK",
+    "navFeed": "CA2IG7T6HTB2HQXZX5ZGWHBZPS4F5BAG5N4UJWBEA3H6X7QK4SBM32WO",
+    "fundSac": "CAQUGQ4B552ZTSZJIPZUHYSQC4FCNQH3S23SJQR5VQ2GNNG7CDNNRNXB",
+    "dollarSac": "CD65JXWGQNTPTKMJZ6TPAZG6WGLLOAO3HC24PMBS24DYGO42QWAJXKY3"
+  },
+  "assets": {
+    "fund": {
+      "code": "MOCKFUND",
+      "issuer": "GDJK74FQCXUBCPAXKUHBPTJKOZXDDBERX25S6NNXEQY7MQOJZVDWUBBD"
+    },
+    "dollar": {
+      "code": "TESTUSD",
+      "issuer": "GBG35RDO4TRNOHYIQNWCGEYKOB3R3VCJI7BPRSG7VF4PRNGJ4BB2CCEB"
+    }
+  },
+  "accounts": {
+    "operator": "GCYTPJ4VU6W44GZBEQ7ACYC4YXZSGBX6Y27MSYVCARIQDYDD3OODEIPW",
+    "issuer": "GDJK74FQCXUBCPAXKUHBPTJKOZXDDBERX25S6NNXEQY7MQOJZVDWUBBD",
+    "dollarIssuer": "GBG35RDO4TRNOHYIQNWCGEYKOB3R3VCJI7BPRSG7VF4PRNGJ4BB2CCEB",
+    "lp": "GBCJGW7RKJ5LITG5AP7XKD6FU7V6FNRXEAAPY3KTJ7FOSYW25POHMQ5X",
+    "holderA": "GDC7YRQVFFSXJ7MBSG5DEX7TCFZSVSXLRPREYRYZIEKILFZNEEU5VE75",
+    "holderB": "GBKKRWTTP7J5BD7EKZOK5MCOKTSLQOO34EOBNO6XR4PM6N3LKIKINTTZ",
+    "holderC": "GDFD27HOX4FHCMXUHMKIJWGVV554RP5C5DZIBTNWVQCTRVAGKDPIABN6"
+  },
+  "params": {
+    "feeBps": 10,
+    "maxNavAge": 345600,
+    "maxNavChangeBps": 100,
+    "maxSettleDelay": 604800
+  },
+  "paramsRoundTrip": true,
+  "beats": [
+    {
+      "id": "issuer-flags",
+      "label": "Issuer sets AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (mock fund issuer)",
+      "status": "SUCCESS",
+      "txHash": "30f57fe0e19a4f3d166043a99863582d7ea5ee40ce545ceee73e7428aa2c1266",
+      "ledger": 6373920,
+      "closedAt": "2026-12-21T22:47:37.000Z"
+    },
+    {
+      "id": "fund-sac",
+      "label": "Stellar Asset Contract for MOCKFUND",
+      "status": "SUCCESS",
+      "txHash": "2aa88f18a812e75f924ca29c59d6d1abccf1eff0a768e991733ae2e22950a730",
+      "ledger": 6373921,
+      "closedAt": "2026-12-21T22:47:42.000Z"
+    },
+    {
+      "id": "dollar-sac",
+      "label": "Stellar Asset Contract for TESTUSD",
+      "status": "SUCCESS",
+      "txHash": "92728a855e1c5613e00358c81449425e709fe3d54f679d3dd75a028f6c727092",
+      "ledger": 6373922,
+      "closedAt": "2026-12-21T22:47:47.000Z"
+    },
+    {
+      "id": "holders-funded",
+      "label": "Holders A, B, C trust, are authorized for, and receive MOCKFUND (10,000 / 10,000 / 2,000)",
+      "status": "SUCCESS",
+      "txHash": "2a6d1d5508cc3bdfe6fd22d1427142db240c4aa146ef09b13b267662ad928754",
+      "ledger": 6373923,
+      "closedAt": "2026-12-21T22:47:52.000Z"
+    },
+    {
+      "id": "dollars-funded",
+      "label": "LP receives 25,000 TESTUSD; the issuer receives 20,000 TESTUSD to settle with",
+      "status": "SUCCESS",
+      "txHash": "861a2a597633b0c8d5ca7e52de2733e7fa6b4a2b2263aae8e17ef0fbf62f4ee5",
+      "ledger": 6373924,
+      "closedAt": "2026-12-21T22:47:57.000Z"
+    },
+    {
+      "id": "deploy-nav-feed",
+      "label": "Deploy the NAV feed (issuer-pushed, SEP-40-shaped subset, 7 decimals)",
+      "status": "SUCCESS",
+      "txHash": "1961978872ba673080f8f5b8211de8a8bbb551ca7700d669c3377587b79cffa4",
+      "ledger": 6373925,
+      "closedAt": "2026-12-21T22:48:02.000Z"
+    },
+    {
+      "id": "nav-initial",
+      "label": "Issuer publishes NAV 1.0000000",
+      "status": "SUCCESS",
+      "txHash": "86af87ea6590241939b52c6d1c6a9a2bc81809c5bf00997a4b1b5a881ca608cb",
+      "ledger": 6373926,
+      "closedAt": "2026-12-21T22:48:07.000Z"
+    },
+    {
+      "id": "deploy-desk",
+      "label": "Deploy the desk (fee 10 bps, max NAV age 4 days, max move 100 bps, settle delay 7 days)",
+      "status": "SUCCESS",
+      "txHash": "427c77af5458d01dfd2b50a34e5e409e4452d74bb693c3a67ef1b36c723e93dd",
+      "ledger": 6373927,
+      "closedAt": "2026-12-21T22:48:12.000Z"
+    },
+    {
+      "id": "authorize-desk",
+      "label": "Issuer authorizes the desk as a holder: set_authorized(desk, true)",
+      "status": "SUCCESS",
+      "txHash": "9dbfe81cd15bf02f7d955c3d6e5f3ffd1ab5bb03c649af0c08a6108ff516da59",
+      "ledger": 6373928,
+      "closedAt": "2026-12-21T22:48:17.000Z"
+    },
+    {
+      "id": "lp-deposit",
+      "label": "LP deposits 25000 TESTUSD and receives 25000 LP shares",
+      "status": "SUCCESS",
+      "txHash": "b48bd5d77e5afa8194e045aecf71fdfd5303c52eb41ea9e87c1a1c52a59c0302",
+      "ledger": 6373929,
+      "closedAt": "2026-12-21T22:48:22.000Z"
+    },
+    {
+      "id": "exit-a",
+      "label": "Holder A sells 10000 MOCKFUND and receives 9990 TESTUSD",
+      "status": "SUCCESS",
+      "txHash": "354024e066f7fbb83ce3129f43555156e5faf528865c9110422d539f6440886f",
+      "ledger": 6373930,
+      "closedAt": "2026-12-21T22:48:27.000Z"
+    },
+    {
+      "id": "freeze-b",
+      "label": "Issuer freezes holder B (setTrustLineFlags authorized: false)",
+      "status": "SUCCESS",
+      "txHash": "9ad4258583061683d804176568eb993fbcf4e2b001271fd142c662fbb5aa208f",
+      "ledger": 6373931,
+      "closedAt": "2026-12-21T22:48:32.000Z"
+    },
+    {
+      "id": "exit-b-refused",
+      "label": "Holder B's pre-signed exit fails on-chain: SellerNotAuthorized",
+      "status": "FAILED",
+      "txHash": "641a3b0e34b678f224bfe148a7b2529531f45357088a37ac4a041c4fcc751019",
+      "ledger": 6373932,
+      "closedAt": "2026-12-21T22:48:37.000Z",
+      "contractError": {
+        "code": 4,
+        "name": "SellerNotAuthorized",
+        "source": "tx-diagnostics"
+      }
+    },
+    {
+      "id": "exit-c",
+      "label": "Holder C sells 2000 MOCKFUND and receives 1998 TESTUSD",
+      "status": "SUCCESS",
+      "txHash": "afe1361db596651ed1f164169f7987898af22c302dabd9a1fd4aebbfd8b22f5e",
+      "ledger": 6373933,
+      "closedAt": "2026-12-21T22:48:42.000Z"
+    },
+    {
+      "id": "nav-next-day",
+      "label": "Issuer publishes NAV 1.0002 (simulated next business day)",
+      "status": "SUCCESS",
+      "txHash": "c089d39c21f5f203c67fcc5efdb7cba0fefe073dbbe5a5b4ec3dbd1ded409559",
+      "ledger": 6373934,
+      "closedAt": "2026-12-21T22:48:47.000Z"
+    },
+    {
+      "id": "redeem-inventory",
+      "label": "redeem_inventory(12000) burns the shares at the issuer and books 12002.4 TESTUSD due (id 1)",
+      "status": "SUCCESS",
+      "txHash": "98a192b47cafc00ab630bc26633d0f907755015fb2accbf2d3a2f705eaff6c84",
+      "ledger": 6373935,
+      "closedAt": "2026-12-21T22:48:52.000Z"
+    },
+    {
+      "id": "settle",
+      "label": "Issuer settles redemption 1: 12002.4 TESTUSD",
+      "status": "SUCCESS",
+      "txHash": "e2bbbaf243e7228defb2b5c0ad52e0ca53e28645d9d463fd9f6f2095996297d1",
+      "ledger": 6373936,
+      "closedAt": "2026-12-21T22:48:57.000Z"
+    },
+    {
+      "id": "lp-withdraw",
+      "label": "LP withdraws 25000 LP shares for 25014.3999999 TESTUSD",
+      "status": "SUCCESS",
+      "txHash": "059309e47cacf347bcb8f34c0a15faa029cc7bedc1222f71830a91eb645aecdd",
+      "ledger": 6373937,
+      "closedAt": "2026-12-21T22:49:02.000Z"
+    }
+  ],
+  "exits": [
+    {
+      "seller": "GDC7YRQVFFSXJ7MBSG5DEX7TCFZSVSXLRPREYRYZIEKILFZNEEU5VE75",
+      "shares": "100000000000",
+      "payout": "99900000000",
+      "nav": "10000000",
+      "txHash": "354024e066f7fbb83ce3129f43555156e5faf528865c9110422d539f6440886f",
+      "ledger": 6373930,
+      "closedAt": "2026-12-21T22:48:27.000Z"
+    },
+    {
+      "seller": "GDFD27HOX4FHCMXUHMKIJWGVV554RP5C5DZIBTNWVQCTRVAGKDPIABN6",
+      "shares": "20000000000",
+      "payout": "19980000000",
+      "nav": "10000000",
+      "txHash": "afe1361db596651ed1f164169f7987898af22c302dabd9a1fd4aebbfd8b22f5e",
+      "ledger": 6373933,
+      "closedAt": "2026-12-21T22:48:42.000Z"
+    }
+  ],
+  "finalState": {
+    "cash": "1",
+    "inventory": "0",
+    "receivables": "0",
+    "overdue": "0",
+    "lpSupply": "0",
+    "totalAssets": "1",
+    "nav": {
+      "price": "10002000",
+      "timestamp": 1797893327
+    },
+    "deskAuthorized": true
+  },
+  "lpResult": {
+    "deposited": "250000000000",
+    "withdrawn": "250143999999",
+    "profit": "143999999",
+    "shareValueBefore": "10000000",
+    "shareValueAfter": "10005760"
+  }
+}
