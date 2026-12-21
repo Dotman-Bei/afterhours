@@ -87,9 +87,10 @@ User opens a fresh session at `top` tier (`opus`), effort `xhigh`, in the projec
 
 ## Open blockers / decisions
 0. **Eligibility self-confirmation (user, before Step 0).** Not a blocker for generating a brief, but it must be settled before the build investment; Didit ID check and W-8BEN apply to any winner.
-0b. **Upgrade Stellar CLI 28.1.0 → 30.0.1** before Step 2 (user's call). Recommended location: **inside WSL** (see tollgate stack rows), plus the `wasm32v1-none` target there. Fallback if blocked: soroban-sdk 28 with CLI 28.1.0 (the brief uses no P30-only feature).
-0d. **Contract test host:** WSL (recommended) or MSVC Build Tools (user's call). Must be settled before Step 2; stack rows must PASS before the orchestrator kickoff.
-0e. **WSL re-probe 2026-12-21 after spec approval: `stellar` NOT installed, `wasm32v1-none` NOT installed** (only `wasm32-unknown-unknown` and the Linux host target). User must install CLI 30.0.1 + target before Step 2.
+0b. ~~Upgrade Stellar CLI to 30.0.1~~ **DONE 2026-12-21, in WSL.** Guide re-probe: `stellar 30.0.1`, `wasm32v1-none` installed. (Windows-side CLI stays 28.1.0; do not use it for the build.)
+0d. ~~Contract test host~~ **SETTLED: WSL + soroban-sdk 30.0.0**, and proven: scratch crate `cargo test` PASS and `stellar contract build` PASS in WSL (setup helper report). Ballast's GNU-host link warning is moot.
+0e. ~~WSL install~~ **DONE** (see 0b). Operational note: WSL has ~7.8 GB RAM; use `CARGO_BUILD_JOBS=2` for heavy builds (first install was OOM-killed). The architect's spec assumed 28.1.0 build flags; 30.0.1 has `--out-dir` and `--optimize` (default true, off with `--optimize=false`): **send these to the architect so spec risk #1 closes** (user pastes the note into the architect session, or it is folded into plans).
+0g. Re-probe at the orchestrator boot (stack rows through `wsl -e bash -lc`): `stellar --version`, `rustup target list --installed`, `cargo --version`, Node >= 22.12 in WSL (v24 present).
 0f. **Hosting for the live link:** GitHub Pages from the public repo (no new account) is the suggested route; the Vercel connector is not authorized in this setup. Vite `base` must be configurable. Consent-gated at the closing pass.
 0c. Optional keys (OZ Channels, Pyth) are the user's decision at Step 3 preflight only if the brief needs them.
 1. Kit branch drift (tollgate row 3): decide whether to merge `origin/main` into `seesaw-frontend` before Step 1.5 (frontend-taste exists only on this branch; main has 18 newer commits). Not a blocker for 0a/0.
