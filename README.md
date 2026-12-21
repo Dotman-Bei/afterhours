@@ -1,5 +1,179 @@
-# Stellar Hacks: Full Orbit — workspace
+<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->
+# Afterhours
 
-Hackathon workspace for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail) (DoraHacks, deadline 2026-12-29 21:00 UTC+1).
+An LP-funded, issuer-authorized exit desk for tokenized-fund shares on Stellar. Holders sell fund shares for dollars instantly at a guarded NAV, any day and any hour; the desk then refills itself through the issuer's own redemption rail.
 
-Built with the build-system pipeline. This stub is temporary; the plan's README task replaces it.
+> **Testnet demo.** Every fund, issuer, transfer agent, NAV publisher and dollar in this repo is a labelled mock (`MOCKFUND`, `TESTUSD`). Not audited, not production-ready.
+
+## Demo
+
+One command runs the whole story on Stellar testnet from fresh Friendbot accounts and prints a stellar.expert link for every transaction:
+
+```bash
+npm ci
+npm run demo
+```
+
+The same 10,000 fund shares exit two ways. The issuer's redemption window answers "next business day"; Afterhours pays NAV minus 10 bps in dollars in one ledger.
+
+Reference run, recorded 2026-12-21T22:49:02.886Z (git tag [`reference-musthave`](https://github.com/Dotman-Bei/afterhours/tree/reference-musthave); full transcript in [docs/evidence/demo-run-testnet.md](docs/evidence/demo-run-testnet.md)):
+
+| Beat | Transaction |
+|---|---|
+| Holder A sells 10,000 MOCKFUND and receives 9,990 TESTUSD in one ledger | [354024e066f7fbb83ce3129f43555156e5faf528865c9110422d539f6440886f](https://stellar.expert/explorer/testnet/tx/354024e066f7fbb83ce3129f43555156e5faf528865c9110422d539f6440886f) |
+| The issuer freezes holder B; B's exit, signed before the freeze, fails on-chain with the desk's `SellerNotAuthorized` (code 4) | [641a3b0e34b678f224bfe148a7b2529531f45357088a37ac4a041c4fcc751019](https://stellar.expert/explorer/testnet/tx/641a3b0e34b678f224bfe148a7b2529531f45357088a37ac4a041c4fcc751019) |
+| Holder C, unaffected, sells 2,000 MOCKFUND | [afe1361db596651ed1f164169f7987898af22c302dabd9a1fd4aebbfd8b22f5e](https://stellar.expert/explorer/testnet/tx/afe1361db596651ed1f164169f7987898af22c302dabd9a1fd4aebbfd8b22f5e) |
+| The desk redeems its 12,000 shares through the issuer (the shares burn) and books 12,002.4 TESTUSD due | [98a192b47cafc00ab630bc26633d0f907755015fb2accbf2d3a2f705eaff6c84](https://stellar.expert/explorer/testnet/tx/98a192b47cafc00ab630bc26633d0f907755015fb2accbf2d3a2f705eaff6c84) |
+| The issuer settles the receivable (simulated next business day) | [e2bbbaf243e7228defb2b5c0ad52e0ca53e28645d9d463fd9f6f2095996297d1](https://stellar.expert/explorer/testnet/tx/e2bbbaf243e7228defb2b5c0ad52e0ca53e28645d9d463fd9f6f2095996297d1) |
+| The LP withdraws everything at a profit | [059309e47cacf347bcb8f34c0a15faa029cc7bedc1222f71830a91eb645aecdd](https://stellar.expert/explorer/testnet/tx/059309e47cacf347bcb8f34c0a15faa029cc7bedc1222f71830a91eb645aecdd) |
+
+TBD-post-build:live-link (read-only exit window, published at the closing pass)
+
+## What it does
+
+A tokenized fund's holder can normally leave only through the issuer's redemption window: business days, cut-off times, settlement the next business day. The shares are permissioned (`AUTH_REQUIRED`, clawback), so they cannot simply be sold on a thin market.
+
+Afterhours is a Soroban contract that stands between the holder and that window:
+
+- **Holders** call `exit(seller, shares, min_out)` and receive NAV minus a flat fee in dollars in the same transaction.
+- **LPs** deposit dollars and earn the exit fee plus the fund's NAV accrual on the shares the desk holds until the issuer settles.
+- **The desk refills itself**: `redeem_inventory` sends its shares to the issuer (a transfer to the issuer burns them) and books a receivable at the NAV of that moment; the issuer's transfer agent pays it with `settle`.
+- **The issuer keeps control**: the desk holds shares only because the issuer authorized its contract address, a holder the issuer freezes cannot exit, and deauthorizing the desk stops it.
+
+Neighbours: Ballast prices tokenized funds at NAV for Blend collateral and its liquidator assumes a `Redeemer`, shipping only a test mock of one; Firebreak isolates freezes and clawbacks in lending pods and never exits. Afterhours is the LP-funded, issuer-authorized exit desk between them.
+
+## Quickstart
+
+Requirements: Node 22.12 or newer. No API keys, no accounts, no wallet: the demo creates its own testnet accounts with Friendbot.
+
+```bash
+git clone https://github.com/Dotman-Bei/afterhours.git
+cd afterhours
+npm ci
+npm run demo
+```
+
+The run takes a few minutes (each step waits for a testnet ledger). `npm run demo` deploys from the committed release wasm in `wasm/`, so you need no Rust toolchain.
+
+## Built at Stellar Hacks: Full Orbit
+
+Built during Stellar Hacks: Full Orbit (DoraHacks, December 2026) by a solo builder with an AI pipeline. Every line in this repo was written during the submission period. Lane: "Put tokenized assets to work", the exit half: a dollar exit for issuer-controlled fund shares that keeps the issuer's freeze and clawback powers intact.
+
+## Contract addresses
+
+Stellar testnet (`Test SDF Network ; September 2015`), reference run of 2026-12-21T22:49:02.886Z, ledgers 6373927 to 6373937:
+
+| Contract | Address |
+|---|---|
+| Desk (`afterhours-desk`) | [CCFJXHEK7EMZIVPW4LXZI24EZ2FFUCZYBZFOK63FM6SJCW7H5RE6JDZK](https://stellar.expert/explorer/testnet/contract/CCFJXHEK7EMZIVPW4LXZI24EZ2FFUCZYBZFOK63FM6SJCW7H5RE6JDZK) |
+| NAV feed (`afterhours-nav-feed`) | [CA2IG7T6HTB2HQXZX5ZGWHBZPS4F5BAG5N4UJWBEA3H6X7QK4SBM32WO](https://stellar.expert/explorer/testnet/contract/CA2IG7T6HTB2HQXZX5ZGWHBZPS4F5BAG5N4UJWBEA3H6X7QK4SBM32WO) |
+| `MOCKFUND` Stellar Asset Contract (mock fund) | [CAQUGQ4B552ZTSZJIPZUHYSQC4FCNQH3S23SJQR5VQ2GNNG7CDNNRNXB](https://stellar.expert/explorer/testnet/contract/CAQUGQ4B552ZTSZJIPZUHYSQC4FCNQH3S23SJQR5VQ2GNNG7CDNNRNXB) |
+| `TESTUSD` Stellar Asset Contract (mock dollar) | [CD65JXWGQNTPTKMJZ6TPAZG6WGLLOAO3HC24PMBS24DYGO42QWAJXKY3](https://stellar.expert/explorer/testnet/contract/CD65JXWGQNTPTKMJZ6TPAZG6WGLLOAO3HC24PMBS24DYGO42QWAJXKY3) |
+
+Release wasm SHA-256 (`wasm/SHA256SUMS`): desk `bb4a0cc97c60bef31f960a784f964d6a80f24ca7b3676d4107df815a954917af`, NAV feed `0b232a2920957604ec8c7b33495516fbc28c603bea94bbc94761485ad8a0e42a`. A testnet reset wipes these contracts; `npm run demo` redeploys the same wasm, and the evidence above stays in the repo.
+
+## How it works
+
+```
+ Holder --exit(shares, min_out)--> [ desk ] <--lastprice-- [ nav-feed ]  (issuer-pushed NAV)
+         MOCKFUND in, TESTUSD out     |   ^                       ^
+                                      |   | settle(id): TESTUSD    | set_nav(price)
+                                      v   |                       |
+                     redeem_inventory: MOCKFUND --> issuer (burn), receivable booked at NAV
+ LP --deposit / withdraw (TESTUSD)--> [ desk ]
+```
+
+### Contracts
+
+- `contracts/desk`: the desk. Books are internal (`cash`, `inventory`, `receivables`, `overdue`, `lp_supply`), never read from token balances, so a donation cannot move the LP share price. LP positions are non-transferable.
+- `contracts/nav-feed`: the issuer-pushed NAV with a ledger timestamp. It implements a **SEP-40-shaped subset** (`base`, `assets`, `decimals`, `resolution`, `last_timestamp`, `lastprice`); it does not implement `price(asset, timestamp)` or `prices(asset, records)`. Any source that serves `decimals` and `lastprice` can replace it.
+- `contracts/sep40`: the shared `Asset`, `PriceData` and `PriceFeed` client types.
+
+### The guarded NAV
+
+Every sale and every refill reads the feed and refuses when the price is missing (`NavUnavailable`), non-positive (`NavInvalid`), older than the desk's maximum age (`NavStale`; 4 days in the demo, so a Friday NAV survives a weekend), or more than the maximum move from the last accepted price (`NavMoved`; 100 bps in the demo). After a legitimate large move the desk refuses until its operator calls `accept_nav()`, the operator's only power.
+
+### Exit, refill, settlement
+
+- `exit` pays `floor(shares × NAV × (1 − fee))`. Rounding always favours the desk and existing LPs.
+- `redeem_inventory(shares)` is permissionless. It records a receivable of `ceil(shares × NAV)` due within the settle delay and burns the shares at the issuer.
+- `settle(id)` pays exactly the stored amount; it never reads the NAV again.
+- `mark_overdue(id)` (permissionless) moves a late receivable out of LP value, so LPs who withdraw later are not paid out of money that may never arrive.
+
+### Authorization
+
+The desk asks the fund's Stellar Asset Contract `authorized(address)` for itself and for the seller on every sale. Anything but `true`, including a holder with no trustline, refuses with `DeskNotAuthorized` (code 3) or `SellerNotAuthorized` (code 4). The SAC/SDK behaviour this relies on was probed on testnet before anything was built: [docs/probe/sac-probe.md](docs/probe/sac-probe.md).
+
+## Security notes
+
+The contracts are immutable (no upgrade entry point) and unaudited. Testnet only.
+
+### LP risks
+
+1. **Issuer settlement:** a receivable counts at face value until its due date. If the issuer never settles, LPs lose it; before `mark_overdue`, LPs who withdraw first are paid first. After `mark_overdue` the loss is shared pro rata; a late settlement restores it.
+2. **NAV-publisher trust:** one issuer feed is the source of truth, because a fund's NAV is struck by its administrator. The guards are staleness (4 days in the demo), a per-read move bound (100 bps) and an operator re-anchor. A compromised publisher can still walk the price within the bound. Production would cross-check RedStone's SEP-40 RWA feed (mainnet only; roadmap).
+3. **Clawback exposure:** the issuer can claw back the desk's inventory, and the books then overstate it until reconciled.
+4. **Immutability:** there is no upgrade path. A bug cannot be fixed in place; LPs would withdraw and the desk would be redeployed.
+5. **Permissionless refill:** anyone can call `redeem_inventory`, which locks the current NAV; the worst case is LPs forgoing accrual between NAV strikes.
+6. **Mocks:** every party and asset in this repo is a testnet mock.
+
+### What this repo does not claim
+
+No audit, no mainnet deployment, no real fund. The NAV feed is a SEP-40-shaped subset, not a complete SEP-40 implementation.
+
+## Build & test
+
+The release wasm is committed, so running the demo needs only Node. To rebuild and test the contracts you need Rust (cargo 1.91 or newer), the `wasm32v1-none` target and Stellar CLI 30.0.1. This repo builds them inside WSL on Windows:
+
+```bash
+# contract tests (sep40, nav-feed, desk: unit, integration and property tests)
+wsl -e bash -lc 'bash contracts/wsl.sh cargo test --workspace'
+# rebuild the release wasm and check it matches wasm/SHA256SUMS
+wsl -e bash -lc 'bash contracts/wsl.sh bash build-wasm.sh --check'
+```
+
+On Linux or macOS, run the same commands from `contracts/` without the `wsl -e bash -lc` wrapper. TypeScript client and demo:
+
+```bash
+npm ci
+npm test            # offline unit tests; no test touches the network
+npm run typecheck
+```
+
+## Deploy
+
+`npm run demo` is the deployment: it uploads the committed wasm when its hash is not on the ledger, deploys the NAV feed and the desk with constructor arguments, reads `params()` and `config()` back and stops on any mismatch, and has the issuer authorize the desk. `npm run demo -- --record` also writes `deployments/testnet.json` and `docs/evidence/demo-run-testnet.md` after checking them, and `npm run evidence:verify` re-checks the committed evidence offline.
+
+## Who it is for
+
+- **Holders of tokenized funds** who need dollars outside the redemption window: a treasury paying a bill on a Sunday, a wallet paying out a user.
+- **Lending protocols and their liquidators**, which need to turn fund collateral into dollars in one transaction.
+- **Liquidity providers** (stablecoin treasuries, market makers, the fund's own distributor) who want to earn the exit fee and the fund's yield on the shares in flight.
+- **Fund issuers and transfer agents**, who get 24/7 exits for their holders without a secondary market and without giving up freeze, clawback or the redemption rail.
+
+## How to run
+
+1. Install Node 22.12 or newer.
+2. Clone the repo and run `npm ci`.
+3. Run `npm run demo`.
+
+Environment variables (all optional; no secrets are needed):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `AFTERHOURS_RPC_URL` | `https://soroban-testnet.stellar.org` | Soroban RPC endpoint |
+| `AFTERHOURS_FRIENDBOT_URL` | `https://friendbot.stellar.org` | Friendbot for the fresh demo accounts |
+
+The one command that starts the demo: `npm run demo`.
+
+## Roadmap
+
+- Cross-check the issuer NAV against RedStone's SEP-40 RWA feed (mainnet).
+- A redemption-queue ticket market and a utilization-based fee (designed, not built).
+- A Ballast-compatible `redeem(from, shares, min_out)` so liquidators can exit through the desk atomically.
+- A permissionless `reconcile()` that writes inventory down after a clawback.
+- Mainnet with a real fund issuer and Circle USDC.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
