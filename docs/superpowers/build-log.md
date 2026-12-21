@@ -17,3 +17,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | client:7 | 7e996a7 | standard | claude-sonnet-5-5 | high | worktree build; gate re-run on main: 2 passed, 8 tests; verbatim; probe not run (client:8 is HG); keys Keypair.random in memory, only public keys logged |
 | contracts:2 | f629b9b | top | claude-opus-5-5 | medium | CHECKPOINT approved by user; gate re-run: 7 passed; verbatim |
 | contracts:3 | 58a766f | top | claude-opus-5-5 | medium | gate re-run: 11 passed; verbatim; 5 dead-code warnings (helpers used by later tasks) |
+| contracts:4 | 4adc71d | top | claude-opus-5-5 | high | executor-high variant; gate re-run: 8 passed; verbatim; reviewed rounding (all toward desk, +1 virtual offsets, checked overflow) |

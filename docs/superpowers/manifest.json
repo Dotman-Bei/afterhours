@@ -458,7 +458,7 @@
       "commit": "feat(desk): checked mul-div math, exit payout, amount due, LP share conversion, NAV move bound",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:5",
