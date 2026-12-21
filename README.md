@@ -27,6 +27,8 @@ Reference run with the final wasm, recorded 2026-12-21T23:11:08.358Z (full trans
 | The issuer settles the receivable (simulated next business day) | [59cee44960e3fc8e71b440b1719c4ed9373fe0663cd6d6638c4d4d75d868330c](https://stellar.expert/explorer/testnet/tx/59cee44960e3fc8e71b440b1719c4ed9373fe0663cd6d6638c4d4d75d868330c) |
 | The LP withdraws everything at a profit | [200bbc48176dcc1fc2bba78a8510c5d26e09ab33f64783ce3e20bddb8b34daad](https://stellar.expert/explorer/testnet/tx/200bbc48176dcc1fc2bba78a8510c5d26e09ab33f64783ce3e20bddb8b34daad) |
 
+Second run, against Circle's testnet USDC, recorded 2026-12-21T23:26:46.326Z: the same desk wasm with Circle USDC ([CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA)) as the dollar. A burner LP deposits 10 USDC and a holder sells 5 MOCKFUND in [75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d](https://stellar.expert/explorer/testnet/tx/75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d); desk [CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ](https://stellar.expert/explorer/testnet/contract/CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ). Transcript: [docs/evidence/demo-run-circle.md](docs/evidence/demo-run-circle.md).
+
 TBD-post-build:live-link (read-only exit window, published at the closing pass)
 
 ## What it does
@@ -167,6 +169,8 @@ Environment variables (all optional; no secrets are needed):
 | `AFTERHOURS_FRIENDBOT_URL` | `https://friendbot.stellar.org` | Friendbot for the fresh demo accounts |
 
 The one command that starts the demo: `npm run demo`.
+
+The optional Circle USDC run is `npm run demo:circle -- --record`. It reads `AFTERHOURS_CIRCLE_LP_SECRET`, the secret key of a testnet burner account you seeded from Circle's faucet. Set it in your shell for that one command; never commit it or paste it into a file in the repo.
 
 ## Roadmap
 
