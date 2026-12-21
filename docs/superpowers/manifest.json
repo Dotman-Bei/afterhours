@@ -908,7 +908,7 @@
       "human_gate": true,
       "gate_profile": "deploy",
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "demo:6",
