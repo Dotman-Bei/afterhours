@@ -87,7 +87,7 @@ Two sessions in parallel, evening 2026-12-21: **(a) Step 1.5 frontend-taste** (o
 Note: 20 manifest tasks carry no `model_tier` (default `standard`, valid per task-contract: the key appears iff the plan has a `Model tier:` line). client:4/7, demo:2/3/6/7 (effort high) therefore run at standard; revisit only if a review bounces them.
 
 ## Open blockers / decisions
-0. **Eligibility self-confirmation (user, before Step 0).** Not a blocker for generating a brief, but it must be settled before the build investment; Didit ID check and W-8BEN apply to any winner.
+0. ~~Eligibility self-confirmation~~ **CONFIRMED by the user in chat, 2026-12-21** ("I confirm I qualify"). A winner still passes the Didit ID check and files a W-8BEN within 14 days; those are the user's own actions.
 0b. ~~Upgrade Stellar CLI to 30.0.1~~ **DONE 2026-12-21, in WSL.** Guide re-probe: `stellar 30.0.1`, `wasm32v1-none` installed. (Windows-side CLI stays 28.1.0; do not use it for the build.)
 0d. ~~Contract test host~~ **SETTLED: WSL + soroban-sdk 30.0.0**, and proven: scratch crate `cargo test` PASS and `stellar contract build` PASS in WSL (setup helper report). Ballast's GNU-host link warning is moot.
 0e. ~~WSL install~~ **DONE** (see 0b). Operational note: WSL has ~7.8 GB RAM; use `CARGO_BUILD_JOBS=2` for heavy builds (first install was OOM-killed). The architect's spec assumed 28.1.0 build flags; 30.0.1 has `--out-dir` and `--optimize` (default true, off with `--optimize=false`): **send these to the architect so spec risk #1 closes** (user pastes the note into the architect session, or it is folded into plans).
