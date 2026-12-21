@@ -676,7 +676,7 @@
       "commit": "test(desk): proptest sequences keep balances covering the books and the LP share price from falling",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "contracts:11",
