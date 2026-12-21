@@ -1,0 +1,33 @@
+{
+  "schema": "afterhours.reference-run/v1",
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "recordedAt": "2026-12-27T10:00:00.000Z",
+  "deployedLedger": 1000,
+  "finalLedger": 1020,
+  "wasm": { "desk": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "navFeed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+  "contracts": {
+    "desk": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+    "navFeed": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+    "fundSac": "CABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGCK3",
+    "dollarSac": "CACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAINCW"
+  },
+  "assets": {
+    "fund": { "code": "MOCKFUND", "issuer": "GACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKG7N" },
+    "dollar": { "code": "TESTUSD", "issuer": "GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK" }
+  },
+  "accounts": {},
+  "params": { "feeBps": 10, "maxNavAge": 345600, "maxNavChangeBps": 100, "maxSettleDelay": 604800 },
+  "paramsRoundTrip": true,
+  "beats": [],
+  "exits": [
+    { "seller": "GADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOZPI", "shares": "100000000000", "payout": "99900000000", "nav": "10000000", "txHash": "1111111111111111111111111111111111111111111111111111111111111111", "ledger": 1005, "closedAt": "2026-12-27T09:50:00.000Z" },
+    { "seller": "GAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEARIHQ", "shares": "20000000000", "payout": "19980000000", "nav": "10000000", "txHash": "2222222222222222222222222222222222222222222222222222222222222222", "ledger": 1009, "closedAt": "2026-12-27T09:52:00.000Z" }
+  ],
+  "finalState": {
+    "cash": "150120000000", "inventory": "120000000000", "receivables": "0", "overdue": "0", "lpSupply": "250000000000",
+    "totalAssets": "270120000000", "nav": { "price": "10000000", "timestamp": 1798365000 }, "deskAuthorized": true
+  },
+  "lpResult": { "deposited": "250000000000", "withdrawn": "0", "profit": "0", "shareValueBefore": "10000000", "shareValueAfter": "10000000" }
+}
