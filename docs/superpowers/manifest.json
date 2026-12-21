@@ -1481,7 +1481,7 @@
       "commit": "docs: README from the final reference run, reconcile() documented",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:6",

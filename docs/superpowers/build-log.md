@@ -55,3 +55,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | frontend-ui:8 | d35fc1a | standard | claude-sonnet-5-5 | high | full web suite 16/16 files, 60 tests re-run in main; verbatim; tokens only; red-first observed |
 | frontend-ui:9 | 838c746 | standard | claude-sonnet-5-5 | high | gate VISUAL CHECK PASS re-run in PowerShell (2 screenshots, 9 panels, no overflow); screenshots reviewed vs frontend-reference.md; playwright 1.66.0 exact, no file:.. |
 | optionals:4 | d84aa39 | human | human | - | human-run; gate EVIDENCE OK: 19 transactions, SellerNotAuthorized asserted; desk wasm 5a8b8c8c matches SHA256SUMS; no secret keys in outputs |
+| optionals:5 | a40ee77 | standard | claude-sonnet-5-5 | high | README gate PASS re-run in PowerShell; all 14 hashes + addresses/ledgers/recordedAt cross-checked vs deployments/testnet.json; no stale values, tokens or secrets; live-link TBD kept for closing pass |
