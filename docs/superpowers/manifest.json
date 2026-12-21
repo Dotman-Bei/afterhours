@@ -1586,7 +1586,7 @@
       "commit": "docs: README links the Circle USDC reference run",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:9",
