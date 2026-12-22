@@ -23,15 +23,29 @@ export interface DemoContext {
   config: ChainConfig;
   log: (line: string) => void;
   beats: Beat[];
+  /** Told when a step of the story starts. The browser run's step list listens; `npm run demo` does not set it. */
+  onChapter?: (step: number, title: string) => void;
+  /** Told after each beat is recorded. */
+  onBeat?: (beat: Beat) => void;
 }
 
-/** A context on the configured testnet endpoints, logging to the console. */
+/** A context on `config`'s endpoints. Browser-safe: it reads no environment variable. */
+export function demoContext(config: ChainConfig, log: (line: string) => void, fetchFn: FetchLike): DemoContext {
+  return { server: new rpc.Server(config.rpcUrl), fetchFn, config, log, beats: [] };
+}
+
+/** A context on the configured testnet endpoints, logging to the console. Node: `loadConfig()` reads the environment. */
 export function liveContext(log: (line: string) => void = console.log): DemoContext {
-  const config = loadConfig();
-  return { server: new rpc.Server(config.rpcUrl), fetchFn: fetch, config, log, beats: [] };
+  return demoContext(loadConfig(), log, fetch);
 }
 
-/** Records a transaction as a beat and prints its label, hash and explorer link. */
+/** Starts step `step` of the story: prints its heading as `npm run demo` always has, then tells `onChapter`. */
+export function chapter(ctx: DemoContext, step: number, title: string): void {
+  ctx.log(`\n${step}. ${title}`);
+  ctx.onChapter?.(step, title);
+}
+
+/** Records a transaction as a beat, prints its label, hash and explorer link, then tells `onBeat`. */
 export function record(ctx: DemoContext, id: string, label: string, outcome: TxOutcome, contractError?: Beat["contractError"]): Beat {
   const beat: Beat = {
     id,
@@ -45,6 +59,7 @@ export function record(ctx: DemoContext, id: string, label: string, outcome: TxO
   ctx.beats.push(beat);
   ctx.log(`${outcome.status === "SUCCESS" ? "  ok    " : "  FAILED"} ${label}`);
   ctx.log(`         ${explorerLink("tx", outcome.hash)}`);
+  ctx.onBeat?.(beat);
   return beat;
 }
 

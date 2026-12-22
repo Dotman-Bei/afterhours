@@ -4,7 +4,7 @@ import { formatAmount } from "../chain/format.js";
 import type { TxOutcome } from "../chain/rpc.js";
 import type { DeskState, ExitEvent, PriceData, Redemption } from "../desk/client.js";
 import { deskErrorName } from "../desk/errors.js";
-import { type DemoContext, record } from "./context.js";
+import { chapter, type DemoContext, record } from "./context.js";
 import { UNIT } from "./stack.js";
 
 export type HolderName = "holderA" | "holderB" | "holderC";
@@ -94,13 +94,13 @@ function exitRecord(outcome: TxOutcome, exit: ExitEvent): ExitRecord {
 export async function runStory(ctx: DemoContext, desk: StoryDesk): Promise<StoryResult> {
   const exits: ExitRecord[] = [];
 
-  ctx.log("\n3. The LP funds the desk");
+  chapter(ctx, 3, "The LP funds the desk");
   const deposit = await desk.deposit(STORY.deposit, STORY.deposit);
   record(ctx, "lp-deposit", `LP deposits ${tokens(STORY.deposit)} TESTUSD and receives ${tokens(deposit.shares)} LP shares`, deposit.outcome);
   const before = await desk.state();
   const shareValueBefore = shareValue(await desk.totalAssets(), before.lpSupply);
 
-  ctx.log("\n4. Holder A exits, any day, any hour");
+  chapter(ctx, 4, "Holder A exits, any day, any hour");
   const quoteA = await desk.quoteExit(STORY.exitA);
   const exitA = await desk.exit("holderA", STORY.exitA, quoteA);
   record(ctx, "exit-a", `Holder A sells ${tokens(exitA.exit.shares)} MOCKFUND and receives ${tokens(exitA.exit.payout)} TESTUSD`, exitA.outcome);
@@ -108,7 +108,7 @@ export async function runStory(ctx: DemoContext, desk: StoryDesk): Promise<Story
   ctx.log("         Issuer redemption window: next business day");
   ctx.log(`         Afterhours: 1 ledger (ledger ${exitA.outcome.ledger})`);
 
-  ctx.log("\n5. The issuer freezes holder B after B signed an exit");
+  chapter(ctx, 5, "The issuer freezes holder B after B signed an exit");
   const quoteB = await desk.quoteExit(STORY.exitB);
   const presigned = await desk.presignExit("holderB", STORY.exitB, quoteB);
   ctx.log("         Holder B signed an exit of 10,000 MOCKFUND while still authorized");
@@ -127,16 +127,16 @@ export async function runStory(ctx: DemoContext, desk: StoryDesk): Promise<Story
   });
   ctx.log(`         decoded Error(Contract, #${refused.error.code}) = ${name} from ${refused.error.source}`);
 
-  ctx.log("\n6. Everyone else is unaffected");
+  chapter(ctx, 6, "Everyone else is unaffected");
   const quoteC = await desk.quoteExit(STORY.exitC);
   const exitC = await desk.exit("holderC", STORY.exitC, quoteC);
   record(ctx, "exit-c", `Holder C sells ${tokens(exitC.exit.shares)} MOCKFUND and receives ${tokens(exitC.exit.payout)} TESTUSD`, exitC.outcome);
   exits.push(exitRecord(exitC.outcome, exitC.exit));
 
-  ctx.log("\n7. Simulated next business day (labelled)");
+  chapter(ctx, 7, "Simulated next business day (labelled)");
   record(ctx, "nav-next-day", `Issuer publishes NAV ${tokens(STORY.nextDayNav)} (simulated next business day)`, await desk.publishNav(STORY.nextDayNav));
 
-  ctx.log("\n8. The desk refills through the issuer's own redemption rail");
+  chapter(ctx, 8, "The desk refills through the issuer's own redemption rail");
   const inventory = (await desk.state()).inventory;
   const redeem = await desk.redeemInventory(inventory);
   const redemption = await desk.redemption(redeem.id);
@@ -148,10 +148,10 @@ export async function runStory(ctx: DemoContext, desk: StoryDesk): Promise<Story
     redeem.outcome,
   );
 
-  ctx.log("\n9. Settlement (simulated next business day)");
+  chapter(ctx, 9, "Settlement (simulated next business day)");
   record(ctx, "settle", `Issuer settles redemption ${redeem.id}: ${tokens(redemption.amountDue)} TESTUSD`, await desk.settle(redeem.id));
 
-  ctx.log("\n10. The LP's result");
+  chapter(ctx, 10, "The LP's result");
   const after = await desk.state();
   const shareValueAfter = shareValue(await desk.totalAssets(), after.lpSupply);
   const lpShares = await desk.lpBalance();
