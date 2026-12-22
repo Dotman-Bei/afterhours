@@ -1,0 +1,131 @@
+/* Visual source: docs/design/frontend-reference.md. Paper heading cells, ruled rows, the position line and the charcoal footer. */
+.lead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-split);
+}
+
+.lead__title {
+  max-width: 880px;
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+  font-weight: var(--weight-regular);
+}
+
+.lead__body {
+  max-width: 880px;
+  color: var(--body);
+}
+
+.lead__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rows li {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--rule);
+  color: var(--band-fg);
+}
+
+.link-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.position {
+  padding: var(--space-8) var(--space-split);
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+}
+
+.site-footer {
+  position: relative;
+  min-height: 720px;
+  padding: var(--space-split) var(--space-split) 0;
+  overflow: hidden;
+}
+
+.site-footer__top {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-16);
+}
+
+@media (min-width: 900px) {
+  .site-footer__top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.site-footer__links .label {
+  color: var(--color-body-on-dark);
+}
+
+.site-footer__links ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  column-gap: var(--space-16);
+  row-gap: var(--space-4);
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__links a {
+  color: var(--color-on-dark);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  text-decoration: none;
+}
+
+.site-footer__links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-footer__statement {
+  max-width: 560px;
+  font-size: var(--text-step);
+  line-height: 32px;
+}
+
+.site-footer__legal {
+  position: relative;
+  z-index: 1;
+  margin-top: 280px;
+  padding-bottom: var(--space-16);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--color-legal-on-dark);
+}
+
+@media (max-width: 899px) {
+  .site-footer {
+    min-height: 0;
+  }
+
+  .site-footer__links ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-footer__legal {
+    margin-top: 160px;
+  }
+}
