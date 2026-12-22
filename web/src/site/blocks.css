@@ -1,0 +1,419 @@
+/* Visual source: docs/design/frontend-reference.md. Header, hero, split cells, text cells, tiles, labels, pill links, ghost. */
+.band {
+  --body: var(--color-quiet);
+}
+
+.band--paper {
+  --body: var(--color-muted);
+}
+
+.band--black,
+.band--ink {
+  --body: var(--color-body-on-dark);
+}
+
+/* Header bar: 56 px of content inside 16 px, over the hero. */
+.site-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--header-h);
+  padding: 16px var(--space-page-x);
+  color: var(--color-on-dark);
+}
+
+.site-header__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: var(--weight-label);
+  letter-spacing: -0.2px;
+  text-decoration: none;
+}
+
+.site-header__glyph {
+  width: 24px;
+  height: 24px;
+}
+
+.site-header__nav {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.site-header__link {
+  padding: var(--space-4);
+  border-radius: var(--radius-pill);
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--motion), background-color var(--motion);
+}
+
+.site-header__link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+@media (max-width: 899px) {
+  .site-header__nav {
+    display: none;
+  }
+
+  /* As on the reference at 390 px, the mark stands alone; the name stays for screen readers. */
+  .site-header__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .site-header__actions {
+    gap: var(--space-2);
+  }
+}
+
+/* Dark hero: the picture fills the band; header and centred headline sit over it. */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--hero-h);
+  overflow: hidden;
+}
+
+.hero--compact {
+  min-height: calc(var(--hero-h) * 0.72);
+}
+
+.hero__art {
+  position: absolute;
+  inset: 0;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 96px var(--space-page-x) 72px;
+  text-align: center;
+}
+
+.hero__title {
+  max-width: 1040px;
+  font-size: var(--text-display);
+  line-height: var(--lh-display);
+  font-weight: var(--weight-regular);
+}
+
+.hero__lede {
+  max-width: 600px;
+  font-size: var(--text-lede);
+  line-height: var(--lh-lede);
+}
+
+.hero__small {
+  max-width: 600px;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--color-body-on-dark);
+}
+
+.section {
+  border-bottom: 1px solid var(--rule);
+}
+
+.label {
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--tag);
+}
+
+/* Split cell: two halves on a 1 px rule; the image half is a frame the picture fills. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--rule);
+}
+
+.split__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-split);
+  background: var(--band-bg);
+}
+
+.split__title {
+  max-width: 560px;
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+  font-weight: var(--weight-regular);
+}
+
+.split__text > p:not(.label) {
+  max-width: 560px;
+  color: var(--body);
+}
+
+.split__art {
+  order: -1;
+  height: var(--art-h);
+  overflow: hidden;
+  background: var(--band-bg);
+}
+
+@media (min-width: 900px) {
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split__art {
+    order: 0;
+    height: auto;
+    min-height: var(--art-h);
+  }
+}
+
+/* Full-width text cell. */
+.text-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-split) var(--space-split) var(--space-16);
+}
+
+.text-block__title {
+  font-size: var(--text-figure);
+  line-height: var(--lh-figure);
+  font-weight: var(--weight-regular);
+}
+
+.text-block > p,
+.text-block > ul {
+  max-width: 1140px;
+  color: var(--body);
+}
+
+/* Ruled tiles. */
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 900px) {
+  .tiles--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tiles--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tiles--2 > :last-child:nth-child(2n + 1) {
+    grid-column: span 2;
+  }
+
+  .tiles--3 > :last-child:nth-child(3n + 1) {
+    grid-column: span 3;
+  }
+
+  .tiles--3 > :last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--band-bg);
+  color: var(--band-fg);
+}
+
+.tile__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--body);
+}
+
+.tile__body p {
+  max-width: 620px;
+}
+
+.tile--step {
+  gap: var(--space-2);
+  padding: var(--space-split);
+}
+
+.tile__kicker {
+  margin-bottom: 24px;
+  font-family: var(--font-mono);
+  font-size: var(--text-lede);
+  line-height: var(--lh-lede);
+  color: var(--tag);
+  overflow-wrap: anywhere;
+}
+
+.tile__title {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-weight: var(--weight-regular);
+}
+
+.tile--ticker {
+  gap: var(--space-4);
+  padding: 48px var(--space-split);
+}
+
+.ticker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+}
+
+.ticker__glyph {
+  display: inline-flex;
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.ticker__glyph svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ticker__name {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+.ticker__code {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--meta);
+}
+
+.tile--editorial {
+  gap: var(--space-4);
+  padding: var(--space-cell-y) var(--space-cell-x);
+}
+
+.tile__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--lh-label);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.tile__category {
+  color: var(--tag);
+  text-align: right;
+}
+
+.tile__headline {
+  margin-top: var(--space-16);
+  font-size: var(--text-figure);
+  line-height: var(--lh-figure);
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tile--editorial .tile__body {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+}
+
+.tile__more {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  color: inherit;
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  text-decoration: none;
+}
+
+.tile__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Pill links: the outline pill, and the solid one filled with the band's text colour. */
+.pill--link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pill--solid {
+  border-color: var(--pill-hover-bg);
+  background: var(--pill-hover-bg);
+  color: var(--pill-hover-fg);
+}
+
+.pill--solid:hover {
+  opacity: 0.85;
+}
+
+.site-header__mark:focus-visible,
+.site-header__link:focus-visible,
+.tile__more:focus-visible,
+.pill--link:focus-visible {
+  outline: 2px solid var(--tag);
+  outline-offset: 3px;
+}
+
+.ghost {
+  position: absolute;
+  bottom: -0.16em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(120px, 24vw, 340px);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--color-ghost);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
