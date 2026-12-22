@@ -1,11 +1,12 @@
 // Files are read through Vite's `?raw` imports (typed by vite/client), so this test needs no Node type declarations.
 import { describe, expect, it } from "vitest";
 import pkg from "../../package.json";
+import appMain from "../../src/app-main.tsx?raw";
+import main from "../../src/main.tsx?raw";
 import base from "../../src/styles/base.css?raw";
 import tokens from "../../src/styles/tokens.css?raw";
-import main from "../../src/main.tsx?raw";
 
-/** Colour roles recorded in docs/design/frontend-reference.md. */
+/** Colour roles recorded in docs/design/frontend-reference.md (re-measured 2026-12-22). */
 const COLORS: Array<[string, string]> = [
   ["--color-black", "#000000"],
   ["--color-white", "#ffffff"],
@@ -14,10 +15,12 @@ const COLORS: Array<[string, string]> = [
   ["--color-ghost", "#161616"],
   ["--color-ink", "#1f1f1f"],
   ["--color-muted", "#4f4f4f"],
+  ["--color-quiet", "#767676"],
   ["--color-bronze", "#6d5e46"],
   ["--color-on-dark", "#ffffff"],
+  ["--color-body-on-dark", "#d7d7d7"],
   ["--color-muted-on-dark", "#a3a3a3"],
-  ["--color-bronze-on-dark", "#b3a284"],
+  ["--color-bronze-on-dark", "#c2aa84"],
   ["--color-legal-on-dark", "#8f8f8f"],
   ["--color-ok", "#2f6b4a"],
   ["--color-warn", "#8a5a14"],
@@ -34,7 +37,7 @@ describe("design tokens (docs/design/frontend-reference.md)", () => {
     for (const [name, hex] of COLORS) expect(tokens).toContain(`${name}: ${hex};`);
   });
 
-  it("carry the measured type scale, hairline spacing, radii and motion", () => {
+  it("carry the measured type scale, spacing, radii and motion", () => {
     for (const line of [
       "--text-display: 60px;",
       "--lh-display: 60px;",
@@ -42,9 +45,15 @@ describe("design tokens (docs/design/frontend-reference.md)", () => {
       "--lh-title: 48px;",
       "--text-figure: 30px;",
       "--lh-figure: 36px;",
+      "--text-step: 24px;",
+      "--text-lede: 18px;",
+      "--lh-lede: 26px;",
       "--text-label: 12px;",
       "--tracking-label: 1.4px;",
+      "--space-split: 80px;",
       "--space-cell-x: 64px;",
+      "--hero-h: 700px;",
+      "--art-h: 475px;",
       "--radius-cell: 0;",
       "--radius-pill: 9999px;",
       "--motion: 0.15s cubic-bezier(0.4, 0, 0.2, 1);",
@@ -54,14 +63,16 @@ describe("design tokens (docs/design/frontend-reference.md)", () => {
       expect(tokens).toContain(line);
     }
     expect(tokens).toContain("@media (max-width: 899px)");
+    expect(tokens).toContain("--space-split: 40px;");
   });
 
-  it("self-hosts the fonts at exact versions and loads both stylesheets at the entry", () => {
+  it("self-hosts the fonts at exact versions and loads them first in both entries", () => {
     const dependencies: Record<string, string> = pkg.dependencies;
     expect(dependencies["@fontsource-variable/inter"]).toBe("5.3.2");
     expect(dependencies["@fontsource/roboto-mono"]).toBe("5.3.1");
-    for (const line of ['import "@fontsource-variable/inter";', 'import "@fontsource/roboto-mono/400.css";', 'import "./styles/tokens.css";', 'import "./styles/base.css";']) {
-      expect(main).toContain(line);
+    const imports = ['import "@fontsource-variable/inter";', 'import "@fontsource/roboto-mono/400.css";', 'import "./styles/tokens.css";', 'import "./styles/base.css";'];
+    for (const entry of [main, appMain]) {
+      expect(entry.split(/\r?\n/).slice(0, imports.length)).toEqual(imports);
     }
     expect(base).toContain("prefers-reduced-motion");
     expect(base).toContain(".visually-hidden");
