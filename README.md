@@ -29,7 +29,23 @@ Reference run with the final wasm, recorded 2026-12-21T23:11:08.358Z (full trans
 
 Second run, against Circle's testnet USDC, recorded 2026-12-21T23:26:46.326Z: the same desk wasm with Circle USDC ([CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA)) as the dollar. A burner LP deposits 10 USDC and a holder sells 5 MOCKFUND in [75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d](https://stellar.expert/explorer/testnet/tx/75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d); desk [CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ](https://stellar.expert/explorer/testnet/contract/CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ). Transcript: [docs/evidence/demo-run-circle.md](docs/evidence/demo-run-circle.md).
 
-TBD-post-build:live-link (read-only exit window, published at the closing pass)
+TBD-post-build:live-link (the landing page at `/` and the exit window at `/app/` with its Run the story panel, published at the closing pass)
+
+## Try it in your browser
+
+The web app's exit window has a **Run the story** panel at `/app/#run`. Press Run and your browser plays the story of `npm run demo`, with the same checks, on a fresh mock fund and desk of its own:
+
+- It sends real Stellar testnet transactions, signed in your browser by throwaway keys that Friendbot funds. The keys are held in the page's memory only: nothing is stored and no wallet is connected.
+- Each transaction is listed with its stellar.expert link, and the panel ends with the LP's result and a record of the run you can download.
+- If a step fails, or you cancel, the panel says why and shows the recorded reference run instead, saying it is not your run.
+
+Recorded browser run, 2026-12-22T14:57:04.244Z: 18 transactions, from setting up the mock fund to the LP's withdrawal, on desk [CBIQYKQOSLV2OAR6OIUDRCDWX6XL43T4HSF64UL3D6LEYA5UWUB7O7YY](https://stellar.expert/explorer/testnet/contract/CBIQYKQOSLV2OAR6OIUDRCDWX6XL43T4HSF64UL3D6LEYA5UWUB7O7YY). The record is [docs/evidence/browser-run-testnet.json](docs/evidence/browser-run-testnet.json); re-check it offline with:
+
+```bash
+npm run evidence:browser:verify
+```
+
+The limit: it is a scripted story, the same nine chapters every time with no choice of amounts or parties, on labelled mocks (`MOCKFUND`, `TESTUSD`), on testnet only. To run the web app on your own machine, see [How to run](#how-to-run).
 
 ## What it does
 
