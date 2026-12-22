@@ -2950,7 +2950,7 @@
       "commit": "feat(web-run): the in-browser engine: npm run demo's story and checks, cancellable, with time limits",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:10",
