@@ -3391,7 +3391,7 @@
       "commit": "feat(web-landing): the hero drops the mocks line; the footer, the proof and the scope keep the mock labelling",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:24",
