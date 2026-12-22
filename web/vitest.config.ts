@@ -3,6 +3,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
+  // The browser run's tests import the root package's demo modules and fakes: one SDK, as in the build.
+  resolve: { dedupe: ["@stellar/stellar-sdk"] },
   test: {
     include: ["test/**/*.test.ts", "test/**/*.test.tsx"],
     // Data tests run in Node: jsdom's Uint8Array is another realm's and the SDK's XDR checks reject it.
