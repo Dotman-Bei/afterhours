@@ -2908,7 +2908,7 @@
       "commit": "feat(web-run): the run panel's state machine, never showing a failed run as done",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:9",
