@@ -153,7 +153,10 @@ The contracts are immutable (no upgrade entry point) and unaudited. Testnet only
 3. **Clawback exposure:** the issuer can claw back the desk's inventory. Anyone can then call `reconcile()`, which writes the books down to the real balance; the loss falls pro rata on the LPs in the desk at that moment, and an LP who withdraws between the clawback and the reconcile is paid at the overstated value.
 4. **Immutability:** there is no upgrade path. A bug cannot be fixed in place; LPs would withdraw and the desk would be redeployed.
 5. **Permissionless refill:** anyone can call `redeem_inventory`, which locks the current NAV; the worst case is LPs forgoing accrual between NAV strikes.
-6. **Mocks:** every party and asset in this repo is a testnet mock.
+6. **Deposits and withdrawals pause on a bad NAV:** while the desk holds inventory, a deposit or a withdrawal values that inventory at the guarded NAV. When the feed's price is missing, stale or moved past its bound, LPs can neither deposit nor withdraw until the publisher strikes a fresh NAV or, after a move, the operator calls `accept_nav()`. With no inventory, LPs move cash whatever the feed says.
+7. **No minimum redemption size:** `redeem_inventory` accepts any positive share count, so anyone can split the inventory into many small receivables. Each is booked at NAV rounded up and settled at its stored amount: a nuisance for the issuer's transfer agent, not a loss for LPs.
+8. **Open `redeem()` allowance:** while a holder's fund-SAC allowance to the desk is open, anyone can call `redeem` for that holder, choosing the share count (up to the allowance) and `min_out`; the holder is paid NAV minus the fee, at a moment the holder did not pick. Approve exactly the amount and redeem in the same transaction, as the liquidator test does.
+9. **Mocks:** every party and asset in this repo is a testnet mock.
 
 ### What this repo does not claim
 
