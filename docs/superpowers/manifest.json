@@ -2104,7 +2104,7 @@
       "commit": "feat(web-landing): parse and bundle the Circle testnet USDC reference run",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-landing:3",
