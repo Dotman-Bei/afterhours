@@ -1,5 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
 import { StrKey } from "@stellar/stellar-sdk";
 import { explorerLink, formatAmount } from "../chain/format.js";
 import { paramsJson } from "../desk/params.js";
@@ -139,10 +137,4 @@ export function checkEvidence(value: unknown, transcript: string, sums: { desk: 
 
 export function evidenceOkLine(run: ReferenceRun): string {
   return `EVIDENCE OK: ${new Set(run.beats.map((beat) => beat.txHash)).size} transactions, SellerNotAuthorized asserted`;
-}
-
-export function writeEvidence(run: ReferenceRun, transcript: string, jsonPath = RUN_JSON, transcriptPath = RUN_TRANSCRIPT): void {
-  for (const path of [jsonPath, transcriptPath]) mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(jsonPath, `${JSON.stringify(run, null, 2)}\n`);
-  writeFileSync(transcriptPath, transcript);
 }

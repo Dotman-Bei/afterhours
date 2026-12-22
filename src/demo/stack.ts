@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { Asset, Keypair } from "@stellar/stellar-sdk";
 import { authorizeOp, issuerFlagOps, paymentOp, trustOp } from "../chain/classic.js";
 import { deployAssetContract, deployContract, ensureWasm } from "../chain/deploy.js";
@@ -46,24 +44,22 @@ export interface Stack {
   paramsRoundTrip: true;
 }
 
-/** The committed release wasm. */
-export function readWasm(dir = "wasm"): WasmFiles {
-  return {
-    desk: readFileSync(join(dir, "afterhours_desk.wasm")),
-    navFeed: readFileSync(join(dir, "afterhours_nav_feed.wasm")),
-  };
+/** The hashes of the two release builds, as `wasm/SHA256SUMS` records them. */
+export interface WasmSums {
+  desk: string;
+  navFeed: string;
 }
 
-/** The hashes `wasm/SHA256SUMS` records for the two release builds. */
-export function readWasmSums(dir = "wasm"): { desk: string; navFeed: string } {
+/** Reads the desk and nav-feed hashes from the text of a `SHA256SUMS` file; `where` names it in the error. */
+export function parseWasmSums(text: string, where = "wasm/SHA256SUMS"): WasmSums {
   const sums = new Map<string, string>();
-  for (const line of readFileSync(join(dir, "SHA256SUMS"), "utf8").split("\n")) {
+  for (const line of text.split("\n")) {
     const match = /^([0-9a-f]{64}) [ *]?(\S+)$/.exec(line.trim());
     if (match?.[1] !== undefined && match[2] !== undefined) sums.set(match[2], match[1]);
   }
   const desk = sums.get("afterhours_desk.wasm");
   const navFeed = sums.get("afterhours_nav_feed.wasm");
-  if (desk === undefined || navFeed === undefined) throw new Error(`${join(dir, "SHA256SUMS")} lacks a desk or nav-feed hash`);
+  if (desk === undefined || navFeed === undefined) throw new Error(`${where} lacks a desk or nav-feed hash`);
   return { desk, navFeed };
 }
 

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { StrKey } from "@stellar/stellar-sdk";
 import { describe, expect, it } from "vitest";
 import { checkSmoke, SMOKE_SCHEMA, type SmokeReport } from "../../src/demo/smoke.js";
-import { readWasmSums } from "../../src/demo/stack.js";
+import { readWasmSums } from "../../src/demo/files.js";
 
 const SUMS = { desk: "a".repeat(64), navFeed: "b".repeat(64) };
 const contract = (fill: number) => StrKey.encodeContract(new Uint8Array(32).fill(fill));

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { checkSmoke, SMOKE_PATH } from "./smoke.js";
-import { readWasmSums } from "./stack.js";
+import { readWasmSums } from "./files.js";
 
 let problems: string[];
 try {

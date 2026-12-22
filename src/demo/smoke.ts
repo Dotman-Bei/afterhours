@@ -4,7 +4,8 @@ import { StrKey } from "@stellar/stellar-sdk";
 import { DeskReader, feedLastPrice, sacAuthorized } from "../desk/client.js";
 import { DEMO_PARAMS, paramsJson } from "../desk/params.js";
 import { type Beat, type DemoContext, liveContext } from "./context.js";
-import { createAssets, deployStack, fundRoles, newRoles, readWasm, readWasmSums, UNIT } from "./stack.js";
+import { readWasm, readWasmSums } from "./files.js";
+import { createAssets, deployStack, fundRoles, newRoles, UNIT } from "./stack.js";
 
 export const SMOKE_SCHEMA = "afterhours.deploy-smoke/v1";
 export const SMOKE_PATH = "docs/evidence/deploy-smoke.json";

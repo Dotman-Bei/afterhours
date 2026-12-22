@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { checkEvidence, evidenceOkLine, RUN_JSON, RUN_TRANSCRIPT, type ReferenceRun } from "./evidence.js";
-import { readWasmSums } from "./stack.js";
+import { readWasmSums } from "./files.js";
 
 let problems: string[];
 let run: unknown;

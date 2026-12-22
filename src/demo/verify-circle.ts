@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { CIRCLE_JSON, CIRCLE_TRANSCRIPT, type CircleRun, checkCircle } from "./circle.js";
-import { readWasmSums } from "./stack.js";
+import { readWasmSums } from "./files.js";
 
 let problems: string[];
 let run: unknown;

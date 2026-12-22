@@ -10,7 +10,8 @@ import { bigintOf } from "../chain/values.js";
 import { DeskReader, deskCalls, exitEventsOf, sacBalance } from "../desk/client.js";
 import { type Beat, type DemoContext, liveContext, record } from "./context.js";
 import { MOCK_BANNER } from "./evidence.js";
-import { deployStack, FUND_CODE, fundRoles, type MockAssets, readWasm, readWasmSums, UNIT } from "./stack.js";
+import { readWasm, readWasmSums } from "./files.js";
+import { deployStack, FUND_CODE, fundRoles, type MockAssets, UNIT } from "./stack.js";
 
 /** Circle's testnet USDC: classic asset and its Stellar Asset Contract. */
 export const CIRCLE_USDC = {

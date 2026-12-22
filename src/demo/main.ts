@@ -2,9 +2,10 @@ import { pathToFileURL } from "node:url";
 import { explorerLink } from "../chain/format.js";
 import { DeskReader } from "../desk/client.js";
 import { liveContext } from "./context.js";
-import { buildReferenceRun, checkEvidence, evidenceOkLine, MOCK_BANNER, RUN_JSON, RUN_TRANSCRIPT, renderTranscript, writeEvidence } from "./evidence.js";
+import { buildReferenceRun, checkEvidence, evidenceOkLine, MOCK_BANNER, RUN_JSON, RUN_TRANSCRIPT, renderTranscript } from "./evidence.js";
+import { readWasm, readWasmSums, writeEvidence } from "./files.js";
 import { LiveDesk } from "./live-desk.js";
-import { createAssets, deployStack, fundRoles, newRoles, readWasm, readWasmSums, seedBalances } from "./stack.js";
+import { createAssets, deployStack, fundRoles, newRoles, seedBalances } from "./stack.js";
 import { runStory } from "./story.js";
 
 /** `npm run demo`: the whole story on testnet. `--record` also writes the evidence files after checking them. */
