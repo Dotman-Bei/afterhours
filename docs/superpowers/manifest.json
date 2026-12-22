@@ -2376,7 +2376,7 @@
       "commit": "feat(web-landing): hero, problem, how it works, audiences and control",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:15",
