@@ -11,3 +11,11 @@ export function routeHref(route: Route, base: string = import.meta.env.BASE_URL)
   const root = base.endsWith("/") ? base : `${base}/`;
   return `${root}${PATHS[route]}`;
 }
+
+/** The id of the "Run the story" panel on `/app/` (spec section 8.6). */
+export const RUN_ANCHOR = "run";
+
+/** The run panel's href: the exit window with the `#run` anchor. The landing's "Run it in your browser" links here. */
+export function runHref(base: string = import.meta.env.BASE_URL): string {
+  return `${routeHref("app", base)}#${RUN_ANCHOR}`;
+}

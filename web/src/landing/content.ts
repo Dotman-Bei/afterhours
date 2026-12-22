@@ -1,4 +1,4 @@
-import { routeHref } from "../routes";
+import { routeHref, runHref } from "../routes";
 import { amountFigure, exactAmount } from "../data/figures";
 import { explorerUrl, formatDuration, formatUnits, formatUtc } from "../ui/format";
 import { REPO_URL, repoFile, repoTag } from "./links";
@@ -49,7 +49,8 @@ export interface Figure {
 }
 
 export interface LandingContent {
-  hero: { eyebrow: string; promise: string; summary: string; mocks: string; launch: Link; source: Link };
+  /** `run` opens the "Run the story" panel on `/app/` (spec section 8.6). */
+  hero: { eyebrow: string; promise: string; summary: string; mocks: string; launch: Link; run: Link; source: Link };
   problem: { title: string; body: string; window: string; desk: string };
   how: { title: string; intro: string; steps: Step[] };
   audiences: { title: string; items: Audience[] };
@@ -66,7 +67,7 @@ export interface LandingContent {
   };
   scope: { title: string; items: string[]; risksTitle: string; risks: Item[] };
   neighbours: { title: string; intro: string; items: Item[]; position: string };
-  closing: { title: string; line: string; launch: Link; source: Link };
+  closing: { title: string; line: string; launch: Link; run: Link; source: Link };
   footer: { links: Link[]; mocks: string; license: string };
 }
 
@@ -100,6 +101,7 @@ export function landingContent(proof: Proof, base: string = import.meta.env.BASE
   const profit = amountFigure(lp.profit, "TESTUSD");
   const withdrawn = amountFigure(lp.withdrawn, "TESTUSD");
   const launch: Link = { label: "Launch app", href: routeHref("app", base) };
+  const run: Link = { label: "Run it in your browser", href: runHref(base) };
   const source: Link = { label: "View source", href: REPO_URL };
   const transcript: Link = { label: "Reference run transcript", href: repoFile("docs/evidence/demo-run-testnet.md") };
   const circleTranscript: Link = { label: "Circle run transcript", href: repoFile("docs/evidence/demo-run-circle.md") };
@@ -113,6 +115,7 @@ export function landingContent(proof: Proof, base: string = import.meta.env.BASE
         "Afterhours is an LP-funded, issuer-authorized exit desk. A holder sells fund shares to the desk for dollars at a guarded NAV in one transaction; the desk then refills itself through the issuer's own redemption rail.",
       mocks: MOCKS_LINE,
       launch,
+      run,
       source,
     },
     problem: {
@@ -300,8 +303,9 @@ export function landingContent(proof: Proof, base: string = import.meta.env.BASE
     },
     closing: {
       title: "Read the desk yourself",
-      line: "Every number on this page comes from a recorded testnet run. Open the exit window to read the reference desk, or run the whole story yourself with npm run demo.",
+      line: "Every number on this page comes from a recorded testnet run. Open the exit window to read the reference desk, run the whole story on testnet from your browser, or run it yourself with npm run demo.",
       launch,
+      run,
       source,
     },
     footer: {

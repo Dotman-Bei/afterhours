@@ -5,7 +5,7 @@ import { bundledCircleRun, type CircleRun, parseCircleRun } from "../../src/land
 import { amount, bundledLandingContent, type LandingContent, landingContent, MOCKS_LINE, span } from "../../src/landing/content";
 import { REPO_URL } from "../../src/landing/links";
 import { proofOf } from "../../src/landing/proof";
-import { routeHref } from "../../src/routes";
+import { routeHref, runHref } from "../../src/routes";
 import circleFixture from "../fixtures/circle-run.json";
 import story from "../fixtures/story-run.json";
 import { evidenceDates, evidenceIds, evidenceNumbers, hrefsIn, numbersIn, stringsIn } from "../support/provenance";
@@ -45,7 +45,7 @@ function expectOnlyEvidenceNumbers(page: LandingContent, evidence: ReturnType<ty
 
 function expectOnlyEvidenceLinks(page: LandingContent, run: Snapshot, circleRun: CircleRun | undefined, base?: string): void {
   const ids = evidenceIds(run, circleRun);
-  const routes = [routeHref("landing", base), routeHref("app", base)];
+  const routes = [routeHref("landing", base), routeHref("app", base), runHref(base)];
   for (const href of hrefsIn(page)) {
     const explorer = EXPLORER.exec(href);
     const allowed = routes.includes(href) || href === REPO_URL || href.startsWith(`${REPO_URL}/`) || (explorer !== null && ids.has(explorer[2] ?? ""));
@@ -84,6 +84,14 @@ describe("landingContent", () => {
     const pages = landingContent(proof, "/afterhours/");
     expect(pages.hero.launch.href).toBe("/afterhours/app/");
     expectOnlyEvidenceLinks(pages, snapshot, circle, "/afterhours/");
+  });
+
+  it("offers the story's run in the browser from the hero and the closing", () => {
+    const run = { label: "Run it in your browser", href: "/app/#run" };
+    expect(content.hero.run).toEqual(run);
+    expect(content.closing.run).toEqual(run);
+    expect(content.closing.line).toContain("run the whole story on testnet from your browser");
+    expect(landingContent(proof, "/afterhours/").closing.run.href).toBe("/afterhours/app/#run");
   });
 
   it("makes no invented claims and labels the mocks", () => {
