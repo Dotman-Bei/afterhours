@@ -1,0 +1,28 @@
+/* Visual source: docs/design/frontend-reference.md. Original SVG imagery: it fills its frame like the reference's renders. */
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The ring drifts as slowly as the reference's looping hero render; still under reduced motion. */
+.art__float {
+  animation: art-float 9s ease-in-out infinite alternate;
+}
+
+@keyframes art-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art__float {
+    animation: none;
+  }
+}
