@@ -16,6 +16,8 @@
 
 Tasks 1 and 2 edit different lines of `contracts/desk/src/lib.rs`, so they can land in either order; they are not dispatched in parallel (they share a file). Tasks 8 and 9 both edit `README.md` and are not dispatched in parallel either; they carry no dependency edge on each other, so either can be cut alone.
 
+**Amended 2026-12-22 (user-directed content amendment, plans and manifest only):** Tasks 10 to 13 bring the web app into the README and the submission draft: Task 10 the `## Try it in your browser` section and the live-link wording, Task 11 how to run the web app, the repository layout and the web scripts, Task 12 three LP risks, Task 13 the submission draft. Tasks 10 to 12 edit `README.md` in a chain (each depends on the one before); Task 13 follows them. From Task 10 on, the README heading gate expects 15 headings (`## Try it in your browser` after `## Demo`); the 14-heading gate of `demo:10` and Tasks 5, 8 and 9 is history and is not re-run. Tasks 10 and 13 depend on the shipped browser run (`frontend-run:13`, `frontend-ui:22`); no task is human-gated.
+
 ---
 
 ### Task 1: #4 reconcile(): write inventory down after a clawback
@@ -1192,3 +1194,438 @@ Expected: PASS
 
 The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
 Message: `docs: README documents redeem() and its Ballast Redeemer signature`
+
+### Task 10: README: Try it in your browser, the run panel and its recorded browser run
+
+**Files:**
+- Modify: `README.md`
+
+**Depends on:** Task 8, Task 9, frontend-run:13, frontend-ui:22
+**Effort:** low
+**Model tier:** standard
+**Provides:** `README.md: ## Try it in your browser after ## Demo (the Run the story panel at /app/#run, the recorded browser run filled from docs/evidence/browser-run-testnet.json, npm run evidence:browser:verify, the limits), the live-link line naming the landing page and the exit window; the README heading gate expects 15 headings from here on`
+**Requires:** `docs/evidence/browser-run-testnet.json (the first in-browser run of the story on testnet, afterhours.browser-run/v1)`
+
+User-directed content amendment (2026-12-22): the README never mentioned the web app, and its live-link line still said "read-only exit window". This task adds `## Try it in your browser` right after `## Demo`: what the Run the story panel does (`frontend-ui:22`), the recorded browser run (`frontend-run:13`) with its offline verifier, and the honest limit. The live-link line keeps its `TBD-post-build:live-link` token for the closing pass and now names the landing page and the exit window. **The README heading gate changes here:** the gate of `demo:10` and of Tasks 5, 8 and 9 (`$want` with 14 headings) gains `'## Try it in your browser'` after `'## Demo'`; Tasks 10 to 12 use the 15-heading form below. The done tasks are not re-run. Every figure comes from `docs/evidence/browser-run-testnet.json` through the fill step, never typed by hand.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+docs/evidence/browser-run-testnet.json (the first in-browser run of the story on testnet, afterhours.browser-run/v1)
+```
+
+- [ ] **Step 1: Modify `README.md`**
+
+Replaces the live-link line and adds the section before `## What it does`. The `{browser.*}` tokens are filled by the next step.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+TBD-post-build:live-link (read-only exit window, published at the closing pass)
+
+## What it does
+```
+
+with:
+
+````markdown
+TBD-post-build:live-link (the landing page at `/` and the exit window at `/app/` with its Run the story panel, published at the closing pass)
+
+## Try it in your browser
+
+The web app's exit window has a **Run the story** panel at `/app/#run`. Press Run and your browser plays the story of `npm run demo`, with the same checks, on a fresh mock fund and desk of its own:
+
+- It sends real Stellar testnet transactions, signed in your browser by throwaway keys that Friendbot funds. The keys are held in the page's memory only: nothing is stored and no wallet is connected.
+- Each transaction is listed with its stellar.expert link, and the panel ends with the LP's result and a record of the run you can download.
+- If a step fails, or you cancel, the panel says why and shows the recorded reference run instead, saying it is not your run.
+
+Recorded browser run, {browser.recordedAt}: {browser.transactions} transactions, from setting up the mock fund to the LP's withdrawal, on desk [{browser.desk}](https://stellar.expert/explorer/testnet/contract/{browser.desk}). The record is [docs/evidence/browser-run-testnet.json](docs/evidence/browser-run-testnet.json); re-check it offline with:
+
+```bash
+npm run evidence:browser:verify
+```
+
+The limit: it is a scripted story, the same nine chapters every time with no choice of amounts or parties, on labelled mocks (`MOCKFUND`, `TESTUSD`), on testnet only. To run the web app on your own machine, see [How to run](#how-to-run).
+
+## What it does
+````
+
+- [ ] **Step 2: Fill the tokens from the browser run record**
+
+It reads `docs/evidence/browser-run-testnet.json` and replaces `{browser.recordedAt}` (read from the raw text, as Task 5 does), `{browser.transactions}` (the number of distinct transaction hashes, the count `npm run evidence:browser:verify` prints) and `{browser.desk}`. If it prints `UNFILLED: <token>`, stop and report BLOCKED with the token.
+
+Run: `$raw = Get-Content docs/evidence/browser-run-testnet.json -Raw -Encoding UTF8; $rec = $raw | ConvertFrom-Json; if ($raw -notmatch '"recordedAt":\s*"([^"]+)"') { throw 'docs/evidence/browser-run-testnet.json has no recordedAt' }; $at = $Matches[1]; $n = @($rec.run.beats | ForEach-Object { $_.txHash } | Sort-Object -Unique).Count; $t = (Get-Content README.md -Raw -Encoding UTF8).Replace('{browser.recordedAt}', $at).Replace('{browser.transactions}', [string]$n).Replace('{browser.desk}', $rec.run.contracts.desk); [IO.File]::WriteAllText((Join-Path (Get-Location) 'README.md'), $t, (New-Object Text.UTF8Encoding $false)); if ($t -match '\{browser\.[^}]*\}') { 'UNFILLED: ' + $Matches[0] } else { 'FILLED' }`
+Where: Windows, repo root, PowerShell
+Expected: FILLED
+
+- [ ] **Step 3: Check the content against the record**
+
+It re-runs the offline verifier and checks the README's transaction count against it, the live-link line, and the section's honest-scope words.
+
+Run: `$t = Get-Content README.md -Raw -Encoding UTF8; $ok = $true; $v = npm run -s evidence:browser:verify | Out-String; if ($v -match 'EVIDENCE OK \(browser\): (\d+) transactions') { if (-not $t.Contains(': ' + $Matches[1] + ' transactions, from setting up')) { $ok = $false } } else { $ok = $false }; if ($t -match 'TBD-post-build:live-link \(([^)]*)\)') { if ($Matches[1].Contains('read-only')) { $ok = $false } } else { $ok = $false }; foreach ($s in @('## Try it in your browser', '/app/#run', 'throwaway keys', 'no wallet is connected', 'docs/evidence/browser-run-testnet.json', 'npm run evidence:browser:verify', 'scripted story', 'labelled mocks', 'testnet only')) { if (-not $t.Contains($s)) { $ok = $false } }; if ($t -match '\{browser\.') { $ok = $false }; if ($ok) { 'CONTENT OK' } else { 'CONTENT FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: CONTENT OK
+
+- [ ] **Step 4: Run the gate**
+
+Run: `$want = @('# Afterhours','## Demo','## Try it in your browser','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: PASS
+
+- [ ] **Step 5: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `docs: README gains Try it in your browser, the run panel and its recorded browser run`
+
+### Task 11: README: run the web app locally, the repository layout, the web scripts
+
+**Files:**
+- Modify: `README.md`
+
+**Depends on:** Task 10
+**Effort:** low
+**Model tier:** standard
+**Provides:** `README.md: the web app in How to run (npm --prefix web install, npm --prefix web run dev, /, /app/, /app/#run), ### Repository layout in How it works, the web scripts in Build & test, npm run evidence:browser:verify in Deploy`
+**Requires:** `README.md: ## Try it in your browser after ## Demo (the Run the story panel at /app/#run, the recorded browser run filled from docs/evidence/browser-run-testnet.json, npm run evidence:browser:verify, the limits), the live-link line naming the landing page and the exit window; the README heading gate expects 15 headings from here on`
+
+User-directed content amendment (2026-12-22), the README's "how to run" for the web app: `npm --prefix web install` and `npm --prefix web run dev`, the routes `/`, `/app/` and `/app/#run`, the web package's scripts, and a repository layout that includes `web/`. The README had no layout section, so it becomes `### Repository layout` under `## How it works`; the new subsections are `###`, so the heading gate is the 15-heading form of Task 10. The content check confirms every path in the layout exists and the web scripts and Node engine are the ones in `web/package.json`.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+README.md: ## Try it in your browser after ## Demo (the Run the story panel at /app/#run, the recorded browser run filled from docs/evidence/browser-run-testnet.json, npm run evidence:browser:verify, the limits), the live-link line naming the landing page and the exit window; the README heading gate expects 15 headings from here on
+```
+
+- [ ] **Step 1: Modify `README.md`**
+
+Adds the repository layout at the end of `## How it works`.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+[docs/probe/sac-probe.md](docs/probe/sac-probe.md).
+
+## Security notes
+```
+
+with:
+
+```markdown
+[docs/probe/sac-probe.md](docs/probe/sac-probe.md).
+
+### Repository layout
+
+| Path | What it holds |
+|---|---|
+| `contracts/` | The Soroban contracts (`desk`, `nav-feed`, `sep40`) with their unit, integration and property tests |
+| `wasm/` | The committed release wasm and `SHA256SUMS` |
+| `src/chain/`, `src/desk/` | The TypeScript client: RPC, deploys, Friendbot and the typed desk client |
+| `src/demo/` | The demo story that `npm run demo` and the browser both run, the run records and their offline verifiers |
+| `src/probe/` | The testnet probe of the SAC behaviour the design relies on |
+| `test/` | Offline unit tests of the client and the demo |
+| `web/` | The web app (Vite and React): two static pages |
+| `web/src/landing/` | The landing page at `/` |
+| `web/src/ui/`, `web/src/data/`, `web/src/hooks/` | The exit window at `/app/`: read-only panels on the reference desk, and the Run the story panel |
+| `web/src/run/` | The in-browser run: the committed wasm checked against `wasm/SHA256SUMS`, cancel and failure handling, the downloadable record |
+| `web/test/` | The web app's offline unit tests and its screenshot check |
+| `deployments/` | The recorded reference runs (`testnet.json`, `testnet-circle.json`) |
+| `docs/evidence/` | Transcripts and records of the testnet runs, re-checked offline by the `evidence:*:verify` scripts |
+
+## Security notes
+```
+
+- [ ] **Step 2: Modify `README.md`**
+
+Adds the web app's tests and build to `## Build & test`.
+
+Replace this text (it occurs exactly once in the file):
+
+````markdown
+npm run typecheck
+```
+
+## Deploy
+````
+
+with:
+
+````markdown
+npm run typecheck
+```
+
+Web app (in `web/`, Node 22.22.2 or newer):
+
+```bash
+npm --prefix web install
+npm --prefix web test            # offline unit tests; no test touches the network
+npm --prefix web run typecheck
+npm --prefix web run build       # checks the wasm against wasm/SHA256SUMS, writes web/dist/
+```
+
+## Deploy
+````
+
+- [ ] **Step 3: Modify `README.md`**
+
+Names the browser run's offline verifier in `## Deploy`.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+`npm run evidence:verify` re-checks the committed evidence offline.
+```
+
+with:
+
+```markdown
+`npm run evidence:verify` re-checks the committed evidence offline. The record of the in-browser run, `docs/evidence/browser-run-testnet.json`, is re-checked offline by `npm run evidence:browser:verify`.
+```
+
+- [ ] **Step 4: Modify `README.md`**
+
+Adds the web app to `## How to run`, after the Circle run.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+paste it into a file in the repo.
+
+## Roadmap
+```
+
+with:
+
+````markdown
+paste it into a file in the repo.
+
+### The web app
+
+The landing page and the exit window are a Vite and React app in `web/`. It needs Node 22.22.2 or newer and no keys:
+
+```bash
+npm --prefix web install
+npm --prefix web run dev
+```
+
+Open the address Vite prints (`http://localhost:5173/` by default):
+
+- `/` is the landing page.
+- `/app/` is the exit window: read-only views of the reference desk on testnet.
+- `/app/#run` is the Run the story panel, which sends testnet transactions only when you press Run (see [Try it in your browser](#try-it-in-your-browser)).
+
+`npm --prefix web run build` writes the two static pages to `web/dist/`. Set `AFTERHOURS_WEB_BASE` (for example `/afterhours/`) at build time to serve them under a sub-path, such as a GitHub Pages project site.
+
+## Roadmap
+````
+
+- [ ] **Step 5: Check the content against the repo**
+
+It checks the new commands are in the README, every layout path exists, and `web/package.json` has the scripts and the Node engine the README names.
+
+Run: `$t = Get-Content README.md -Raw -Encoding UTF8; $ok = $true; foreach ($s in @('### Repository layout', '### The web app', 'npm --prefix web install', 'npm --prefix web run dev', 'http://localhost:5173/', 'npm --prefix web test', 'npm --prefix web run typecheck', 'npm --prefix web run build', 'The record of the in-browser run', 'npm run evidence:browser:verify')) { if (-not $t.Contains($s)) { $ok = $false } }; foreach ($p in @('contracts/desk', 'contracts/nav-feed', 'contracts/sep40', 'wasm/SHA256SUMS', 'src/chain', 'src/desk', 'src/demo', 'src/probe', 'test', 'web/src/landing', 'web/src/ui', 'web/src/data', 'web/src/hooks', 'web/src/run', 'web/test', 'deployments/testnet.json', 'deployments/testnet-circle.json', 'docs/evidence/browser-run-testnet.json', 'docs/probe/sac-probe.md')) { if (-not (Test-Path $p)) { $ok = $false } }; $pkg = Get-Content web/package.json -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($s in @('dev', 'build', 'test', 'typecheck')) { if (-not $pkg.scripts.$s) { $ok = $false } }; if ($pkg.engines.node -ne '>=22.22.2') { $ok = $false }; if ($ok) { 'CONTENT OK' } else { 'CONTENT FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: CONTENT OK
+
+- [ ] **Step 6: Run the gate**
+
+Run: `$want = @('# Afterhours','## Demo','## Try it in your browser','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: PASS
+
+- [ ] **Step 7: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `docs: README shows how to run the web app, the repository layout and the web scripts`
+
+### Task 12: README: LP risks for the NAV pause, redemption size and the redeem() allowance
+
+**Files:**
+- Modify: `README.md`
+
+**Depends on:** Task 11
+**Effort:** low
+**Model tier:** standard
+**Provides:** `README.md: LP risks 6 to 8 (deposits and withdrawals pause on a bad NAV while the desk holds inventory, no minimum redemption size, the open redeem() allowance); Mocks becomes risk 9`
+**Requires:** `README.md: the web app in How to run (npm --prefix web install, npm --prefix web run dev, /, /app/, /app/#run), ### Repository layout in How it works, the web scripts in Build & test, npm run evidence:browser:verify in Deploy`
+
+User-directed content amendment (2026-12-22): the README limitations the guide logged at the contracts checkpoint (runsheet item 0m) and the `redeem()` allowance warning in `contracts/desk/src/redeem.rs`. Facts, from the contracts: `deposit` and `withdraw` read the guarded NAV only while `inventory > 0` (`nav::lp_nav`); `redeem_inventory` refuses only `shares <= 0` or more than the inventory, and books `ceil(shares × NAV)`; `redeem` has no `from.require_auth()`, so an open allowance lets any caller trigger the sale, paid to `from`. Mocks moves from risk 6 to risk 9.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+README.md: the web app in How to run (npm --prefix web install, npm --prefix web run dev, /, /app/, /app/#run), ### Repository layout in How it works, the web scripts in Build & test, npm run evidence:browser:verify in Deploy
+```
+
+- [ ] **Step 1: Modify `README.md`**
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+5. **Permissionless refill:** anyone can call `redeem_inventory`, which locks the current NAV; the worst case is LPs forgoing accrual between NAV strikes.
+6. **Mocks:** every party and asset in this repo is a testnet mock.
+```
+
+with:
+
+```markdown
+5. **Permissionless refill:** anyone can call `redeem_inventory`, which locks the current NAV; the worst case is LPs forgoing accrual between NAV strikes.
+6. **Deposits and withdrawals pause on a bad NAV:** while the desk holds inventory, a deposit or a withdrawal values that inventory at the guarded NAV. When the feed's price is missing, stale or moved past its bound, LPs can neither deposit nor withdraw until the publisher strikes a fresh NAV or, after a move, the operator calls `accept_nav()`. With no inventory, LPs move cash whatever the feed says.
+7. **No minimum redemption size:** `redeem_inventory` accepts any positive share count, so anyone can split the inventory into many small receivables. Each is booked at NAV rounded up and settled at its stored amount: a nuisance for the issuer's transfer agent, not a loss for LPs.
+8. **Open `redeem()` allowance:** while a holder's fund-SAC allowance to the desk is open, anyone can call `redeem` for that holder, choosing the share count (up to the allowance) and `min_out`; the holder is paid NAV minus the fee, at a moment the holder did not pick. Approve exactly the amount and redeem in the same transaction, as the liquidator test does.
+9. **Mocks:** every party and asset in this repo is a testnet mock.
+```
+
+- [ ] **Step 2: Check the list**
+
+It checks risks 6 to 9 are in place and the old risk 6 is gone.
+
+Run: `$t = Get-Content README.md -Raw -Encoding UTF8; $ok = $true; foreach ($s in @('5. **Permissionless refill:**', '6. **Deposits and withdrawals pause on a bad NAV:**', '7. **No minimum redemption size:**', 'allowance:** while', '9. **Mocks:**', 'accept_nav()', 'Approve exactly the amount and redeem in the same transaction')) { if (-not $t.Contains($s)) { $ok = $false } }; if ($t.Contains('6. **Mocks:**')) { $ok = $false }; if ($ok) { 'CONTENT OK' } else { 'CONTENT FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: CONTENT OK
+
+- [ ] **Step 3: Run the gate**
+
+Run: `$want = @('# Afterhours','## Demo','## Try it in your browser','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: PASS
+
+- [ ] **Step 4: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `docs: README LP risks add the NAV pause, no minimum redemption size and the redeem() allowance`
+
+### Task 13: Submission draft: the landing page, the exit window and the in-browser run
+
+**Files:**
+- Modify: `docs/gates/submission-draft.md`
+
+**Depends on:** Task 12, frontend-run:13, frontend-ui:22
+**Effort:** low
+**Model tier:** standard
+**Requires:** `README.md: LP risks 6 to 8 (deposits and withdrawals pause on a bad NAV while the desk holds inventory, no minimum redemption size, the open redeem() allowance); Mocks becomes risk 9`, `docs/evidence/browser-run-testnet.json (the first in-browser run of the story on testnet, afterhours.browser-run/v1)`
+
+User-directed content amendment (2026-12-22): `docs/gates/submission-draft.md` had the README's gap. The live-link line, the tech stack, the optional scope that shipped and the long description now name the landing page, the exit window and the in-browser run; the honest scope says the run is a scripted story on a fresh mock fund and desk and lists the LP risks Task 12 added. Every `TBD-post-build:` token stays, in the same order, for the closing pass (gate G8); the gate checks all six. The browser run's figures come from `docs/evidence/browser-run-testnet.json` through the fill step.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+README.md: LP risks 6 to 8 (deposits and withdrawals pause on a bad NAV while the desk holds inventory, no minimum redemption size, the open redeem() allowance); Mocks becomes risk 9
+docs/evidence/browser-run-testnet.json (the first in-browser run of the story on testnet, afterhours.browser-run/v1)
+```
+
+- [ ] **Step 1: Modify `docs/gates/submission-draft.md`**
+
+The live-link line keeps its token.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+TBD-post-build:live-link (deployed read-only exit window, published at the closing pass)
+```
+
+with:
+
+```markdown
+TBD-post-build:live-link (the deployed web app: the landing page at /, the exit window at /app/ and its Run the story panel at /app/#run, published at the closing pass)
+```
+
+- [ ] **Step 2: Modify `docs/gates/submission-draft.md`**
+
+The tech stack.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+`@stellar/stellar-sdk` 17.4.0 and Soroban RPC for the one-command testnet demo; proptest property tests and vitest unit tests; a read-only
+web exit window in Vite and React.
+```
+
+with:
+
+```markdown
+`@stellar/stellar-sdk` 17.4.0 and Soroban RPC for the one-command testnet demo; proptest property tests and vitest unit tests; a web app in
+Vite and React: a landing page, a read-only exit window on the reference desk, and a Run the story panel that runs the demo's story on
+testnet in the visitor's browser, on the same `@stellar/stellar-sdk` 17.4.0, with throwaway keys that Friendbot funds.
+```
+
+- [ ] **Step 3: Modify `docs/gates/submission-draft.md`**
+
+The optional scope that shipped keeps its token; the closing pass lists only what landed.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+TBD-post-build:shipped-optionals (list only what landed: #4 `reconcile()`, #5 `redeem()`, #6 the Circle USDC run, the web exit window)
+```
+
+with:
+
+```markdown
+TBD-post-build:shipped-optionals (list only what landed: #4 `reconcile()`, #5 `redeem()`, #6 the Circle USDC run, the web exit window, the landing page, the Run the story panel's in-browser run on testnet with its record in `docs/evidence/browser-run-testnet.json`)
+```
+
+- [ ] **Step 4: Modify `docs/gates/submission-draft.md`**
+
+The long description gains the browser after the demo. The `{browser.*}` tokens are filled by Step 6.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+The same 10,000 shares that the issuer's window answers "next business day" exit in one ledger.
+```
+
+with:
+
+```markdown
+The same 10,000 shares that the issuer's window answers "next business day" exit in one ledger.
+
+**Try it in the browser.** The web app has a landing page at `/` and an exit window at `/app/` with read-only views of the reference desk
+on testnet. Its Run the story panel (`/app/#run`) plays the same story, with the same checks, on a fresh mock fund and desk when the
+visitor presses Run: real testnet transactions, signed in the visitor's browser by throwaway keys that Friendbot funds. The keys are held in
+memory only, nothing is stored and no wallet is connected. A recorded browser run ({browser.transactions} transactions, {browser.recordedAt})
+is committed in `docs/evidence/browser-run-testnet.json` and is re-checked offline by `npm run evidence:browser:verify`.
+```
+
+- [ ] **Step 5: Modify `docs/gates/submission-draft.md`**
+
+The honest scope.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+**Honest scope.** Testnet only. Every fund, issuer, transfer agent, NAV publisher and dollar is a labelled mock (`MOCKFUND`, `TESTUSD`).
+The contracts are immutable and not audited. The README lists the LP risks: issuer settlement, NAV-publisher trust, clawback exposure,
+immutability, permissionless refill, and mocks. The testnet probe that checked the SAC behaviour the design relies on is committed in
+`docs/probe/`. The recorded reference run is committed in `docs/evidence/` and is re-checked offline by `npm run evidence:verify`.
+```
+
+with:
+
+```markdown
+**Honest scope.** Testnet only. Every fund, issuer, transfer agent, NAV publisher and dollar is a labelled mock (`MOCKFUND`, `TESTUSD`).
+The contracts are immutable and not audited. The in-browser run is a scripted story on a fresh mock fund and desk: the same nine chapters
+every time, on testnet, with no choice of amounts or parties. The README lists the LP risks: issuer settlement, NAV-publisher trust,
+clawback exposure, immutability, permissionless refill, deposits and withdrawals pausing on a bad NAV while the desk holds inventory,
+no minimum redemption size, the open redeem() allowance, and mocks. The testnet probe that checked the SAC behaviour the design relies on
+is committed in `docs/probe/`. The recorded reference run is committed in `docs/evidence/` and is re-checked offline by
+`npm run evidence:verify`.
+```
+
+- [ ] **Step 6: Fill the tokens from the browser run record**
+
+The same fill as Task 10, on the draft: `{browser.recordedAt}` and `{browser.transactions}`. If it prints `UNFILLED: <token>`, stop and report BLOCKED with the token.
+
+Run: `$raw = Get-Content docs/evidence/browser-run-testnet.json -Raw -Encoding UTF8; $rec = $raw | ConvertFrom-Json; if ($raw -notmatch '"recordedAt":\s*"([^"]+)"') { throw 'docs/evidence/browser-run-testnet.json has no recordedAt' }; $at = $Matches[1]; $n = @($rec.run.beats | ForEach-Object { $_.txHash } | Sort-Object -Unique).Count; $t = (Get-Content docs/gates/submission-draft.md -Raw -Encoding UTF8).Replace('{browser.recordedAt}', $at).Replace('{browser.transactions}', [string]$n); [IO.File]::WriteAllText((Join-Path (Get-Location) 'docs/gates/submission-draft.md'), $t, (New-Object Text.UTF8Encoding $false)); if ($t -match '\{browser\.[^}]*\}') { 'UNFILLED: ' + $Matches[0] } else { 'FILLED' }`
+Where: Windows, repo root, PowerShell
+Expected: FILLED
+
+- [ ] **Step 7: Run the gate**
+
+Run: `$t = Get-Content docs/gates/submission-draft.md -Raw -Encoding UTF8; $want = 'public-repo-url,live-link,reference-run-contract-ids,reference-run-tx-hashes,shipped-optionals,circle-reference-ids'; $ok = (@([regex]::Matches($t, 'TBD-post-build:([a-z-]+)') | ForEach-Object { $_.Groups[1].Value }) -join ',') -ceq $want; $v = npm run -s evidence:browser:verify | Out-String; if ($v -match 'EVIDENCE OK \(browser\): (\d+) transactions') { if (-not $t.Contains('(' + $Matches[1] + ' transactions, ')) { $ok = $false } } else { $ok = $false }; if ($t -match 'TBD-post-build:live-link \(([^)]*)\)') { if ($Matches[1].Contains('read-only')) { $ok = $false } } else { $ok = $false }; foreach ($s in @('landing page', '/app/#run', 'Run the story', 'throwaway keys', 'no wallet is connected', 'docs/evidence/browser-run-testnet.json', 'npm run evidence:browser:verify', 'scripted story on a fresh mock fund and desk', 'no minimum redemption size', 'the open redeem() allowance')) { if (-not $t.Contains($s)) { $ok = $false } }; if ($t -match '\{browser\.') { $ok = $false }; if ($ok) { 'PASS' } else { 'FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: PASS
+
+- [ ] **Step 8: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `docs: submission draft names the landing page, the exit window and the in-browser run`
