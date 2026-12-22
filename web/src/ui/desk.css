@@ -13,6 +13,8 @@
 }
 
 .auth {
+  position: relative;
+  overflow: hidden;
   --band-bg: var(--color-black);
   --band-fg: var(--color-on-dark);
   --rule: var(--rule-dark);
@@ -41,4 +43,31 @@
   font-size: var(--text-small);
   line-height: var(--lh-small);
   color: var(--meta);
+}
+
+.auth__art {
+  position: absolute;
+  inset: 0;
+}
+
+.auth .cell__head,
+.auth .cell__meta,
+.auth__state,
+.auth__note {
+  position: relative;
+  z-index: 1;
+}
+
+/* Below 900 px the picture joins the cell's flow, between the source line and the state, as the reference stacks its image half. */
+@media (max-width: 899px) {
+  .auth .cell__body {
+    padding-top: var(--space-4);
+  }
+
+  .auth__art {
+    position: relative;
+    inset: auto;
+    height: 200px;
+    margin-inline: calc(-1 * var(--space-cell-x));
+  }
 }

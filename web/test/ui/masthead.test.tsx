@@ -21,10 +21,13 @@ const state = (over: Partial<ExitWindowState>): ExitWindowState => ({
 });
 
 describe("Masthead", () => {
-  it("titles the page and refreshes on demand", () => {
+  it("titles the page over the hero picture, links back to the landing and refreshes on demand", () => {
     const refresh = vi.fn();
-    render(<Masthead onRefresh={refresh} />);
+    const { container } = render(<Masthead onRefresh={refresh} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Afterhours exit window");
+    expect(screen.getByRole("link", { name: "Afterhours" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
+    expect(container.querySelector(".hero.hero--compact .hero__art svg.art--hero")).not.toBeNull();
     expect(screen.getByText("Testnet")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
     expect(refresh).toHaveBeenCalledTimes(1);

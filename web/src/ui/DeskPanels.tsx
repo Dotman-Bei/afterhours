@@ -1,3 +1,4 @@
+import { RingArt } from "../art/Art";
 import type { AssetInfo, ExitWindowModel } from "../data/types";
 import { Cell, ExternalLink, Fact, Facts } from "./Cell";
 import { addressUrl, explorerUrl, formatBps, formatDuration, shortKey } from "./format";
@@ -44,7 +45,7 @@ export function IdentityPanel({ model }: { model: Model }) {
   );
 }
 
-/** Issuer authorization: "issuer-authorized", or the deauthorized warning state. */
+/** Issuer authorization: "issuer-authorized" over the ring picture (the split cell's image half), or the deauthorized warning state. */
 export function AuthorizationPanel({ model }: { model: Model }) {
   const panel = model?.authorization;
   const authorized = panel?.data.authorized;
@@ -60,6 +61,11 @@ export function AuthorizationPanel({ model }: { model: Model }) {
       state={revoked ? "revoked" : undefined}
       className={revoked ? "auth auth--revoked" : "auth"}
     >
+      {revoked ? null : (
+        <div className="auth__art">
+          <RingArt />
+        </div>
+      )}
       <p className="auth__state">{state}</p>
       <p className="auth__note">
         {revoked

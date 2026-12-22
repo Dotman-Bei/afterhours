@@ -1,26 +1,4 @@
-/* Visual source: docs/design/frontend-reference.md. Header bar, hero and the Source banner strip. */
-.masthead__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: var(--header-h);
-  padding-inline: var(--space-page-x);
-}
-
-.masthead__mark {
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: var(--weight-label);
-  letter-spacing: -0.2px;
-}
-
-.masthead__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
+/* Visual source: docs/design/frontend-reference.md. The Testnet tag in the shared header, and the Source banner strip. */
 .masthead__net {
   font-size: var(--text-label);
   line-height: var(--lh-label);
@@ -28,27 +6,6 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--tag);
-}
-
-.masthead__hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-4);
-  max-width: 880px;
-  margin-inline: auto;
-  padding: 120px var(--space-page-x) 136px;
-  text-align: center;
-}
-
-.masthead__title {
-  font-size: var(--text-display);
-  line-height: var(--lh-display);
-  font-weight: var(--weight-regular);
-}
-
-.masthead__lede {
-  max-width: 600px;
 }
 
 .banner {

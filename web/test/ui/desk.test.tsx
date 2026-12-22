@@ -41,11 +41,12 @@ describe("IdentityPanel", () => {
 });
 
 describe("AuthorizationPanel", () => {
-  it("shows the issuer's authorization", () => {
+  it("shows the issuer's authorization over the ring picture", () => {
     render(<AuthorizationPanel model={snap} />);
     const panel = screen.getByRole("article", { name: "Issuer authorization" });
     expect(within(panel).getByText("Issuer-authorized")).toBeTruthy();
     expect(panel.getAttribute("data-state")).toBeNull();
+    expect(panel.querySelector(".auth__art svg.art--ring")).not.toBeNull();
   });
 
   it("warns when the issuer deauthorizes the desk", () => {
@@ -55,5 +56,6 @@ describe("AuthorizationPanel", () => {
     expect(panel.getAttribute("data-state")).toBe("revoked");
     expect(panel.getAttribute("data-source")).toBe("live");
     expect(panel.className).toBe("cell auth auth--revoked");
+    expect(panel.querySelector(".auth__art")).toBeNull();
   });
 });
