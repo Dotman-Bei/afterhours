@@ -4,6 +4,9 @@
 - **Written:** 2026-12-21, architect Step 1, seat `claude-opus-5-5` (tier `top`), effort `xhigh`.
 - **Amended:** 2026-12-22, frontend scope amendment, seat `claude-opus-5-5` (tier `top`), effort `xhigh`: section 8 rewritten (a landing
   page at `/`, the exit window at `/app/`); sections 2, 4, 10 and 13 updated to match.
+- **Amended:** 2026-12-22, second frontend scope amendment, seat `claude-opus-5-5` (tier `top`), effort `xhigh`: "Run the story" in the
+  exit window (W2, section 8.6, plan `frontend-run`) and the guide's content fixes A1 to A3 (sections 8, 8.2 and 8.3); sections 2, 4, 7.1, 9,
+  10, 13 and 14 updated to match.
 - **Inputs:** `docs/idea-forge/2026-12-21-afterhours-brief.md` (the brief), `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (the pack),
   `docs/guide/2026-12-21-stellar-hacks-full-orbit-runsheet.md`, `docs/tollgate/2026-12-21-tollgate.md`, and source read on 2026-12-21:
   `soroban-sdk 30.0.0`, `soroban-sdk-macros 30.1.0`, `soroban-env-host 30.0.1` (built-in Stellar Asset Contract), `@stellar/stellar-sdk 17.4.0`
@@ -40,7 +43,8 @@ Three tiers. **No must-have task depends on a wanted or optional task**, so a cu
 | **Must** | M2 One-command testnet run | `npm ci` then `npm run demo`: fresh Friendbot roles, labelled mocks, deploy from committed wasm, the story in section 7, tx hash + stellar.expert link per step, summary |
 | **Must** | M3 Honest README | R2-contract-protocol schema + event overlay (section 11), mocks on the first screen, LP risks, reference-run contract IDs and tx hashes |
 | **Must** | Probe | The SAC/SDK testnet probe (section 6), run first; its output is committed |
-| **Wanted** | W1 Web exit window | Read-only site (section 8, `## Frontend contract`): a landing page at `/`, then the exit window at `/app/`. Wanted by the user; cut only as a last resort |
+| **Wanted** | W1 Web exit window | The site (section 8, `## Frontend contract`): a landing page at `/`, then the exit window at `/app/`, whose panels are read-only views of the reference desk. Wanted by the user; cut only as a last resort |
+| **Wanted** | W2 Run the story | The exit window's "Run the story" panel (section 8.6): the story's nine chapters run live on testnet from the visitor's browser, with throwaway keys funded by Friendbot, plus the landing's "Run it in your browser" action. Added 2026-12-22 (user decision); droppable (W2 cut rule below) |
 | **Optional** | #5 Ballast-compatible `redeem` | Allowance-based `redeem(from, shares, min_out) -> i128` + a test where a contract caller redeems atomically |
 | **Optional** | #4 Clawback reconcile | `reconcile() -> i128` writes inventory down to the desk's real fund balance, with an event |
 | **Optional** | #6 Circle USDC reference deployment | A second recorded run quoting Circle testnet USDC (SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`) |
@@ -52,6 +56,16 @@ Three tiers. **No must-have task depends on a wanted or optional task**, so a cu
 2. Still not green by **2026-12-26 20:00 WAT** → then consider cutting **W1** (the user decides).
 3. Mechanics: a cut is a one-task architect plan fix (effort `high`): remove the cut item's tasks from its plan and the manifest, drop their ids
    from any `depends_on`, re-validate the manifest. Nothing else changes.
+
+**W2 cut rule (user decision, 2026-12-22):** W2 is dropped if it is not green by **2026-12-26 20:00 WAT**, and it goes before W1 is considered.
+Nothing outside W2 depends on it. Cutting it removes `frontend-run:5` to `frontend-run:13` and Step 1.5's run tasks (section 8.6, group 2)
+from the manifest, with every edge into them; no surviving task depends on one of them. These stay:
+- `frontend-run:4`, the content fixes A1 and A3, which depends on no run task, and Step 1.5's content follow-ups that render it (section 8.6,
+  group 1);
+- `frontend-run:1` to `frontend-run:3`, which change root code without changing what `npm run demo` prints or checks, once landed.
+
+If `frontend-run:11` (the landing's run action) or `frontend-run:12` (the run's page copy) has already landed, its commit is reverted, since
+both announce the run.
 
 ## 3. Users, roles and trust (Market fit)
 
@@ -90,7 +104,8 @@ first screen, the demo's banner and the web page all say so.
 
 ```
 .gitattributes            *.sh text eol=lf, SHA256SUMS text eol=lf, *.wasm binary (git here has core.autocrlf=true)
-.gitignore                node_modules/, web/node_modules/, web/dist/, contracts/target/, test_snapshots/, .env, .env.*, *.log
+.gitignore                node_modules/, web/node_modules/, web/dist/, web/public/wasm/ (W2), contracts/target/, test_snapshots/, .env,
+                          .env.*, *.log
 .npmrc                    legacy-peer-deps=true (npm 10.9 rejects a peer range of vitest 4.1.12 / @types/node 22 otherwise)
 LICENSE                   Apache-2.0
 package.json              root Node package: client + probe + demo (scripts in section 7.1)
@@ -100,15 +115,20 @@ vitest.config.ts
 src/chain/                network config, formatting, RPC submit/simulate, classic ops, Friendbot, deploy, contract-error decoding
 src/desk/                 DeskParams encoder, desk error names, typed desk client
 src/probe/                the SAC/SDK probe and its verifier
-src/demo/                 mocks, stack deploy, deploy smoke, story beats, recorder, evidence verifier, entry point, Circle run (#6)
+src/demo/                 mocks, stack deploy, deploy smoke, story beats, recorder, evidence verifier, entry point, Circle run (#6); the run
+                          sequence `run.ts` that `npm run demo` and the browser both call, and the browser run's record `browser-run.ts`
+                          (W2). Every module but the Node entry points and `files.ts` (the only file access) also runs in a browser
 test/                     vitest files mirroring src/
 contracts/                Rust workspace: Cargo.toml, Cargo.lock, wsl.sh, build-wasm.sh, sep40/, nav-feed/, desk/
 wasm/                     afterhours_nav_feed.wasm, afterhours_desk.wasm, SHA256SUMS (committed release builds)
 deployments/              testnet.json (reference run), testnet-circle.json (#6)
 docs/probe/               sac-probe.json, sac-probe.md
-docs/evidence/            deploy-smoke.json, demo-run-testnet.md, demo-run-circle.md (#6)
+docs/evidence/            deploy-smoke.json, demo-run-testnet.md, demo-run-circle.md (#6), browser-run-testnet.json (W2, the first in-browser run)
 web/                      the site (W1): landing at / (index.html), exit window at /app/ (app/index.html); its own package.json,
                           package-lock.json and .npmrc; Vite + React + TypeScript
+web/src/run/              W2, data and logic only: the bridge to the root demo code (shared.ts), the wasm loader, failure reasons, the
+                          result summary, the run's state machine, the engine, the console entry, the record download and the page copy
+web/scripts/sync-wasm.mjs W2: checks wasm/*.wasm against wasm/SHA256SUMS and copies them into web/public/wasm/ (npm predev and prebuild)
 ```
 
 ## 5. Contracts
@@ -294,6 +314,10 @@ Root `package.json`: `"type": "module"`, `"engines": { "node": ">=22.12" }`. Dep
 | `evidence:verify` | `tsx src/demo/verify-evidence.ts` | gate (offline) |
 | `demo:circle` | `tsx src/demo/circle.ts` | optional #6, human gate (added by the optionals plan) |
 | `evidence:circle:verify` | `tsx src/demo/verify-circle.ts` | gate (offline), optional #6 |
+| `evidence:browser:verify` | `tsx src/demo/verify-browser-run.ts` | gate (offline), W2: checks `docs/evidence/browser-run-testnet.json` (added by the `frontend-run` plan) |
+
+The web package keeps its own scripts (section 8.4). W2 adds `predev` and `prebuild`, both `node scripts/sync-wasm.mjs` (section 8.6), so
+`npm --prefix web run dev` and `npm --prefix web run build` print `WASM SYNC OK: 2 files match wasm/SHA256SUMS` first.
 
 Environment variables (names only; none is needed for `npm run demo`): `AFTERHOURS_RPC_URL` (default the testnet RPC),
 `AFTERHOURS_FRIENDBOT_URL` (default `https://friendbot.stellar.org`), `AFTERHOURS_CIRCLE_LP_SECRET` (#6 only: the burner key seeded with
@@ -400,8 +424,14 @@ error, not only the SAC-level failure the probe proves**); beats `exit-a`, `exit
 
 ## 8. Frontend contract
 
-**Wanted** (W1). Read-only; no wallet, no transactions, no forms. Visual decisions belong to Step 1.5 (frontend-taste, seesaw.website); this
-section fixes WHAT only.
+**Wanted** (W1, and W2 for section 8.6). No wallet, no forms, no secrets and no server. Every panel is a read-only view of the reference desk,
+except the Run the story panel (W2, section 8.6), which sends real testnet transactions only when the visitor presses Run, from throwaway keys
+held in memory in the visitor's own browser; no wallet is connected and nothing is stored. Visual decisions belong to Step 1.5 (frontend-taste,
+seesaw.website); this section fixes WHAT only.
+
+**What the page says about transactions (guide addendum A2, 2026-12-22).** Until the run panel ships, the exit window says it is read-only and
+sends no transactions, which is true. From the task that ships the panel on, it says what section 8.6 gives under "Copy", and "sends no
+transactions" appears nowhere in the web source. The mocks and testnet wording stays as it is.
 
 **Amended 2026-12-22 (frontend scope amendment; architect seat `claude-opus-5-5`, effort `xhigh`).** The user rejected the built one-page
 window against the Superstate reference, which is a product landing page that explains the product, then an app. The site is now two routes:
@@ -434,14 +464,16 @@ Vite's dev and preview servers answer `/app` and unknown paths with 404 instead 
 intended local behaviour.
 
 **Cross-navigation:** the landing links to `/app/` ("Launch app", in the hero and the closing section), and the exit window links back to `/`
-from its masthead.
+from its masthead. W2: the landing also links to the run panel at `/app/#run` ("Run it in your browser", in the hero and the closing section),
+built by `runHref(base)` in `web/src/routes.ts`; the panel's element has `id="run"`.
 
 **Hosting:** a static build (`npm --prefix web run build`) that holds both pages. The live link is published at the gate-concierge closing pass
 (consent-gated) and is `TBD-post-build` until then.
 
 **Responsive needs (both pages):** usable at 390 px wide (mobile) and 1440 px (desktop), with no horizontal scrolling of the page body.
 
-**Wallet/auth touchpoints (both pages):** none.
+**Wallet/auth touchpoints (both pages):** none. The run panel's throwaway keys are not a wallet: the page draws them for one run, holds them in
+memory and never shows, stores or sends a secret (section 8.6).
 
 ### 8.2 Landing (`/`)
 
@@ -452,18 +484,18 @@ own. The landing is static: it has no loading or live state, and nothing on it i
 
 | Section | What it says | Where every fact comes from |
 |---|---|---|
-| Hero | The one-line promise ("Dollar exits for tokenized-fund shares, any day, any hour."), a one-paragraph summary, the mocks line, a "Launch app" action (`/app/`) and a "View source" link (the repo) | README first screen and "What it does" |
+| Hero | The one-line promise ("Dollar exits for tokenized-fund shares, any day, any hour."), a one-paragraph summary, the mocks line, a "Launch app" action (`/app/`), a "Run it in your browser" action (`/app/#run`, W2) and a "View source" link (the repo) | README first screen and "What it does" |
 | The problem | Redemption windows are business-day only: cut-off times and settlement the next business day. The shares are permissioned, so a holder cannot simply sell them on a thin market. The section contrasts "Issuer redemption window: next business day" with "Afterhours: one ledger" | README "What it does"; the brief |
 | How it works | Three steps: exit (`exit(seller, shares, min_out)`), refill through the issuer (`redeem_inventory(shares)`) and settle (`settle(id)`), each with a link to its reference-run transaction | README "How it works"; beats `exit-a`, `redeem-inventory` and `settle`; the fee and settle delay from `params` |
 | Who it is for | Holders (`exit`), LPs (`deposit` and `withdraw`), fund issuers and transfer agents (`set_authorized(desk, true)`), and lending protocols and liquidators (`redeem(from, shares, min_out)`, with the caveat that it was never run against Ballast) | README "Who it is for"; section 5 |
 | Trust and control | Issuer kill switch (the desk's authorization), freeze still works (the refused exit), guarded NAV (staleness and a bound on each price move), immutable contracts (no upgrade entry point; the operator can only re-anchor the NAV guard) | README "Authorization", "The guarded NAV" and "Security notes"; `params`; beats `authorize-desk` and `exit-b-refused`; contract IDs |
-| The proof | Labelled "Stellar testnet · labelled mocks". Holder A's exit (shares, NAV, fee, payout, ledger). The frozen holder's signed exit failing on-chain with `SellerNotAuthorized` (code and ledger), and holder C unaffected. The LP's deposit, withdrawal, profit and share value. The transaction count, the recording time and the ledger range. Each has its tx link. Then the Circle USDC run: its exit, desk, USDC contract and transcript | `deployments/testnet.json` (`exits`, `beats`, `lpResult`, `params`, `recordedAt`, `deployedLedger`, `finalLedger`); `deployments/testnet-circle.json` |
+| The proof | Labelled "Stellar testnet · labelled mocks". Holder A's exit (shares, NAV, fee, payout, ledger). The frozen holder's signed exit failing on-chain with `SellerNotAuthorized` (code and ledger), and holder C unaffected. The LP's deposit, withdrawal, profit (rule 9) and share value. The transaction count, the recording time and the ledger range. Each has its tx link. Then the Circle USDC run: its exit, desk, USDC contract and transcript | `deployments/testnet.json` (`exits`, `beats`, `lpResult`, `params`, `recordedAt`, `deployedLedger`, `finalLedger`); `deployments/testnet-circle.json` |
 | Honest scope and risks | Testnet only, every party a mock, not audited, a SEP-40-shaped subset, `redeem` not run against Ballast, a simulated next business day. Then the README's LP risks: issuer settlement, NAV-publisher trust, clawback exposure, immutability, permissionless refill, mocks | README "LP risks" and "What this repo does not claim" |
 | Neighbours | Ballast and Firebreak, named for context as their public repositories describe them, with no affiliation claimed, and where Afterhours sits between them | README; `docs/resources/2026-12-21-stellar-hacks-full-orbit/prior-art.md` |
-| Closing call to action | "Launch app" and "View source", plus the `npm run demo` command | none: no facts |
+| Closing call to action | "Launch app", "Run it in your browser" (`/app/#run`, W2) and "View source", plus the `npm run demo` command; the line says the story can run on testnet from the browser or with `npm run demo` | none: no facts |
 | Footer | Links to the repo, the README, the reference-run transcript, the Circle-run transcript, the `reference-musthave` tag and the exit window; the mocks line; the license (Apache-2.0) | the repo |
 
-**Content rules.** The event disqualifies misleading content. `web/test/landing/content.test.ts` enforces rules 2 to 5 and 7, both on synthetic
+**Content rules.** The event disqualifies misleading content. `web/test/landing/content.test.ts` enforces rules 2 to 5, 7 and 9, both on synthetic
 fixtures and on the committed evidence.
 1. Nothing invented: no partners, logos, customers, testimonials, metrics, audits or affiliations. No third-party logos appear at all.
    Ballast and Firebreak appear as text only, as neighbours, and never as partners.
@@ -471,7 +503,7 @@ fixtures and on the committed evidence.
    time. The copy itself carries no digits except in the names SEP-40 and Apache-2.0. The tests run the copy on fixtures whose numbers differ
    from the real run's, so a number typed into the copy fails.
 3. Every link goes to one of three places: a stellar.expert testnet transaction or contract that the evidence names, the project repo (files on
-   `main`, the `reference-musthave` tag), or one of the two routes.
+   `main`, the `reference-musthave` tag), or one of the two routes, the run panel's anchor `/app/#run` included (W2).
 4. The proof is labelled testnet and mock, and the mocks line is on the hero and in the footer.
 5. No banned claims: partner, customer, testimonial, "trusted by", "backed by", "audited by", "security audit", claims to be first, guarantee,
    risk-free, insured, mainnet-ready, "live on mainnet".
@@ -479,6 +511,11 @@ fixtures and on the committed evidence.
    may add section structure (navigation labels, alt text) but no claims.
 7. Without a bundled Circle run, the Circle block, its scope line and its footer link are left out, not shown empty.
 8. Any imagery is original, such as a diagram of the three calls. No stock art and no third-party marks.
+9. Amounts (guide addendum A1, 2026-12-22): an amount recorded with more than two decimals shows two as its headline, rounded half up, and the
+   exact recorded amount follows as small detail text. The committed run's LP profit of 143999999 base units reads `14.40`, with the detail
+   "Exact amounts: profit 14.3999999 TESTUSD, withdrawn 25,014.3999999 TESTUSD." Whole amounts (the exit's 9,990) and counts (the 19
+   transactions) show as recorded, and the LP share value stays exact, because it is a price and two decimals would hide its accrual. All
+   rounding is `headlineAmount` and `amountFigure` in `web/src/data/figures.ts` (`frontend-run:4`); the exit window uses the same functions.
 
 ### 8.3 Exit window (`/app/`)
 
@@ -497,10 +534,12 @@ data, sources and states are unchanged from the original contract. It gains the 
 | LP share value | total assets ÷ LP supply ("–" when the supply is 0) | derived from the views | derived from `finalState` |
 | Exit capacity | the most fund shares the desk can buy right now: `floor(cash ÷ (nav × (1 − fee)))` | derived | derived |
 | Recent exits | the last 20 `exit` events: time, seller (shortened, explorer link), shares, payout, NAV, tx link | RPC `getEvents` (desk contract, first topic `exit`) from `max(deployedLedger, oldestLedger)` | `exits` |
-| Reference run (added 2026-12-22) | the recorded run, grouped as the setup beats followed by the story's nine chapters: deploy, the LP's deposit, holder A's exit, the freeze and the refused exit, holder C, the next-day NAV, the desk's redemption, settlement, and the LP's result. Each transaction shows its label, status, ledger and tx link; the refused exit shows as failed with its contract error (`SellerNotAuthorized`). The panel ends with the LP's result: deposited, withdrawn, profit, share value before and after | never live | `beats`, `lpResult`, `recordedAt`, `deployedLedger`, `finalLedger`, through `referenceRun(snapshot)` |
-| Mocks disclosure | "Every fund, issuer and dollar here is a labelled testnet mock. Not audited." | static | static |
+| Reference run (added 2026-12-22) | the recorded run, grouped as the setup beats, labelled "Before the story" and unnumbered, followed by the story's nine chapters, numbered 1 to 9 (guide addendum A3): deploy, the LP's deposit, holder A's exit, the freeze and the refused exit, holder C, the next-day NAV, the desk's redemption, settlement, and the LP's result. Each transaction shows its label, status, ledger and tx link; the refused exit shows as failed with its contract error (`SellerNotAuthorized`). Its headline gives the transaction count and the ledger range from the first transaction's ledger to the last (`firstLedger` to `lastLedger`, A3), not from `deployedLedger`. The panel ends with the LP's result: deposited, withdrawn, profit, share value before and after, the amounts under rule 9 of section 8.2 (A1) | never live | `beats`, `lpResult`, `recordedAt`, `deployedLedger`, `finalLedger`, through `referenceRun(snapshot)` |
+| Run the story (added 2026-12-22, W2) | a live run of the story from the visitor's browser, only when the visitor presses Run: the controls, the step list with each transaction's stellar.expert link, the result summary, the disclosure, and on failure the reason with the recorded run (section 8.6) | the visitor's own run on testnet | none: on failure the panel offers the Reference run panel, labelled as not this run |
+| Mocks disclosure | "Every fund, issuer and dollar here is a labelled testnet mock. Not audited." Under it, the page note: once W2's panel ships, `PAGE_NOTE` (section 8.6) replaces the read-only line | static | static |
 
-The kickoff's "nine beats" are these nine chapters (section 7.4, steps 2 to 10), titled with the headings `npm run demo` prints. The committed
+The kickoff's "nine beats" are these nine chapters (section 7.4, steps 2 to 10), titled with the headings `npm run demo` prints. The page numbers
+them 1 to 9 (`Chapter.number`); `step` keeps the number `npm run demo` prints. The committed
 run records 19 transactions in all, and the panel lists each one under its chapter. The Reference run panel is the record, not a fallback, so
 its source label is always "Snapshot · reference run of <recordedAt>" and carries no fallback reason.
 
@@ -512,11 +551,12 @@ ledger N" when the RPC read succeeded; "Snapshot · reference run of <recordedAt
   snapshot's exits plus any live exits newer than `finalLedger`, labelled per row.
 
 **User flows:** open the page and read it; a manual refresh control; automatic refresh every 30 s; open any explorer link in a new tab; go
-back to the landing.
+back to the landing; run the story in the browser (W2, section 8.6).
 
 **States:** loading (the first fetch; the snapshot is not shown as live), live, partial (some panels on the snapshot), snapshot (everything on
 the snapshot), empty exits ("No exits recorded"), stale NAV (a warning state on the NAV panel), desk deauthorized (a warning state on the
-authorization panel). There is no state in which the page shows nothing: the snapshot is always bundled.
+authorization panel). There is no state in which the page shows nothing: the snapshot is always bundled. The run panel's own states are in
+section 8.6.
 
 ### 8.4 Data layer
 
@@ -539,6 +579,9 @@ exposing the view model plus loading, error and refresh. No markup, layout or st
   - Task 4: the landing content (`web/src/landing/content.ts`, `web/src/landing/links.ts`) with the provenance tests of section 8.2.
   The plan adds no dependency and no styling.
 
+**Added by the second 2026-12-22 amendment:** the `frontend-run` plan (W2 and the content fixes A1 to A3, section 8.6). It adds no dependency
+and no markup or styling.
+
 ### 8.5 Step 1.5 rework (frontend-taste)
 
 Step 1.5 re-skins the exit window against the new reference. It also writes the landing UI plan, appends that plan's tasks to the manifest
@@ -555,6 +598,130 @@ and re-runs the six manifest checks. The architect does not edit the `frontend-u
 | `frontend-ui:9` visual check | `scripts/visual-check.mjs` opens the base URL, which is now the landing, so it fails after `frontend-landing:1` until it opens `/app/` for the exit window. It must also capture `/` at 1440 px and 390 px |
 | new landing UI tasks | Replace the placeholder `web/src/landing/Landing.tsx` and its test `web/test/landing/landing.test.tsx` with the landing built from `bundledLandingContent()` |
 | `docs/design/frontend-reference.md` | Re-record the mapping against the new reference (Superstate's landing page followed by its app) |
+
+That rework is done (`frontend-ui:1` to `frontend-ui:18`). The second amendment's follow-up edits to those done tasks, and the run panel, are
+in section 8.6 under "Step 1.5 tasks needed".
+
+### 8.6 Run the story (W2)
+
+**Added 2026-12-22 (second frontend scope amendment; user decision, option B).** A judge cannot test the product end to end from read-only
+panels, so the exit window gains one panel that runs the story itself. Plan: `docs/superpowers/plans/2026-12-22-frontend-run.md`
+(`frontend-run`, 13 tasks), which also carries the guide's content fixes A1 to A3.
+
+**What it does.** The panel, at `/app/#run`, runs the story's nine chapters (section 7.4) live on Stellar testnet from the visitor's browser,
+only when the visitor presses Run. The browser draws throwaway keypairs for the mock issuer, the holders and the LP, funds them through
+Friendbot, issues fresh mock assets (the fund and the dollar), deploys a fresh nav-feed and desk from the committed wasm, and signs every
+transaction itself. No wallet, no secrets, no server: the keys live in memory for one run, and no event, record or log line carries a secret.
+Nothing is written to web storage, IndexedDB, cookies or the Cache API.
+
+**Same story, same checks.**
+- The browser and `npm run demo` call one sequence, `runDemo` (`src/demo/run.ts`), over the same story code (`src/demo/story.ts`).
+- Before the browser reports success it applies the same gates: `evidenceOf` (the checks `npm run demo -- --record` applies) and
+  `checkBrowserRun` (the checks of the committed browser record).
+- The web package imports the root modules through one bridge, `web/src/run/shared.ts`; there is no copy of the story.
+- The root's chain, desk and demo modules are browser-safe (no Node built-in, no `Buffer`). File access lives only in `src/demo/files.ts`,
+  which only the Node entry points import. Nothing `npm run demo` prints or checks changes.
+- One `@stellar/stellar-sdk` 17.4.0 serves both: Vite and vitest dedupe it (`resolve.dedupe`) and TypeScript maps it (`paths`) to the web
+  package's copy. The web package still builds and tests on its own `node_modules`, and the landing's bundle still carries no SDK.
+
+**Wasm delivery.** `wasm/` stays the one committed copy. `web/scripts/sync-wasm.mjs` runs before every dev server and build (`predev`,
+`prebuild`). It checks `wasm/afterhours_nav_feed.wasm` and `wasm/afterhours_desk.wasm` against `wasm/SHA256SUMS` and copies them into
+`web/public/wasm/`, which git ignores and Vite serves at `<base>wasm/` and copies into `dist/`. At run time the page fetches each file at
+`<base>wasm/<file>?sha256=<hash>`, hashes it and compares it with the sums bundled from `wasm/SHA256SUMS`. A missing or changed file stops
+the run before any transaction.
+
+**CORS (probed 2026-12-22 from origins `https://dotman-bei.github.io` and `http://localhost:5173`; the same answer for both):**
+
+| Endpoint | Request | Answer |
+|---|---|---|
+| Friendbot, `https://friendbot.stellar.org` | `GET ?addr=<G...>` (200 for a new account, 400 for a funded one) | `access-control-allow-origin: *` on both |
+| Friendbot | `OPTIONS` preflight | 204, allowing `x-client-name` and `x-client-version` |
+| Soroban RPC, `https://soroban-testnet.stellar.org` | `POST` JSON-RPC | `access-control-allow-origin` echoes the page's origin |
+| Soroban RPC | `OPTIONS` preflight | 204, allowing `content-type`, `x-client-name` and `x-client-version`, with `*` |
+
+Neither blocks a page on either origin, so the browser calls both directly, with no proxy and no server. If either stops sending these headers,
+the run fails with the `network` or `friendbot` reason and the panel shows the recorded reference run.
+
+**The panel (WHAT; the look is Step 1.5's):**
+- Controls: Run; Cancel while a run is going; Run again after a run ends; "Download the record" after a run passes. Nothing runs until Run,
+  and leaving the page cancels a run.
+- Run states: idle, running, done, and failed with the reason. A cancelled run is failed with the `cancelled` reason.
+- Step list: "Before the story" (the setup, unnumbered), then the nine chapters numbered 1 to 9 with the headings `npm run demo` prints. Each
+  step is pending, running, success, failed-as-expected or failed. Holder B's refused exit is the story's required failure: its step ends
+  failed-as-expected only when the transaction failed on-chain with the desk's `SellerNotAuthorized` (code 4).
+- Each transaction shows its label, status, ledger and stellar.expert testnet link as soon as it is recorded.
+- Result summary, read only from the run's own record (`summaryOf`): holder A's exit (shares, payout and the ledger; in the committed run,
+  10,000 shares paid 9,990 TESTUSD in one ledger), the frozen holder's pre-signed exit failing with `SellerNotAuthorized` (code 4), holder C
+  unaffected, and the LP's result (deposited, withdrawn, profit, share value before and after, amounts under rule 9 of section 8.2).
+- Disclosure: the label "Stellar testnet · labelled mocks" and the run disclosure (copy below), shown before Run.
+- A failed run is never shown as a success. `done` needs every step finished, the refused exit present and all three checks passed (the
+  story, `evidenceOf`, `checkBrowserRun`); otherwise the run ends failed. On any failure the panel gives the reason and offers the recorded
+  reference run (the Reference run panel), labelled as not this run.
+
+**Failure reasons** (`FailureKind` in `web/src/run/failure.ts`, each with fixed plain-words text):
+
+| Kind | When |
+|---|---|
+| `wasm` | a wasm file is missing, or its hash differs from `wasm/SHA256SUMS` |
+| `friendbot` | Friendbot answered and refused to fund an account (an HTTP status) |
+| `network` | a request failed (offline, or a CORS refusal) or timed out: 90 s per call, above `pollTransaction`'s own 60 s |
+| `rejected` | the RPC refused a submission or a simulation, or a transaction the story needs failed |
+| `story` | one of the story's own checks failed, or the run ended with a step unfinished |
+| `evidence` | the run finished but failed `evidenceOf` or `checkBrowserRun` |
+| `cancelled` | the visitor pressed Cancel; every later RPC and Friendbot call of that run fails at once |
+
+**The record and the human gate.** A passed run's record is `afterhours.browser-run/v1`: exactly what `npm run demo -- --record` writes (the
+reference run, `afterhours.reference-run/v1`, and its transcript), plus the page it ran on and the browser's user agent. It holds public keys
+only. The visitor can download it as `browser-run-testnet.json`; the page itself stores nothing. `frontend-run:13` is the first real run,
+human-gated because it deploys contracts and signs testnet transactions. The user opens `http://localhost:5173/app/` on
+`npm --prefix web run dev` and enters `(await import("/src/run/console.ts")).runFromConsole()` in the devtools console, which runs the panel's
+engine and downloads the record. The record is committed as `docs/evidence/browser-run-testnet.json`, and the gate
+`npm run evidence:browser:verify` checks it offline (`EVIDENCE OK (browser): <n> transactions, SellerNotAuthorized asserted`), refusing a
+record made by Node, jsdom or a headless browser. The gate runs from the console, so it does not wait for Step 1.5's panel.
+
+**Copy (guide addendum A2; `web/src/run/copy.ts`, `frontend-run:12`).** Once the panel ships, the exit window's masthead lede ("A read-only
+view of the reference exit desk ...") and the disclosure's read-only line ("... holds no wallet and sends no transactions ...") become false,
+and so does "Read-only" in the web package's description. The exact copy:
+- Masthead lede (`APP_LEDE`): "Read-only views of the reference exit desk on Stellar testnet: LP cash buys tokenized-fund shares at the
+  published NAV, at any hour, while the fund's issuer authorizes the desk. Only the Run the story panel sends transactions, and only when you
+  press Run."
+- Page note under the mocks disclosure (`PAGE_NOTE`): "The desk, exits and reference-run panels are read-only views of the reference desk.
+  Only when you press Run does the Run the story panel send real testnet transactions, from throwaway keys held in memory in your own browser.
+  No wallet is connected and nothing is stored. Each panel says whether it shows live testnet data or a recorded run."
+- Panel title (`RUN_TITLE`): "Run the story". Label (`RUN_LABEL`): "Stellar testnet · labelled mocks".
+- Run disclosure (`RUN_DISCLOSURE`): "Creates a fresh mock fund and desk on testnet in your browser. Throwaway keys are held in memory only;
+  nothing is stored."
+- Actions (`RUN_ACTIONS`): "Run", "Cancel", "Run again", "Download the record", "Show the recorded reference run".
+- On failure (`fallbackOffer(reason)`): the reason, then "The recorded reference run of the same story is shown instead; it is not this run."
+- Web package description: "Exit window for the Afterhours reference desk on Stellar testnet."
+
+`MOCKS_DISCLOSURE` is unchanged. `web/test/run/copy.test.tsx` holds the page to this both ways. Once any page component uses
+`useStoryRun`, "sends no transactions" and the old read-only claims appear nowhere in `web/src`, `web/index.html`, `web/app/index.html` or
+`web/package.json`, and the masthead and disclosure render `APP_LEDE` and `PAGE_NOTE`. Until then, no page component uses the new copy.
+
+**Step 1.5 tasks needed** (frontend-taste writes them; the architect writes no markup or styling). Two groups, so the W2 cut removes group 2
+and keeps group 1; no task of group 1 depends on a task of group 2.
+
+Group 1, content follow-ups (stay if W2 is cut):
+
+| Done task | Follow-up edit | Data from |
+|---|---|---|
+| `frontend-ui:17` Reference run panel | The headline range reads `firstLedger` to `lastLedger`. The setup group is labelled `SETUP_LABEL` ("Before the story") with no number, and the chapters `chapter.number` (1 to 9). Withdrawn and profit come from `lpFigures`: the two-decimal headline with its `exact` text as small detail. `web/test/ui/reference-panel.test.tsx` pins the old headline and the "Step" labels, so it changes in the same task | `frontend-run:4` |
+| `frontend-ui:15` landing lower sections | The proof's LP profit tile renders `figure.detail` (the exact amounts) as small text | `frontend-run:4` |
+| `frontend-ui:18` visual check | Re-run at 1440 px and 390 px on `/` and `/app/` after these edits | none |
+
+Group 2, run tasks (removed if W2 is cut):
+
+| Task | What | Data from |
+|---|---|---|
+| new: the run panel | A section with `id="run"` in the exit window (`App`, assembled in `frontend-ui:8`), driven by `useStoryRun()`: the controls and run states, the step list with each step's number and state, each transaction's `url`, the result summary from `RunSummary` (LP figures through `lpFigures`), `RUN_TITLE`, `RUN_LABEL` and `RUN_DISCLOSURE`, on failure `fallbackOffer(failure.reason)` with the Reference run panel, and `downloadRecord` after a pass. Its gate includes `web/test/run/copy.test.tsx`, and `test/ui/app.test.tsx`'s panel list grows by one | `frontend-run:7`, `:8`, `:10`, `:12` |
+| `frontend-ui:4` and `frontend-ui:16` masthead | The lede becomes `APP_LEDE`. It lands in the run panel's task: `copy.test.tsx` fails the panel without this edit, and fails this edit without the panel | `frontend-run:12` |
+| `frontend-ui:8` disclosure | The read-only line becomes `PAGE_NOTE`; `MOCKS_DISCLOSURE` stays. Same task as the panel, for the same reason | `frontend-run:12` |
+| `frontend-ui:14` landing top | The hero renders `hero.run` ("Run it in your browser") with "Launch app" | `frontend-run:11` |
+| `frontend-ui:15` landing lower sections | The closing renders `closing.run` | `frontend-run:11` |
+| `frontend-ui:18` visual check | Re-run with the run panel idle on `/app/`, at 1440 px and 390 px | none |
+
+**Cut:** section 2, W2 cut rule.
 
 ## 9. Testing, and where every gate runs
 
@@ -592,12 +759,15 @@ Every task's gate step carries a `Where:` line.
 | Must-have reference run | `npm run demo -- --record` | `EVIDENCE OK: <n> transactions, SellerNotAuthorized asserted` |
 | Final reference re-run (optional tail) | tag check, then `npm run demo -- --record` | same as above |
 | Circle reference run (#6) | `npm run demo:circle -- --record` with `AFTERHOURS_CIRCLE_LP_SECRET` set | `EVIDENCE OK (circle): <n> transactions` |
+| First in-browser run (W2, `frontend-run:13`) | `npm --prefix web run dev`, then `(await import("/src/run/console.ts")).runFromConsole()` in the devtools console of `http://localhost:5173/app/` in their own browser, then moves the downloaded `browser-run-testnet.json` to `docs/evidence/` | `EVIDENCE OK (browser): <n> transactions, SellerNotAuthorized asserted` |
 
 ## 10. Build plan
 
 **Plans (one per subsystem):** `client`, `contracts`, `demo`, `frontend-data` (wanted), `optionals`; Step 1.5 adds `frontend-ui`. The
 2026-12-22 frontend scope amendment (section 8) adds `frontend-landing` (wanted: the landing's routes, evidence readers and words) and
 `frontend-data` Task 7 (the Reference run panel's data). Step 1.5 then adds the landing UI plan and reworks `frontend-ui` (section 8.5).
+The second 2026-12-22 amendment adds `frontend-run` (W2 and the content fixes A1 to A3, section 8.6); Step 1.5 then writes the run panel and
+the follow-up edits listed there.
 
 **DAG outline:** `client` scaffold and chain helpers → probe script → **probe run (human)** → the desk's authorization-dependent tasks and the
 demo story. `contracts` starts in parallel (workspace, sep40, nav-feed, math, property tests); desk `exit` and `redeem_inventory` depend on the
@@ -608,17 +778,25 @@ independent of the others until the final wasm rebuild and the final re-run. Opt
 final re-run (human), README re-fill, #6 script, Circle run (human), README additions for #6 and #5. The plan header spells out what each cut
 removes; only cutting #5 edits a surviving task (the wasm rebuild drops its `optionals:2` dependency).
 
+**`frontend-run` in the DAG (second 2026-12-22 amendment):** Tasks 1 to 3 (root: browser-safe modules, the
+shared run sequence, the browser record) depend on done `client`, `demo` and `optionals` tasks; Task 4 (A1, A3) on `frontend-data:7` and
+`frontend-landing:4`; the web run tasks chain bridge (5) → wasm (6) → failure and summary (7) → state machine (8) → engine (9) → entry
+points (10); Task 11 (the landing's run action) on Task 4 and `frontend-landing:1` and `:4`; Task 12 (A2 copy) on Tasks 7 and 10 and the
+done `frontend-ui:8` and `:16`; the human gate, Task 13, on Tasks 3, 6, 9 and 10.
+
 **Effort and model tier policy:** the desk's `exit` path is `xhigh` (tier `top`); desk math, NAV guard, deposit/withdraw,
-redeem/settle/overdue, both property-test suites and optional #5 are `high`, tier `top` (security-sensitive); `nav-feed` is `medium`, tier `top`;
+redeem/settle/overdue, both property-test suites and optional #5 are `high`, tier `top` (security-sensitive); the browser run's engine
+(`frontend-run:9`, which holds the throwaway keys) is `high`, tier `top`; `nav-feed` is `medium`, tier `top`;
 TypeScript helpers and the story `medium` to `high`, tier `standard`; scaffolds `low`, tier `fast`; the README `medium`, `standard`; every
 human-gated task tier `top` (pin rule).
 
 **Review mode for the orchestrator kickoff (user decision, 2026-12-21):** `checkpoint` (the user sees the gate-passed diff before commit) only
 for the `nav-feed` task, the deposit/withdraw task, the exit task, the redeem/settle/overdue task, and the contract-touching optional tasks
 (#5 `redeem`, #4 `reconcile`). `autonomous` for everything else: scaffolds, math helpers, the NAV-guard module, property tests, the wasm build,
-and all TypeScript. The plan header of each plan lists its checkpoint task ids.
+and all TypeScript, the `frontend-run` plan included. The plan header of each plan lists its checkpoint task ids.
 
-**Human gates in the manifest:** probe run, deploy smoke, must-have reference run, final re-run, Circle run. **Outside the manifest:** Stellar CLI
+**Human gates in the manifest:** probe run, deploy smoke, must-have reference run, final re-run, Circle run, first in-browser run (W2,
+`frontend-run:13`). **Outside the manifest:** Stellar CLI
 30.0.1 and `rustup target add wasm32v1-none` inside WSL (runsheet 0b/0d, before Step 2); Circle-faucet seeding of the #6 burner (preflight);
 web hosting, repo public flip and the DoraHacks submission (closing pass).
 
@@ -723,6 +901,14 @@ and stops on a FAIL.
 | 23 | The Reference run's "nine beats" | The story's nine chapters (section 7.4, steps 2 to 10), each listing its recorded transactions; setup listed apart | architect; `src/demo/main.ts`, `src/demo/story.ts` |
 | 24 | Landing numbers | Read only from the bundled evidence at build time; tests run the copy on synthetic fixtures so a typed-in number fails | user (hard constraint), architect (mechanism) |
 | 25 | Landing copy | One content module, `web/src/landing/content.ts`, written from the README; the landing UI adds no claims | architect |
+| 26 | In-browser run (W2) | "Run the story" in `/app/`: throwaway browser keys funded by Friendbot, the committed wasm, the nine chapters live with tx links, the recorded run on any failure; dropped if not green by 2026-12-26 20:00 WAT | user, 2026-12-22 (option B) |
+| 27 | Shared code | The browser calls the root package's `runDemo`, `evidenceOf` and `checkBrowserRun` through one bridge (`web/src/run/shared.ts`) on one deduped SDK; no copy of the story | architect; Vite 8.4.5 `resolve.dedupe`, verified 2026-12-22 (without it, a second SDK copy fails `instanceof rpc.Server`) |
+| 28 | Wasm in the browser | Copied from `wasm/` into the gitignored `web/public/wasm/` by `sync-wasm.mjs` after a `SHA256SUMS` check, and hashed again in the browser against the bundled sums | architect |
+| 29 | Friendbot and RPC access | Called directly from the page, with no proxy: both allow both origins (section 8.6) | architect; CORS probe, 2026-12-22 |
+| 30 | First browser run | A human gate run from the devtools console (`runFromConsole`), committed as `docs/evidence/browser-run-testnet.json` and verified offline; Node, jsdom and headless records refused | architect |
+| 31 | Amounts (A1) | Two-decimal headline, rounded half up, only for amounts with more than two decimals, and the exact amount as detail text; whole amounts, counts and the LP share value unchanged | guide addendum A1, 2026-12-22 |
+| 32 | Reference run labels (A3) | Headline range from the first to the last transaction ledger; the setup "Before the story", unnumbered; chapters 1 to 9 | guide addendum A3, 2026-12-22 |
+| 33 | Page copy (A2) | The panels are read-only views; only the run panel sends transactions, and only on Run. The words change in the task that ships the panel, held both ways by `copy.test.tsx` | guide addendum A2, 2026-12-22; architect (mechanism) |
 
 ## 14. Risks
 
@@ -736,3 +922,7 @@ and stops on a FAIL.
    and `npm run demo` redeploys from the committed wasm.
 4. **Executor familiarity with SDK 30:** the plans paste complete code checked against the 30.0.0 sources (`#[contractevent]`, `env.register`
    with constructor args, `register_stellar_asset_contract_v2`, `IssuerFlags`, `MuxedAddress` in `transfer`).
+5. **The browser run's network (W2):** Friendbot or the RPC could drop their CORS headers, Friendbot could refuse or rate-limit a visitor, or
+   testnet could be slow or reset. The run deploys fresh contracts each time, so a reset does not break it. Any other of these ends the run
+   with the `friendbot` or `network` reason, and the panel shows the recorded reference run, labelled as not this run. A failed run is never
+   shown as a success.
