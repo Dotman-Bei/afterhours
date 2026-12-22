@@ -41,6 +41,7 @@ export function Proof({ content }: Props) {
         {proof.figures.map((figure) => (
           <EditorialTile key={figure.label} source={figure.label} category={figure.unit} title={figure.value} link={figure.link}>
             <p>{figure.note}</p>
+            {figure.detail === undefined ? null : <p className="tile__detail">{figure.detail}</p>}
           </EditorialTile>
         ))}
         {proof.circle === undefined ? null : (

@@ -47,6 +47,14 @@
   list-style: none;
 }
 
+/* A proof figure's exact recorded amounts, under its rounded headline: small mono detail. */
+.tile__detail {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--meta);
+}
+
 .position {
   padding: var(--space-8) var(--space-split);
   border-top: 1px solid var(--rule);

@@ -43,6 +43,15 @@ describe("Landing", () => {
     expect(screen.getAllByText(/^License: Apache-2\.0$/)).toHaveLength(1);
   });
 
+  it("shows the LP profit's exact amounts as small detail under its two-decimal headline", () => {
+    render(<Landing content={content} />);
+    const lp = content.proof.figures.find((figure) => figure.label === "LP profit");
+    expect(lp?.detail).toBeDefined();
+    const tile = screen.getByRole("heading", { level: 3, name: lp?.value ?? "" }).closest("article");
+    expect(tile?.querySelector(".tile__detail")?.textContent).toBe(lp?.detail);
+    expect(document.querySelectorAll(".tile__detail")).toHaveLength(content.proof.figures.filter((figure) => figure.detail !== undefined).length);
+  });
+
   it("adds no links: every href is the content's, a route, or an in-page anchor", () => {
     const { container } = render(<Landing content={content} />);
     const allowed = new Set([...hrefsIn(content), routeHref("landing"), routeHref("app"), ...LANDING_NAV.map((link) => link.href)]);
@@ -81,5 +90,8 @@ describe("Landing", () => {
     render(<Landing />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Dollar exits for tokenized-fund shares, any day, any hour.");
     expect(screen.getByRole("heading", { level: 3, name: "SellerNotAuthorized" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "14.40" }).closest("article")?.querySelector(".tile__detail")?.textContent).toBe(
+      "Exact amounts: profit 14.3999999 TESTUSD, withdrawn 25,014.3999999 TESTUSD.",
+    );
   });
 });
