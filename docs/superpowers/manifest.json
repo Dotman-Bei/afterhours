@@ -2531,7 +2531,7 @@
       "commit": "feat(web-ui): Reference run panel with the nine chapters, in the exit window at /app/",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:18",
