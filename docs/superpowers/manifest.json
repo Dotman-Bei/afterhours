@@ -3029,7 +3029,7 @@
       "commit": "feat(web-landing): \"Run it in your browser\" from the hero and the closing, to /app/#run",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:12",
