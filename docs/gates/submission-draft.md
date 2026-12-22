@@ -27,7 +27,7 @@ the exit half.
 TBD-post-build:public-repo-url (expected https://github.com/Dotman-Bei/afterhours once it is public)
 
 **Live link:**
-TBD-post-build:live-link (deployed read-only exit window, published at the closing pass)
+TBD-post-build:live-link (the deployed web app: the landing page at /, the exit window at /app/ and its Run the story panel at /app/#run, published at the closing pass)
 
 **Demo video:** optional, not produced (Step 2.5 skipped by strategy).
 
@@ -35,8 +35,9 @@ TBD-post-build:live-link (deployed read-only exit window, published at the closi
 
 **Tech stack:** Soroban smart contracts in Rust on soroban-sdk 30.0.0 (Protocol 30), built with Stellar CLI 30.0.1; Stellar Asset Contracts with
 issuer flags (`AUTH_REQUIRED`, `AUTH_REVOCABLE`, `AUTH_CLAWBACK_ENABLED`); a SEP-40-shaped NAV feed; TypeScript on Node 22 with
-`@stellar/stellar-sdk` 17.4.0 and Soroban RPC for the one-command testnet demo; proptest property tests and vitest unit tests; a read-only
-web exit window in Vite and React.
+`@stellar/stellar-sdk` 17.4.0 and Soroban RPC for the one-command testnet demo; proptest property tests and vitest unit tests; a web app in
+Vite and React: a landing page, a read-only exit window on the reference desk, and a Run the story panel that runs the demo's story on
+testnet in the visitor's browser, on the same `@stellar/stellar-sdk` 17.4.0, with throwaway keys that Friendbot funds.
 
 **Contract IDs (testnet reference run):**
 TBD-post-build:reference-run-contract-ids (desk, NAV feed, MOCKFUND SAC, TESTUSD SAC, from `deployments/testnet.json`)
@@ -45,7 +46,7 @@ TBD-post-build:reference-run-contract-ids (desk, NAV feed, MOCKFUND SAC, TESTUSD
 TBD-post-build:reference-run-tx-hashes (exit-a, exit-b-refused, exit-c, redeem-inventory, settle, lp-withdraw, from `deployments/testnet.json`)
 
 **Optional scope that shipped:**
-TBD-post-build:shipped-optionals (list only what landed: #4 `reconcile()`, #5 `redeem()`, #6 the Circle USDC run, the web exit window)
+TBD-post-build:shipped-optionals (list only what landed: #4 `reconcile()`, #5 `redeem()`, #6 the Circle USDC run, the web exit window, the landing page, the Run the story panel's in-browser run on testnet with its record in `docs/evidence/browser-run-testnet.json`)
 
 **Circle USDC reference run (#6, only if it shipped):**
 TBD-post-build:circle-reference-ids (desk contract ID and exit tx hash, from `deployments/testnet-circle.json`)
@@ -81,10 +82,19 @@ stellar.expert link for every transaction.
 
 The same 10,000 shares that the issuer's window answers "next business day" exit in one ledger.
 
+**Try it in the browser.** The web app has a landing page at `/` and an exit window at `/app/` with read-only views of the reference desk
+on testnet. Its Run the story panel (`/app/#run`) plays the same story, with the same checks, on a fresh mock fund and desk when the
+visitor presses Run: real testnet transactions, signed in the visitor's browser by throwaway keys that Friendbot funds. The keys are held in
+memory only, nothing is stored and no wallet is connected. A recorded browser run (18 transactions, 2026-12-22T14:57:04.244Z)
+is committed in `docs/evidence/browser-run-testnet.json` and is re-checked offline by `npm run evidence:browser:verify`.
+
 **Honest scope.** Testnet only. Every fund, issuer, transfer agent, NAV publisher and dollar is a labelled mock (`MOCKFUND`, `TESTUSD`).
-The contracts are immutable and not audited. The README lists the LP risks: issuer settlement, NAV-publisher trust, clawback exposure,
-immutability, permissionless refill, and mocks. The testnet probe that checked the SAC behaviour the design relies on is committed in
-`docs/probe/`. The recorded reference run is committed in `docs/evidence/` and is re-checked offline by `npm run evidence:verify`.
+The contracts are immutable and not audited. The in-browser run is a scripted story on a fresh mock fund and desk: the same nine chapters
+every time, on testnet, with no choice of amounts or parties. The README lists the LP risks: issuer settlement, NAV-publisher trust,
+clawback exposure, immutability, permissionless refill, deposits and withdrawals pausing on a bad NAV while the desk holds inventory,
+no minimum redemption size, the open redeem() allowance, and mocks. The testnet probe that checked the SAC behaviour the design relies on
+is committed in `docs/probe/`. The recorded reference run is committed in `docs/evidence/` and is re-checked offline by
+`npm run evidence:verify`.
 
 **Who it is for.**
 
