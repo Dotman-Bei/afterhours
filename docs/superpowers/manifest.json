@@ -2187,6 +2187,395 @@
       "human_gate": false,
       "allow_empty": false,
       "status": "pending"
+    },
+    {
+      "id": "frontend-ui:10",
+      "subsystem": "frontend-ui",
+      "title": "Re-skin: tokens re-measured on the reference, and both entries checked",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:1",
+        "frontend-landing:1"
+      ],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [],
+        "modify": [
+          "web/src/styles/tokens.css"
+        ],
+        "test": [
+          "web/test/ui/tokens.test.ts"
+        ]
+      },
+      "provides": [
+        "web/src/styles/tokens.css re-measured: --color-quiet, --color-body-on-dark, --color-bronze-on-dark (#c2aa84), --text-step, --lh-step, --text-lede, --lh-lede, --space-split, --hero-h, --art-h"
+      ],
+      "requires": [
+        "web/src/styles/tokens.css (--color-*, --rule-*, --font-*, --text-*, --lh-*, --space-*, --radius-*, --motion); web/src/styles/base.css (.visually-hidden)",
+        "routeHref(route: Route, base?: string): string; type Route = \"landing\" | \"app\"; mount(page: ReactNode): void; static pages web/index.html (/) and web/app/index.html (/app/); Landing() placeholder"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/tokens.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "style(web-ui): re-measured tokens for the landing and the exit window",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:11",
+      "subsystem": "frontend-ui",
+      "title": "Imagery: original metal plates, ring, bell and ruled rolls in SVG",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-data:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/art/Art.tsx",
+          "web/src/art/art.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/art/art.test.tsx"
+        ]
+      },
+      "provides": [
+        "HeroArt({ className }); PlatesArt({ className }); BellArt({ className }); RingArt({ className }); web/src/art/art.css (.art, .art__float)"
+      ],
+      "requires": [
+        "web/ package: npm --prefix web run test|build|typecheck; AFTERHOURS_WEB_BASE"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/art/art.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): original SVG imagery of plates, ring, bell and ruled rolls",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:12",
+      "subsystem": "frontend-ui",
+      "title": "Imagery: the diagram of the three calls",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:10"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/art/CallsDiagram.tsx",
+          "web/src/art/diagram.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/art/diagram.test.tsx"
+        ]
+      },
+      "provides": [
+        "CallsDiagram({ steps }: { steps: readonly DiagramStep[] }); interface DiagramStep { title; call }"
+      ],
+      "requires": [
+        "web/src/styles/tokens.css re-measured: --color-quiet, --color-body-on-dark, --color-bronze-on-dark (#c2aa84), --text-step, --lh-step, --text-lede, --lh-lede, --space-split, --hero-h, --art-h"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/art/diagram.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): diagram of the three calls",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:13",
+      "subsystem": "frontend-ui",
+      "title": "Site blocks: header, hero, sections, split cells, tiles and pill links",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:3",
+        "frontend-ui:10"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/site/blocks.tsx",
+          "web/src/site/blocks.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/site/blocks.test.tsx"
+        ]
+      },
+      "provides": [
+        "SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink"
+      ],
+      "requires": [
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "web/src/styles/tokens.css re-measured: --color-quiet, --color-body-on-dark, --color-bronze-on-dark (#c2aa84), --text-step, --lh-step, --text-lede, --lh-lede, --space-split, --hero-h, --art-h"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/site/blocks.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-ui): shared site blocks for the landing and the exit window",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:14",
+      "subsystem": "frontend-ui",
+      "title": "Landing, upper half: hero, the problem, how it works, who it is for, control",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:11",
+        "frontend-ui:12",
+        "frontend-ui:13",
+        "frontend-landing:1",
+        "frontend-landing:2",
+        "frontend-landing:3",
+        "frontend-landing:4",
+        "frontend-data:2",
+        "frontend-data:7"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/landing/sections/Top.tsx",
+          "web/src/landing/sections/top.css"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/landing/top.test.tsx"
+        ]
+      },
+      "provides": [
+        "LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })"
+      ],
+      "requires": [
+        "HeroArt({ className }); PlatesArt({ className }); BellArt({ className }); RingArt({ className }); web/src/art/art.css (.art, .art__float)",
+        "CallsDiagram({ steps }: { steps: readonly DiagramStep[] }); interface DiagramStep { title; call }",
+        "SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink",
+        "routeHref(route: Route, base?: string): string; type Route = \"landing\" | \"app\"; mount(page: ReactNode): void; static pages web/index.html (/) and web/app/index.html (/app/); Landing() placeholder",
+        "parseCircleRun(raw: unknown): CircleRun; bundledCircleRun(): CircleRun | undefined",
+        "proofOf(snapshot: Snapshot, circle?: CircleRun): Proof; bundledProof(): Proof | undefined; interface Sale; interface CircleProof",
+        "landingContent(proof: Proof, base?: string): LandingContent; bundledLandingContent(base?: string): LandingContent | undefined; MOCKS_LINE; amount(base: bigint): string; span(seconds: number): string; REPO_URL; repoFile(path: string): string; repoTag(tag: string): string",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/top.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-landing): hero, problem, how it works, audiences and control",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:15",
+      "subsystem": "frontend-ui",
+      "title": "Landing, lower half and the assembled page at /",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:11",
+        "frontend-ui:13",
+        "frontend-ui:14",
+        "frontend-landing:1",
+        "frontend-landing:2",
+        "frontend-landing:3",
+        "frontend-landing:4",
+        "frontend-data:2",
+        "frontend-data:7"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/landing/sections/Lower.tsx",
+          "web/src/landing/sections/lower.css"
+        ],
+        "modify": [
+          "web/src/landing/Landing.tsx"
+        ],
+        "test": [
+          "web/test/landing/landing.test.tsx"
+        ]
+      },
+      "provides": [
+        "Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })"
+      ],
+      "requires": [
+        "HeroArt({ className }); PlatesArt({ className }); BellArt({ className }); RingArt({ className }); web/src/art/art.css (.art, .art__float)",
+        "SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink",
+        "LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })",
+        "routeHref(route: Route, base?: string): string; type Route = \"landing\" | \"app\"; mount(page: ReactNode): void; static pages web/index.html (/) and web/app/index.html (/app/); Landing() placeholder",
+        "parseCircleRun(raw: unknown): CircleRun; bundledCircleRun(): CircleRun | undefined",
+        "proofOf(snapshot: Snapshot, circle?: CircleRun): Proof; bundledProof(): Proof | undefined; interface Sale; interface CircleProof",
+        "landingContent(proof: Proof, base?: string): LandingContent; bundledLandingContent(base?: string): LandingContent | undefined; MOCKS_LINE; amount(base: bigint): string; span(seconds: number): string; REPO_URL; repoFile(path: string): string; repoTag(tag: string): string",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/landing.test.tsx test/landing/top.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "feat(web-landing): proof, scope, neighbours, closing and footer; the landing at /",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:16",
+      "subsystem": "frontend-ui",
+      "title": "Exit window re-skin: the shared header and hero, and the authorization picture",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:3",
+        "frontend-ui:4",
+        "frontend-ui:5",
+        "frontend-ui:11",
+        "frontend-ui:13",
+        "frontend-landing:1",
+        "frontend-data:2",
+        "frontend-data:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "web/src/ui/Masthead.tsx",
+          "web/src/ui/masthead.css",
+          "web/src/ui/DeskPanels.tsx",
+          "web/src/ui/desk.css"
+        ],
+        "test": [
+          "web/test/ui/masthead.test.tsx",
+          "web/test/ui/desk.test.tsx"
+        ]
+      },
+      "provides": [
+        "Masthead({ onRefresh, refreshing }) in the shared header and hero, linking home through routeHref(\"landing\"); AuthorizationPanel({ model }) over RingArt"
+      ],
+      "requires": [
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "Masthead({ onRefresh, refreshing }); SourceBanner({ state }: { state: ExitWindowState })",
+        "IdentityPanel({ model }); AuthorizationPanel({ model })",
+        "HeroArt({ className }); PlatesArt({ className }); BellArt({ className }); RingArt({ className }); web/src/art/art.css (.art, .art__float)",
+        "SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink",
+        "routeHref(route: Route, base?: string): string; type Route = \"landing\" | \"app\"; mount(page: ReactNode): void; static pages web/index.html (/) and web/app/index.html (/app/); Landing() placeholder",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/masthead.test.tsx test/ui/desk.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "style(web-ui): exit window in the landing's header and hero, ring picture in the authorization cell",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:17",
+      "subsystem": "frontend-ui",
+      "title": "Reference run panel and the assembled exit window at /app/",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:2",
+        "frontend-ui:3",
+        "frontend-ui:8",
+        "frontend-ui:16",
+        "frontend-data:2",
+        "frontend-data:5",
+        "frontend-data:7",
+        "frontend-landing:4"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/ui/ReferencePanel.tsx",
+          "web/src/ui/reference.css"
+        ],
+        "modify": [
+          "web/src/ui/Cell.tsx",
+          "web/src/App.tsx"
+        ],
+        "test": [
+          "web/test/ui/reference-panel.test.tsx",
+          "web/test/ui/app.test.tsx"
+        ]
+      },
+      "provides": [
+        "ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: \"record\"; recordedAt }; Cell source: PanelSource | RecordSource | \"static\" | undefined; App({ load }) with the Reference run panel"
+      ],
+      "requires": [
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\"",
+        "Band({ tone, label, children }); Cell({ panel, name, source, state, className, children }); Figure({ value, unit }); Facts({ children }); Fact({ term, children }); ExternalLink({ href, children }); PillButton({ onClick, disabled, children }); type Tone",
+        "App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE",
+        "Masthead({ onRefresh, refreshing }) in the shared header and hero, linking home through routeHref(\"landing\"); AuthorizationPanel({ model }) over RingArt",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "composeModel(snapshot: Snapshot, live: LiveInputs): ExitWindowModel; snapshotModel(snapshot: Snapshot, reason: FallbackReason): ExitWindowModel",
+        "class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS",
+        "landingContent(proof: Proof, base?: string): LandingContent; bundledLandingContent(base?: string): LandingContent | undefined; MOCKS_LINE; amount(base: bigint): string; span(seconds: number): string; REPO_URL; repoFile(path: string): string; repoTag(tag: string): string"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/reference-panel.test.tsx test/ui/app.test.tsx test/ui/cell.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  4 passed (4)"
+      },
+      "commit": "feat(web-ui): Reference run panel with the nine chapters, in the exit window at /app/",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:18",
+      "subsystem": "frontend-ui",
+      "title": "Visual check of / and /app/ at 1440 px and 390 px",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:9",
+        "frontend-ui:15",
+        "frontend-ui:17",
+        "demo:9",
+        "optionals:7"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "docs/design/build/landing-desktop.png",
+          "docs/design/build/landing-mobile.png"
+        ],
+        "modify": [
+          "web/scripts/visual-check.mjs",
+          "docs/design/build/exit-window-desktop.png",
+          "docs/design/build/exit-window-mobile.png"
+        ],
+        "test": []
+      },
+      "provides": [
+        "npm --prefix web run visual (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)"
+      ],
+      "requires": [
+        "npm --prefix web run visual (docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)",
+        "Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })",
+        "ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: \"record\"; recordedAt }; Cell source: PanelSource | RecordSource | \"static\" | undefined; App({ load }) with the Reference run panel",
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)",
+        "deployments/testnet-circle.json and docs/evidence/demo-run-circle.md"
+      ],
+      "gate": {
+        "run": "Remove-Item Env:AFTERHOURS_WEB_BASE -ErrorAction SilentlyContinue; npm --prefix web run build; if ($?) { npm --prefix web run visual }",
+        "expect": "VISUAL CHECK PASS: 4 screenshots, 11 landing sections, 10 panels, no horizontal overflow"
+      },
+      "commit": "test(web-ui): visual check of / and /app/ at 1440 and 390 px",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
     }
   ]
 }
