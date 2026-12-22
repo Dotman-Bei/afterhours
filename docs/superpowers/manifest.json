@@ -2479,7 +2479,7 @@
       "commit": "style(web-ui): exit window in the landing's header and hero, ring picture in the authorization cell",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:17",
