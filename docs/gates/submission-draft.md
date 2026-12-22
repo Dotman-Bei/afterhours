@@ -29,7 +29,7 @@ TBD-post-build:public-repo-url (expected https://github.com/Dotman-Bei/afterhour
 **Live link:**
 TBD-post-build:live-link (the deployed web app: the landing page at /, the exit window at /app/ and its Run the story panel at /app/#run, published at the closing pass)
 
-**Demo video:** optional, not produced (Step 2.5 skipped by strategy).
+**Demo video:** https://youtu.be/6ONSp-v8d18
 
 **Team:** solo builder (GitHub `Dotman-Bei`), working with an AI build pipeline (architect, executor agents and reviewers, all Claude).
 

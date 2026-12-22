@@ -114,8 +114,8 @@ Order: title card (inside S1's first ~3 s) → S1 → S2 → S3 → S4 → S5 �
 | Description | Afterhours is an LP-funded, issuer-authorized exit desk on Stellar testnet. A holder sells tokenized-fund shares for dollars at a guarded NAV, any day and any hour, in one ledger; a holder the issuer freezes cannot exit (SellerNotAuthorized). Built for Stellar Hacks: Full Orbit. Everything here is a labelled mock on testnet (MOCKFUND, TESTUSD): not audited, not production-ready. Source: github.com/Dotman-Bei/afterhours (public at submission). Music attribution: none (captions-only, no music). |
 | Tags | Stellar, Soroban, DeFi, RWA, tokenized funds, stablecoins, hackathon |
 | Visibility | unlisted |
-| URL | TBD |
-| Verified logged-out | TBD |
+| URL | https://youtu.be/6ONSp-v8d18 |
+| Verified logged-out | yes (reported by the user: the guide verified it plays logged-out) |
 | Resolves | submission-draft demo video URL |
 
 ## 8 — Status ledger
@@ -128,3 +128,5 @@ Order: title card (inside S1's first ~3 s) → S1 → S2 → S3 → S4 → S5 �
 | 2026-12-22 | recorded (9/9 scenes) | demo-studio |
 | 2026-12-22 | assembled (Remotion 4.0.487, 1920x1080 30 fps, Kokoro af_heart, captions on, music off); render `docs/demo/render/afterhours-demo.mp4` (git-ignored) | demo-studio |
 | 2026-12-22 | QC passed [residuals: run-panel row text small (zoomed 1.25x); S8 short of its budget, S5 and S6 over; run take is headed-browser footage with its scrollbar cropped; live-run hashes are fresh and not in committed evidence, so never read aloud or shown as proof] | demo-studio |
+| 2026-12-22 | watched | user |
+| 2026-12-22 | uploaded manually, unlisted: https://youtu.be/6ONSp-v8d18 (verified logged-out per the user) | user |
