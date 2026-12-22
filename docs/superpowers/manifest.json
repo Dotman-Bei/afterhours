@@ -2290,7 +2290,7 @@
       "commit": "feat(web-ui): diagram of the three calls",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:13",
