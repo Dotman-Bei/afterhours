@@ -3070,7 +3070,7 @@
       "commit": "feat(web-run): the page's words about transactions once the run ships, and the test that holds them",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:13",
