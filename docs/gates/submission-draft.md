@@ -27,7 +27,7 @@ the exit half.
 https://github.com/Dotman-Bei/afterhours
 
 **Live link:**
-TBD-post-build:live-link (the deployed web app: the landing page at /, the exit window at /app/ and its Run the story panel at /app/#run, published at the closing pass)
+https://dotman-bei.github.io/afterhours/ (GitHub Pages, testnet only: the landing page; the exit window at https://dotman-bei.github.io/afterhours/app/ and its Run the story panel at https://dotman-bei.github.io/afterhours/app/#run)
 
 **Demo video:** https://youtu.be/6ONSp-v8d18
 
