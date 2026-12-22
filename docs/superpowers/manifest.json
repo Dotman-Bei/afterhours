@@ -2834,7 +2834,7 @@
       "commit": "feat(web-run): serve the committed wasm, checked against wasm/SHA256SUMS at build and in the browser",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:7",
