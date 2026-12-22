@@ -3564,6 +3564,36 @@
       "human_gate": false,
       "allow_empty": false,
       "status": "done"
+    },
+    {
+      "id": "optionals:14",
+      "subsystem": "optionals",
+      "title": "README: install the web app with npm --prefix web ci",
+      "plan": "docs/superpowers/plans/2026-12-21-optionals.md",
+      "depends_on": [
+        "optionals:13"
+      ],
+      "effort": "low",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [
+        "README.md: the web app in How to run (npm --prefix web install, npm --prefix web run dev, /, /app/, /app/#run), ### Repository layout in How it works, the web scripts in Build & test, npm run evidence:browser:verify in Deploy"
+      ],
+      "gate": {
+        "run": "$want = @('# Afterhours','## Demo','## Try it in your browser','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($lines[0] -cne $stamp) { $ok = $false }; foreach ($p in @('README.md', 'docs/gates/submission-draft.md')) { if ((Get-Content $p -Raw -Encoding UTF8).Contains('npm --prefix web install')) { $ok = $false } }; if (@($lines | Where-Object { $_ -ceq 'npm --prefix web ci' }).Count -ne 2) { $ok = $false }; if ($ok) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: README installs the web app with npm --prefix web ci",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
     }
   ]
 }

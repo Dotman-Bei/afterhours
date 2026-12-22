@@ -18,6 +18,8 @@ Tasks 1 and 2 edit different lines of `contracts/desk/src/lib.rs`, so they can l
 
 **Amended 2026-12-22 (user-directed content amendment, plans and manifest only):** Tasks 10 to 13 bring the web app into the README and the submission draft: Task 10 the `## Try it in your browser` section and the live-link wording, Task 11 how to run the web app, the repository layout and the web scripts, Task 12 three LP risks, Task 13 the submission draft. Tasks 10 to 12 edit `README.md` in a chain (each depends on the one before); Task 13 follows them. From Task 10 on, the README heading gate expects 15 headings (`## Try it in your browser` after `## Demo`); the 14-heading gate of `demo:10` and Tasks 5, 8 and 9 is history and is not re-run. Tasks 10 and 13 depend on the shipped browser run (`frontend-run:13`, `frontend-ui:22`); no task is human-gated.
 
+**Amended 2026-12-22 (fresh-clone fix, plans and manifest only):** Task 14 changes the README's two `npm --prefix web install` lines to `npm --prefix web ci`. Run from the repo root with npm 10, `npm --prefix web install` adds `"afterhours": "file:.."` to `web/package.json` and `web/package-lock.json` and leaves the clone dirty; `npm --prefix web ci` installs from the lockfile, leaves the tree clean and builds (guide-verified in a fresh clone). Task 14 follows Task 13 and is not human-gated; its gate also runs the 15-heading README gate.
+
 ---
 
 ### Task 1: #4 reconcile(): write inventory down after a clawback
@@ -1629,3 +1631,78 @@ Expected: PASS
 
 The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
 Message: `docs: submission draft names the landing page, the exit window and the in-browser run`
+
+### Task 14: README: install the web app with npm --prefix web ci
+
+**Files:**
+- Modify: `README.md`
+
+**Depends on:** Task 13
+**Effort:** low
+**Model tier:** standard
+**Requires:** `README.md: the web app in How to run (npm --prefix web install, npm --prefix web run dev, /, /app/, /app/#run), ### Repository layout in How it works, the web scripts in Build & test, npm run evidence:browser:verify in Deploy`
+
+Fresh-clone fix (2026-12-22, guide-verified): the README tells a reader to run `npm --prefix web install` twice, in `## Build & test` and in `### The web app`. Run from the repo root with npm 10, that command adds `"afterhours": "file:.."` to `web/package.json` and `web/package-lock.json`, so a judge's clone turns dirty. `npm --prefix web ci` installs exactly what `web/package-lock.json` pins, leaves the tree clean and builds. Both lines become `npm --prefix web ci`; nothing else in the README changes.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+README.md: the web app in How to run (npm --prefix web install, npm --prefix web run dev, /, /app/, /app/#run), ### Repository layout in How it works, the web scripts in Build & test, npm run evidence:browser:verify in Deploy
+```
+
+- [ ] **Step 1: Modify `README.md`**
+
+The web scripts in `## Build & test`.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+npm --prefix web install
+npm --prefix web test            # offline unit tests; no test touches the network
+```
+
+with:
+
+```markdown
+npm --prefix web ci
+npm --prefix web test            # offline unit tests; no test touches the network
+```
+
+- [ ] **Step 2: Modify `README.md`**
+
+The web app in `## How to run`.
+
+Replace this text (it occurs exactly once in the file):
+
+```markdown
+npm --prefix web install
+npm --prefix web run dev
+```
+
+with:
+
+```markdown
+npm --prefix web ci
+npm --prefix web run dev
+```
+
+- [ ] **Step 3: Check the install lines**
+
+It checks both lines now read `npm --prefix web ci`, each before the command it led, and that no `npm --prefix web install` is left in the README or the submission draft.
+
+Run: `$lines = Get-Content README.md -Encoding UTF8; $ok = $true; $ci = @(for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -ceq 'npm --prefix web ci') { $i } }); if ($ci.Count -ne 2) { $ok = $false } else { if (-not $lines[$ci[0] + 1].StartsWith('npm --prefix web test ')) { $ok = $false }; if ($lines[$ci[1] + 1] -cne 'npm --prefix web run dev') { $ok = $false } }; foreach ($p in @('README.md', 'docs/gates/submission-draft.md')) { if ((Get-Content $p -Raw -Encoding UTF8).Contains('npm --prefix web install')) { $ok = $false } }; if ($ok) { 'CONTENT OK' } else { 'CONTENT FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: CONTENT OK
+
+- [ ] **Step 4: Run the gate**
+
+It fails if `npm --prefix web install` appears anywhere in `README.md` or `docs/gates/submission-draft.md`, if the README does not hold exactly two `npm --prefix web ci` lines, or if the 15-heading README gate fails.
+
+Run: `$want = @('# Afterhours','## Demo','## Try it in your browser','## What it does','## Quickstart','## Built at Stellar Hacks: Full Orbit','## Contract addresses','## How it works','## Security notes','## Build & test','## Deploy','## Who it is for','## How to run','## Roadmap','## License'); $stamp = '<!-- readme-schema: R2-contract-protocol v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($lines[0] -cne $stamp) { $ok = $false }; foreach ($p in @('README.md', 'docs/gates/submission-draft.md')) { if ((Get-Content $p -Raw -Encoding UTF8).Contains('npm --prefix web install')) { $ok = $false } }; if (@($lines | Where-Object { $_ -ceq 'npm --prefix web ci' }).Count -ne 2) { $ok = $false }; if ($ok) { 'PASS' } else { 'FAIL' }`
+Where: Windows, repo root, PowerShell
+Expected: PASS
+
+- [ ] **Step 5: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `docs: README installs the web app with npm --prefix web ci`
