@@ -1,10 +1,11 @@
 # Frontend data Implementation Plan
 
-**Goal:** The data layer of the wanted read-only exit window: the committed reference run as a labelled fallback snapshot, live contract views and exit events over Soroban RPC, and a view model plus refreshing hook that say, per panel, whether they show live data or the snapshot and why.
+**Goal:** The data layer of the wanted read-only exit window: the committed reference run as a labelled fallback snapshot, live contract views and exit events over Soroban RPC, and a view model plus refreshing hook that say, per panel, whether they show live data or the snapshot and why; and the Reference run panel's data, the recorded run's transactions in the story's nine chapters (Task 7).
 **Architecture:** A separate Vite 8 + React 19 package in `web/` (its own lockfile and tests). It bundles `deployments/testnet.json` at build time, reads the desk and feed by simulation only (never a signed transaction), pages `getEvents` within the RPC's retention window, and falls back to the snapshot on an unreachable RPC, a missing contract (testnet reset) or expired events. This plan holds WHAT the page shows; the visual design and components are the `frontend-ui` plan that Step 1.5 (frontend-taste) writes.
 **Tech Stack:** Node >=22.22.2 (jsdom 31.3.0), Vite 8.4.5, React 19.3.1, TypeScript 5.9.3, vitest 4.1.12 (node environment; React tests opt into jsdom per file), @testing-library/react 16.3.3, @stellar/stellar-sdk 17.4.0.
 **Source spec:** docs/superpowers/specs/2026-12-21-afterhours-design.md
 
+**Amended:** 2026-12-22 by the architect's frontend scope amendment (spec section 8): Task 7 added. Tasks 1 to 6 are unchanged and done.
 **Review mode:** checkpoint tasks: none. Every other task in this plan is autonomous.
 **Human-gated tasks (`human_gate: true` in the manifest):** none.
 **Where gates run:** Windows, repo root. `npm --prefix web run test` gates run in PowerShell or Git Bash; Task 1's gate is PowerShell because Git Bash rewrites `/afterhours/` into a Windows path.
@@ -1516,3 +1517,562 @@ Expected: Test Files  3 passed (3)
 
 The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
 Message: `feat(web-data): exit-window loader with labelled snapshot fallback and refreshing hook`
+
+### Task 7: Reference run: the recorded transactions and the story's nine chapters
+
+**Files:**
+- Create: `web/src/data/json.ts`
+- Create: `web/src/data/reference-run.ts`
+- Modify: `web/src/data/types.ts`
+- Modify: `web/src/data/snapshot.ts`
+- Test: `web/test/fixtures/story-run.json`
+- Test: `web/test/data/reference-run.test.ts`
+
+**Depends on:** Task 2, Task 6, optionals:4
+**Effort:** medium
+**Provides:** `class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS`
+**Requires:** `parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined`, `deployments/testnet.json and docs/evidence/demo-run-testnet.md re-recorded with the final wasm`
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined
+deployments/testnet.json and docs/evidence/demo-run-testnet.md re-recorded with the final wasm
+```
+
+Added by the frontend scope amendment (spec section 8.4). The exit window's Reference run panel (spec section 8.3) and the landing's proof (the `frontend-landing` plan) need the run's transactions and the LP's result, which `parseSnapshot` did not read. This task adds them to `Snapshot` without changing any field Tasks 3 to 6 use, and moves the snapshot's typed JSON reads into `JsonReader` so the landing's Circle run parser reads its file the same way. It depends on Task 6 because its gate re-runs Tasks 2 to 6's tests against the rewritten `snapshot.ts`, and on `optionals:4` because its last test reads the committed run recorded with the final wasm. The chapters are the nine story steps that `npm run demo` prints (`src/demo/main.ts`, `src/demo/story.ts`); the setup beats are listed apart.
+
+- [ ] **Step 1: Create `web/test/fixtures/story-run.json` (same schema as `deployments/testnet.json` (`afterhours.reference-run/v1`), every beat present, numbers deliberately unlike the committed run's)**
+
+```json
+{
+  "schema": "afterhours.reference-run/v1",
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "recordedAt": "2026-12-27T09:42:00.000Z",
+  "deployedLedger": 1009,
+  "finalLedger": 1019,
+  "wasm": {
+    "desk": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "navFeed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "contracts": {
+    "desk": "CAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQC526",
+    "navFeed": "CABAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAFNSZ",
+    "fundSac": "CABQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGCK3",
+    "dollarSac": "CACAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAINCW"
+  },
+  "assets": {
+    "fund": { "code": "MOCKFUND", "issuer": "GACQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKG7N" },
+    "dollar": { "code": "TESTUSD", "issuer": "GADAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDANWXK" }
+  },
+  "accounts": {},
+  "params": { "feeBps": 25, "maxNavAge": 172800, "maxNavChangeBps": 150, "maxSettleDelay": 259200 },
+  "paramsRoundTrip": true,
+  "beats": [
+    { "id": "issuer-flags", "label": "Issuer sets AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (mock fund issuer)", "status": "SUCCESS", "txHash": "0101010101010101010101010101010101010101010101010101010101010101", "ledger": 1000, "closedAt": "2026-12-27T09:40:00.000Z" },
+    { "id": "fund-sac", "label": "Stellar Asset Contract for MOCKFUND", "status": "SUCCESS", "txHash": "0202020202020202020202020202020202020202020202020202020202020202", "ledger": 1001, "closedAt": "2026-12-27T09:40:05.000Z" },
+    { "id": "dollar-sac", "label": "Stellar Asset Contract for TESTUSD", "status": "SUCCESS", "txHash": "0303030303030303030303030303030303030303030303030303030303030303", "ledger": 1002, "closedAt": "2026-12-27T09:40:10.000Z" },
+    { "id": "holders-funded", "label": "Holders A, B, C trust, are authorized for, and receive MOCKFUND", "status": "SUCCESS", "txHash": "0404040404040404040404040404040404040404040404040404040404040404", "ledger": 1003, "closedAt": "2026-12-27T09:40:15.000Z" },
+    { "id": "dollars-funded", "label": "LP and issuer receive TESTUSD", "status": "SUCCESS", "txHash": "0505050505050505050505050505050505050505050505050505050505050505", "ledger": 1004, "closedAt": "2026-12-27T09:40:20.000Z" },
+    { "id": "upload-nav-feed", "label": "Upload nav-feed wasm", "status": "SUCCESS", "txHash": "0606060606060606060606060606060606060606060606060606060606060606", "ledger": 1005, "closedAt": "2026-12-27T09:40:25.000Z" },
+    { "id": "upload-desk", "label": "Upload desk wasm", "status": "SUCCESS", "txHash": "0707070707070707070707070707070707070707070707070707070707070707", "ledger": 1006, "closedAt": "2026-12-27T09:40:30.000Z" },
+    { "id": "deploy-nav-feed", "label": "Deploy the NAV feed (issuer-pushed, SEP-40-shaped subset, 7 decimals)", "status": "SUCCESS", "txHash": "0808080808080808080808080808080808080808080808080808080808080808", "ledger": 1007, "closedAt": "2026-12-27T09:40:35.000Z" },
+    { "id": "nav-initial", "label": "Issuer publishes NAV 1.0000000", "status": "SUCCESS", "txHash": "0909090909090909090909090909090909090909090909090909090909090909", "ledger": 1008, "closedAt": "2026-12-27T09:40:40.000Z" },
+    { "id": "deploy-desk", "label": "Deploy the desk", "status": "SUCCESS", "txHash": "1010101010101010101010101010101010101010101010101010101010101010", "ledger": 1009, "closedAt": "2026-12-27T09:40:45.000Z" },
+    { "id": "authorize-desk", "label": "Issuer authorizes the desk as a holder: set_authorized(desk, true)", "status": "SUCCESS", "txHash": "1111111111111111111111111111111111111111111111111111111111111111", "ledger": 1010, "closedAt": "2026-12-27T09:40:50.000Z" },
+    { "id": "lp-deposit", "label": "LP deposits 30000 TESTUSD and receives 30000 LP shares", "status": "SUCCESS", "txHash": "1212121212121212121212121212121212121212121212121212121212121212", "ledger": 1011, "closedAt": "2026-12-27T09:40:55.000Z" },
+    { "id": "exit-a", "label": "Holder A sells 12345 MOCKFUND and receives 12314.1375 TESTUSD", "status": "SUCCESS", "txHash": "1313131313131313131313131313131313131313131313131313131313131313", "ledger": 1012, "closedAt": "2026-12-27T09:41:00.000Z" },
+    { "id": "freeze-b", "label": "Issuer freezes holder B (setTrustLineFlags authorized: false)", "status": "SUCCESS", "txHash": "1414141414141414141414141414141414141414141414141414141414141414", "ledger": 1013, "closedAt": "2026-12-27T09:41:05.000Z" },
+    { "id": "exit-b-refused", "label": "Holder B's pre-signed exit fails on-chain: SellerNotAuthorized", "status": "FAILED", "txHash": "1515151515151515151515151515151515151515151515151515151515151515", "ledger": 1014, "closedAt": "2026-12-27T09:41:10.000Z", "contractError": { "code": 4, "name": "SellerNotAuthorized", "source": "tx-diagnostics" } },
+    { "id": "exit-c", "label": "Holder C sells 2000 MOCKFUND and receives 1995 TESTUSD", "status": "SUCCESS", "txHash": "1616161616161616161616161616161616161616161616161616161616161616", "ledger": 1015, "closedAt": "2026-12-27T09:41:15.000Z" },
+    { "id": "nav-next-day", "label": "Issuer publishes NAV 1.0004 (simulated next business day)", "status": "SUCCESS", "txHash": "1717171717171717171717171717171717171717171717171717171717171717", "ledger": 1016, "closedAt": "2026-12-27T09:41:20.000Z" },
+    { "id": "redeem-inventory", "label": "redeem_inventory(14345) burns the shares at the issuer and books TESTUSD due (id 1)", "status": "SUCCESS", "txHash": "1818181818181818181818181818181818181818181818181818181818181818", "ledger": 1017, "closedAt": "2026-12-27T09:41:25.000Z" },
+    { "id": "settle", "label": "Issuer settles redemption 1", "status": "SUCCESS", "txHash": "1919191919191919191919191919191919191919191919191919191919191919", "ledger": 1018, "closedAt": "2026-12-27T09:41:30.000Z" },
+    { "id": "lp-withdraw", "label": "LP withdraws 30000 LP shares for 30034.5678901 TESTUSD", "status": "SUCCESS", "txHash": "2020202020202020202020202020202020202020202020202020202020202020", "ledger": 1019, "closedAt": "2026-12-27T09:41:35.000Z" }
+  ],
+  "exits": [
+    { "seller": "GADQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOZPI", "shares": "123450000000", "payout": "123141375000", "nav": "10000000", "txHash": "1313131313131313131313131313131313131313131313131313131313131313", "ledger": 1012, "closedAt": "2026-12-27T09:41:00.000Z" },
+    { "seller": "GAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEARIHQ", "shares": "20000000000", "payout": "19950000000", "nav": "10000000", "txHash": "1616161616161616161616161616161616161616161616161616161616161616", "ledger": 1015, "closedAt": "2026-12-27T09:41:15.000Z" }
+  ],
+  "finalState": {
+    "cash": "1",
+    "inventory": "0",
+    "receivables": "0",
+    "overdue": "0",
+    "lpSupply": "0",
+    "totalAssets": "1",
+    "nav": { "price": "10004000", "timestamp": 1798364460 },
+    "deskAuthorized": true
+  },
+  "lpResult": {
+    "deposited": "300000000000",
+    "withdrawn": "300345678901",
+    "profit": "345678901",
+    "shareValueBefore": "10000000",
+    "shareValueAfter": "10011522"
+  }
+}
+```
+
+- [ ] **Step 2: Create `web/test/data/reference-run.test.ts`**
+
+```ts
+import { describe, expect, it } from "vitest";
+import { bundledReferenceRun, CHAPTERS, referenceRun } from "../../src/data/reference-run";
+import { parseSnapshot } from "../../src/data/snapshot";
+import story from "../fixtures/story-run.json";
+
+const run = referenceRun(parseSnapshot(story));
+
+describe("parseSnapshot beats and LP result", () => {
+  it("reads every beat, the refused beat's contract error and the LP result", () => {
+    const snapshot = parseSnapshot(story);
+    expect(snapshot.beats).toHaveLength(20);
+    expect(snapshot.beats.find((beat) => beat.id === "exit-b-refused")).toMatchObject({
+      status: "FAILED",
+      ledger: 1014,
+      contractError: { code: 4, name: "SellerNotAuthorized", source: "tx-diagnostics" },
+    });
+    expect(snapshot.beats.find((beat) => beat.id === "exit-a")?.contractError).toBeUndefined();
+    expect(snapshot.lpResult).toEqual({
+      deposited: 300_000_000_000n,
+      withdrawn: 300_345_678_901n,
+      profit: 345_678_901n,
+      shareValueBefore: 10_000_000n,
+      shareValueAfter: 10_011_522n,
+    });
+  });
+
+  it("rejects an unknown status and a malformed transaction hash", () => {
+    const beats = (patch: Record<string, unknown>) => ({ ...story, beats: story.beats.map((beat, i) => (i === 3 ? { ...beat, ...patch } : beat)) });
+    expect(() => parseSnapshot(beats({ status: "PENDING" }))).toThrow("snapshot: beats.3.status is PENDING, not SUCCESS or FAILED");
+    expect(() => parseSnapshot(beats({ txHash: "abc" }))).toThrow("snapshot: beats.3.txHash is not 64 hex characters");
+    expect(() => parseSnapshot({ ...story, lpResult: { ...story.lpResult, profit: "1.5" } })).toThrow("snapshot: lpResult.profit is not an integer string");
+  });
+});
+
+describe("referenceRun", () => {
+  it("puts the beats into setup and the story's nine chapters, in recorded order", () => {
+    expect(run.chapters.map((chapter) => chapter.step)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(run.chapters.map((chapter) => chapter.title)).toEqual(CHAPTERS.map((chapter) => chapter.title));
+    expect(run.setup.map((beat) => beat.id)).toEqual(["issuer-flags", "fund-sac", "dollar-sac", "holders-funded", "dollars-funded"]);
+    expect(run.chapters[0]?.beats.map((beat) => beat.id)).toEqual(["upload-nav-feed", "upload-desk", "deploy-nav-feed", "nav-initial", "deploy-desk", "authorize-desk"]);
+    expect(run.chapters[3]?.beats.map((beat) => [beat.id, beat.status])).toEqual([
+      ["freeze-b", "SUCCESS"],
+      ["exit-b-refused", "FAILED"],
+    ]);
+    expect(run.transactions).toBe(20);
+    expect(run.lpResult.profit).toBe(345_678_901n);
+    expect(run).toMatchObject({ recordedAt: "2026-12-27T09:42:00.000Z", deployedLedger: 1009, finalLedger: 1019 });
+  });
+
+  it("keeps a run without the optional upload beats", () => {
+    const withoutUploads = parseSnapshot({ ...story, beats: story.beats.filter((beat) => !beat.id.startsWith("upload-")) });
+    expect(referenceRun(withoutUploads).chapters[0]?.beats.map((beat) => beat.id)).toEqual(["deploy-nav-feed", "nav-initial", "deploy-desk", "authorize-desk"]);
+  });
+
+  it("rejects a beat that belongs to no chapter and a chapter with no transactions", () => {
+    const stray = { ...story.beats[0], id: "mystery" };
+    expect(() => referenceRun(parseSnapshot({ ...story, beats: [...story.beats, stray] }))).toThrow("reference run: beat mystery belongs to no chapter");
+    const noSettle = parseSnapshot({ ...story, beats: story.beats.filter((beat) => beat.id !== "settle") });
+    expect(() => referenceRun(noSettle)).toThrow("reference run: chapter 9 (Settlement (simulated next business day)) has no transactions");
+  });
+});
+
+describe("bundledReferenceRun", () => {
+  it("maps every transaction of the committed reference run to setup or a chapter", () => {
+    const committed = bundledReferenceRun();
+    expect(committed).toBeDefined();
+    if (committed === undefined) return;
+    expect(committed.chapters).toHaveLength(9);
+    const inChapters = committed.chapters.reduce((sum, chapter) => sum + chapter.beats.length, 0);
+    expect(committed.setup.length + inChapters).toBe(committed.transactions);
+    const refused = committed.chapters.find((chapter) => chapter.id === "freeze")?.beats.find((beat) => beat.status === "FAILED");
+    expect(refused?.contractError?.name).toBe("SellerNotAuthorized");
+  });
+});
+```
+
+- [ ] **Step 3: Run it and watch it fail**
+
+Run: `npm --prefix web run test -- test/data/reference-run.test.ts`
+Where: Windows, repo root (PowerShell or Git Bash)
+Expected: FAIL: vitest cannot load `src/data/reference-run.ts`, which the next steps create
+
+- [ ] **Step 4: Create `web/src/data/json.ts`**
+
+```ts
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Typed reads from parsed JSON. A path is dotted and may index lists (`exits.0.txHash`); every
+ * error names the document and the path, as `<what>: <path> is missing`.
+ */
+export class JsonReader {
+  constructor(readonly what: string) {}
+
+  /** An error that names this document; callers `throw` it so TypeScript narrows after the check. */
+  error(message: string): Error {
+    return new Error(`${this.what}: ${message}`);
+  }
+
+  private lookup(value: unknown, path: string): unknown {
+    let current: unknown = value;
+    for (const key of path.split(".")) {
+      if (Array.isArray(current) && /^\d+$/.test(key)) current = current[Number(key)];
+      else if (isRecord(current)) current = current[key];
+      else return undefined;
+    }
+    return current;
+  }
+
+  has(value: unknown, path: string): boolean {
+    return this.lookup(value, path) !== undefined;
+  }
+
+  get(value: unknown, path: string): unknown {
+    const found = this.lookup(value, path);
+    if (found === undefined) throw this.error(`${path} is missing`);
+    return found;
+  }
+
+  text(value: unknown, path: string): string {
+    const found = this.get(value, path);
+    if (typeof found !== "string") throw this.error(`${path} is not a string`);
+    return found;
+  }
+
+  num(value: unknown, path: string): number {
+    const found = this.get(value, path);
+    if (typeof found !== "number") throw this.error(`${path} is not a number`);
+    return found;
+  }
+
+  bool(value: unknown, path: string): boolean {
+    const found = this.get(value, path);
+    if (typeof found !== "boolean") throw this.error(`${path} is not a boolean`);
+    return found;
+  }
+
+  /** A decimal integer string (an i128 amount in 7-decimal base units) as a bigint. */
+  amount(value: unknown, path: string): bigint {
+    const found = this.text(value, path);
+    if (!/^-?\d+$/.test(found)) throw this.error(`${path} is not an integer string`);
+    return BigInt(found);
+  }
+
+  list(value: unknown, path: string): unknown[] {
+    const found = this.get(value, path);
+    if (!Array.isArray(found)) throw this.error(`${path} is not a list`);
+    return found;
+  }
+}
+```
+
+- [ ] **Step 5: Replace `web/src/data/types.ts` (adds `Snapshot.beats`, `Snapshot.lpResult`, `Beat` and `LpResult`; nothing else changes)**
+
+```ts
+/** The reference-run snapshot the page bundles (`deployments/testnet.json`, schema afterhours.reference-run/v1). */
+export interface Snapshot {
+  recordedAt: string;
+  rpcUrl: string;
+  networkPassphrase: string;
+  deployedLedger: number;
+  finalLedger: number;
+  contracts: { desk: string; navFeed: string; fundSac: string; dollarSac: string };
+  assets: { fund: AssetInfo; dollar: AssetInfo };
+  params: Params;
+  exits: ExitRow[];
+  finalState: { desk: DeskBooks; nav: Nav; deskAuthorized: boolean };
+  /** Every recorded transaction of the run, in order, setup included. */
+  beats: Beat[];
+  lpResult: LpResult;
+}
+
+export interface AssetInfo {
+  code: string;
+  issuer: string;
+}
+
+export interface Params {
+  feeBps: number;
+  /** Seconds. */
+  maxNavAge: number;
+  maxNavChangeBps: number;
+  /** Seconds. */
+  maxSettleDelay: number;
+}
+
+/** The desk's internal books, in 7-decimal base units. */
+export interface DeskBooks {
+  cash: bigint;
+  inventory: bigint;
+  receivables: bigint;
+  overdue: bigint;
+  lpSupply: bigint;
+}
+
+export interface Nav {
+  /** 7-decimal fixed point: 10000000n is 1.0. */
+  price: bigint;
+  /** Unix seconds. */
+  timestamp: number;
+}
+
+export type RowSource = "live" | "snapshot";
+
+export interface ExitRow {
+  seller: string;
+  shares: bigint;
+  payout: bigint;
+  nav: bigint;
+  txHash: string;
+  ledger: number;
+  closedAt: string;
+  source: RowSource;
+}
+
+/** One recorded transaction of a reference run (`beats` in `deployments/*.json`). */
+export interface Beat {
+  id: string;
+  label: string;
+  status: "SUCCESS" | "FAILED";
+  txHash: string;
+  ledger: number;
+  closedAt: string;
+  /** On a refused beat: the desk's contract error, decoded from the failed transaction or by re-simulation. */
+  contractError?: { code: number; name: string; source: string };
+}
+
+/** The reference run's LP outcome in 7-decimal base units (`lpResult` in `deployments/testnet.json`). */
+export interface LpResult {
+  deposited: bigint;
+  withdrawn: bigint;
+  profit: bigint;
+  /** Dollars per whole LP share before the first exit and after settlement. */
+  shareValueBefore: bigint;
+  shareValueAfter: bigint;
+}
+
+/** Why a panel shows the snapshot instead of live data. */
+export type FallbackReason = "rpc-unreachable" | "contract-missing" | "events-expired";
+
+export type PanelSource = { kind: "live"; ledger: number } | { kind: "snapshot"; recordedAt: string; finalLedger: number; reason: FallbackReason };
+
+export interface Panel<T> {
+  source: PanelSource;
+  data: T;
+}
+
+export interface ExitWindowModel {
+  /** live: every panel live; partial: some on the snapshot; snapshot: all on the snapshot. */
+  status: "live" | "partial" | "snapshot";
+  identity: Panel<{ desk: string; network: "testnet"; fund: AssetInfo & { sac: string }; dollar: AssetInfo & { sac: string }; params: Params }>;
+  authorization: Panel<{ authorized: boolean }>;
+  reserves: Panel<DeskBooks & { inventoryValue: bigint; totalAssets: bigint }>;
+  nav: Panel<Nav & { ageSeconds: number; stale: boolean; maxNavAge: number }>;
+  /** Dollars per whole LP share in base units; `undefined` when the LP supply is 0 (shown as "–"). */
+  shareValue: Panel<{ value: bigint | undefined }>;
+  /** The most fund shares (base units) the desk can buy right now. */
+  capacity: Panel<{ shares: bigint }>;
+  /** The last 20 exits, newest first; each row carries its own source. */
+  exits: Panel<{ rows: ExitRow[] }>;
+}
+```
+
+- [ ] **Step 6: Replace `web/src/data/snapshot.ts` (the same checks, read through `JsonReader`, plus the beats and the LP result; an exit row's error now names its row, as `snapshot: exits.0.seller is missing`)**
+
+```ts
+import { JsonReader } from "./json";
+import type { Beat, ExitRow, Snapshot } from "./types";
+
+const SCHEMA = "afterhours.reference-run/v1";
+const TX_HASH = /^[0-9a-f]{64}$/;
+const read = new JsonReader("snapshot");
+
+/** The `beats` list of a recorded run (`deployments/testnet.json` or `deployments/testnet-circle.json`). */
+export function parseBeats(raw: unknown, reader: JsonReader): Beat[] {
+  return reader.list(raw, "beats").map((_, i): Beat => {
+    const at = `beats.${i}`;
+    const status = reader.text(raw, `${at}.status`);
+    if (status !== "SUCCESS" && status !== "FAILED") throw reader.error(`${at}.status is ${status}, not SUCCESS or FAILED`);
+    const txHash = reader.text(raw, `${at}.txHash`);
+    if (!TX_HASH.test(txHash)) throw reader.error(`${at}.txHash is not 64 hex characters`);
+    const beat: Beat = {
+      id: reader.text(raw, `${at}.id`),
+      label: reader.text(raw, `${at}.label`),
+      status,
+      txHash,
+      ledger: reader.num(raw, `${at}.ledger`),
+      closedAt: reader.text(raw, `${at}.closedAt`),
+    };
+    if (!reader.has(raw, `${at}.contractError`)) return beat;
+    return {
+      ...beat,
+      contractError: {
+        code: reader.num(raw, `${at}.contractError.code`),
+        name: reader.text(raw, `${at}.contractError.name`),
+        source: reader.text(raw, `${at}.contractError.source`),
+      },
+    };
+  });
+}
+
+/** Validates a parsed `deployments/testnet.json` and converts its amounts to bigint. */
+export function parseSnapshot(raw: unknown): Snapshot {
+  if (read.text(raw, "schema") !== SCHEMA) throw read.error(`schema is not ${SCHEMA}`);
+  const exits: ExitRow[] = read.list(raw, "exits").map((_, i) => ({
+    seller: read.text(raw, `exits.${i}.seller`),
+    shares: read.amount(raw, `exits.${i}.shares`),
+    payout: read.amount(raw, `exits.${i}.payout`),
+    nav: read.amount(raw, `exits.${i}.nav`),
+    txHash: read.text(raw, `exits.${i}.txHash`),
+    ledger: read.num(raw, `exits.${i}.ledger`),
+    closedAt: read.text(raw, `exits.${i}.closedAt`),
+    source: "snapshot",
+  }));
+  return {
+    recordedAt: read.text(raw, "recordedAt"),
+    rpcUrl: read.text(raw, "rpcUrl"),
+    networkPassphrase: read.text(raw, "networkPassphrase"),
+    deployedLedger: read.num(raw, "deployedLedger"),
+    finalLedger: read.num(raw, "finalLedger"),
+    contracts: {
+      desk: read.text(raw, "contracts.desk"),
+      navFeed: read.text(raw, "contracts.navFeed"),
+      fundSac: read.text(raw, "contracts.fundSac"),
+      dollarSac: read.text(raw, "contracts.dollarSac"),
+    },
+    assets: {
+      fund: { code: read.text(raw, "assets.fund.code"), issuer: read.text(raw, "assets.fund.issuer") },
+      dollar: { code: read.text(raw, "assets.dollar.code"), issuer: read.text(raw, "assets.dollar.issuer") },
+    },
+    params: {
+      feeBps: read.num(raw, "params.feeBps"),
+      maxNavAge: read.num(raw, "params.maxNavAge"),
+      maxNavChangeBps: read.num(raw, "params.maxNavChangeBps"),
+      maxSettleDelay: read.num(raw, "params.maxSettleDelay"),
+    },
+    exits,
+    finalState: {
+      desk: {
+        cash: read.amount(raw, "finalState.cash"),
+        inventory: read.amount(raw, "finalState.inventory"),
+        receivables: read.amount(raw, "finalState.receivables"),
+        overdue: read.amount(raw, "finalState.overdue"),
+        lpSupply: read.amount(raw, "finalState.lpSupply"),
+      },
+      nav: { price: read.amount(raw, "finalState.nav.price"), timestamp: read.num(raw, "finalState.nav.timestamp") },
+      deskAuthorized: read.bool(raw, "finalState.deskAuthorized"),
+    },
+    beats: parseBeats(raw, read),
+    lpResult: {
+      deposited: read.amount(raw, "lpResult.deposited"),
+      withdrawn: read.amount(raw, "lpResult.withdrawn"),
+      profit: read.amount(raw, "lpResult.profit"),
+      shareValueBefore: read.amount(raw, "lpResult.shareValueBefore"),
+      shareValueAfter: read.amount(raw, "lpResult.shareValueAfter"),
+    },
+  };
+}
+
+/** The reference run bundled at build time, or `undefined` before the first recorded run exists. */
+export function bundledSnapshot(): Snapshot | undefined {
+  const files = import.meta.glob<unknown>("../../../deployments/testnet.json", { eager: true, import: "default" });
+  const raw = Object.values(files)[0];
+  return raw === undefined ? undefined : parseSnapshot(raw);
+}
+```
+
+- [ ] **Step 7: Create `web/src/data/reference-run.ts`**
+
+```ts
+import { bundledSnapshot } from "./snapshot";
+import type { Beat, LpResult, Snapshot } from "./types";
+
+export type ChapterId = "deploy" | "lp-deposit" | "exit" | "freeze" | "unaffected" | "next-day" | "refill" | "settlement" | "lp-result";
+
+/**
+ * The story's nine chapters (spec section 7.4, steps 2 to 10) with the headings `npm run demo` prints
+ * (`src/demo/main.ts`, `src/demo/story.ts`) and the beat ids each one records. The upload beats appear
+ * only when a wasm was not on the ledger yet.
+ */
+export const CHAPTERS: ReadonlyArray<{ step: number; id: ChapterId; title: string; beats: readonly string[] }> = [
+  { step: 2, id: "deploy", title: "Deploy from the committed wasm", beats: ["upload-nav-feed", "upload-desk", "deploy-nav-feed", "nav-initial", "deploy-desk", "authorize-desk"] },
+  { step: 3, id: "lp-deposit", title: "The LP funds the desk", beats: ["lp-deposit"] },
+  { step: 4, id: "exit", title: "Holder A exits, any day, any hour", beats: ["exit-a"] },
+  { step: 5, id: "freeze", title: "The issuer freezes holder B after B signed an exit", beats: ["freeze-b", "exit-b-refused"] },
+  { step: 6, id: "unaffected", title: "Everyone else is unaffected", beats: ["exit-c"] },
+  { step: 7, id: "next-day", title: "Simulated next business day (labelled)", beats: ["nav-next-day"] },
+  { step: 8, id: "refill", title: "The desk refills through the issuer's own redemption rail", beats: ["redeem-inventory"] },
+  { step: 9, id: "settlement", title: "Settlement (simulated next business day)", beats: ["settle"] },
+  { step: 10, id: "lp-result", title: "The LP's result", beats: ["lp-withdraw"] },
+];
+
+/** Step 1, "Setup (mocks)": funding the roles and creating the mock assets. Listed apart from the nine chapters. */
+export const SETUP_BEATS: readonly string[] = ["issuer-flags", "fund-sac", "dollar-sac", "holders-funded", "dollars-funded"];
+
+export interface Chapter {
+  step: number;
+  id: ChapterId;
+  title: string;
+  /** The chapter's transactions in the order they were recorded. */
+  beats: Beat[];
+}
+
+/** The Reference run panel's data: always the recorded run, never live. */
+export interface ReferenceRun {
+  recordedAt: string;
+  deployedLedger: number;
+  finalLedger: number;
+  setup: Beat[];
+  chapters: Chapter[];
+  /** Every recorded transaction, setup included. */
+  transactions: number;
+  lpResult: LpResult;
+}
+
+/** Groups the snapshot's beats into setup and the nine chapters; an unknown beat or an empty chapter is an error. */
+export function referenceRun(snapshot: Snapshot): ReferenceRun {
+  for (const beat of snapshot.beats) {
+    if (!SETUP_BEATS.includes(beat.id) && !CHAPTERS.some((chapter) => chapter.beats.includes(beat.id))) {
+      throw new Error(`reference run: beat ${beat.id} belongs to no chapter`);
+    }
+  }
+  const chapters = CHAPTERS.map((chapter): Chapter => {
+    const beats = snapshot.beats.filter((beat) => chapter.beats.includes(beat.id));
+    if (beats.length === 0) throw new Error(`reference run: chapter ${chapter.step} (${chapter.title}) has no transactions`);
+    return { step: chapter.step, id: chapter.id, title: chapter.title, beats };
+  });
+  return {
+    recordedAt: snapshot.recordedAt,
+    deployedLedger: snapshot.deployedLedger,
+    finalLedger: snapshot.finalLedger,
+    setup: snapshot.beats.filter((beat) => SETUP_BEATS.includes(beat.id)),
+    chapters,
+    transactions: snapshot.beats.length,
+    lpResult: snapshot.lpResult,
+  };
+}
+
+/** The bundled reference run as the panel's data, or `undefined` before the first recorded run exists. */
+export function bundledReferenceRun(): ReferenceRun | undefined {
+  const snapshot = bundledSnapshot();
+  return snapshot === undefined ? undefined : referenceRun(snapshot);
+}
+```
+
+- [ ] **Step 8: Run the gate**
+
+Run: `npm --prefix web run test -- test/data/snapshot.test.ts test/data/live.test.ts test/data/exits.test.ts test/data/view-model.test.ts test/data/load.test.ts test/data/reference-run.test.ts test/typecheck.test.ts`
+Where: Windows, repo root (PowerShell or Git Bash)
+Expected: Test Files  7 passed (7)
+
+- [ ] **Step 9: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `feat(web-data): reference run beats, LP result and the story's nine chapters`

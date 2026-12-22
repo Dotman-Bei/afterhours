@@ -2,6 +2,8 @@
 
 - **Status:** approved design (Section 1 and Section 2 approved by the user, 2026-12-21, with amendments folded in below).
 - **Written:** 2026-12-21, architect Step 1, seat `claude-opus-5-5` (tier `top`), effort `xhigh`.
+- **Amended:** 2026-12-22, frontend scope amendment, seat `claude-opus-5-5` (tier `top`), effort `xhigh`: section 8 rewritten (a landing
+  page at `/`, the exit window at `/app/`); sections 2, 4, 10 and 13 updated to match.
 - **Inputs:** `docs/idea-forge/2026-12-21-afterhours-brief.md` (the brief), `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (the pack),
   `docs/guide/2026-12-21-stellar-hacks-full-orbit-runsheet.md`, `docs/tollgate/2026-12-21-tollgate.md`, and source read on 2026-12-21:
   `soroban-sdk 30.0.0`, `soroban-sdk-macros 30.1.0`, `soroban-env-host 30.0.1` (built-in Stellar Asset Contract), `@stellar/stellar-sdk 17.4.0`
@@ -38,7 +40,7 @@ Three tiers. **No must-have task depends on a wanted or optional task**, so a cu
 | **Must** | M2 One-command testnet run | `npm ci` then `npm run demo`: fresh Friendbot roles, labelled mocks, deploy from committed wasm, the story in section 7, tx hash + stellar.expert link per step, summary |
 | **Must** | M3 Honest README | R2-contract-protocol schema + event overlay (section 11), mocks on the first screen, LP risks, reference-run contract IDs and tx hashes |
 | **Must** | Probe | The SAC/SDK testnet probe (section 6), run first; its output is committed |
-| **Wanted** | W1 Web exit window | Read-only page (section 8, `## Frontend contract`). Wanted by the user; cut only as a last resort |
+| **Wanted** | W1 Web exit window | Read-only site (section 8, `## Frontend contract`): a landing page at `/`, then the exit window at `/app/`. Wanted by the user; cut only as a last resort |
 | **Optional** | #5 Ballast-compatible `redeem` | Allowance-based `redeem(from, shares, min_out) -> i128` + a test where a contract caller redeems atomically |
 | **Optional** | #4 Clawback reconcile | `reconcile() -> i128` writes inventory down to the desk's real fund balance, with an event |
 | **Optional** | #6 Circle USDC reference deployment | A second recorded run quoting Circle testnet USDC (SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`) |
@@ -105,7 +107,8 @@ wasm/                     afterhours_nav_feed.wasm, afterhours_desk.wasm, SHA256
 deployments/              testnet.json (reference run), testnet-circle.json (#6)
 docs/probe/               sac-probe.json, sac-probe.md
 docs/evidence/            deploy-smoke.json, demo-run-testnet.md, demo-run-circle.md (#6)
-web/                      the exit window (W1): its own package.json, package-lock.json and .npmrc; Vite + React + TypeScript
+web/                      the site (W1): landing at / (index.html), exit window at /app/ (app/index.html); its own package.json,
+                          package-lock.json and .npmrc; Vite + React + TypeScript
 ```
 
 ## 5. Contracts
@@ -400,8 +403,87 @@ error, not only the SAC-level failure the probe proves**); beats `exit-a`, `exit
 **Wanted** (W1). Read-only; no wallet, no transactions, no forms. Visual decisions belong to Step 1.5 (frontend-taste, seesaw.website); this
 section fixes WHAT only.
 
-**Pages and routes:** one page, `/`, the **Exit window** for the reference desk in `deployments/testnet.json` (imported at build time, so a
-static build carries the snapshot).
+**Amended 2026-12-22 (frontend scope amendment; architect seat `claude-opus-5-5`, effort `xhigh`).** The user rejected the built one-page
+window against the Superstate reference, which is a product landing page that explains the product, then an app. The site is now two routes:
+a landing page at `/` and the exit window at `/app/`. The exit window keeps its data and states and gains one panel, the Reference run. Data
+and routes are planned in `frontend-data` Task 7 and the new `frontend-landing` plan; Step 1.5 re-skins the app and writes the landing UI plan
+(section 8.5).
+
+### 8.1 Routes and hosting
+
+| Route | Page | HTML file | Entry module |
+|---|---|---|---|
+| `/` | Landing: explains the product to a judge, a fund issuer, an LP and a lender (section 8.2) | `web/index.html` | `web/src/main.tsx` |
+| `/app/` | Exit window: the read-only reference desk (section 8.3) | `web/app/index.html` | `web/src/app-main.tsx` |
+
+**Router: none. Each route is its own static page (a Vite multi-page build).** Both HTML files are build inputs
+(`build.rolldownOptions.input` in `web/vite.config.ts`, with `appType: "mpa"`). The build writes `dist/index.html` and `dist/app/index.html`,
+so any static host serves each route as a real file with HTTP 200. Each page loads only its own entry: the landing's bundle carries React but
+not the Stellar SDK. Two options were rejected:
+- **Hash routing (`/#/app`):** the links are not clean URLs, the router takes the URL fragment that the landing's in-page anchors need, and both
+  pages ship as one bundle with the SDK.
+- **History routing with a `404.html` fallback:** GitHub Pages answers every deep link with HTTP 404 before the fallback script re-routes it,
+  so crawlers and link previews see an error page.
+
+**Base path:** `AFTERHOURS_WEB_BASE` still sets Vite's `base` at build time (default `/`; `/afterhours/` for the GitHub Pages project site).
+Every in-site link comes from `routeHref(route, base = import.meta.env.BASE_URL)` (`web/src/routes.ts`), which adds a missing trailing slash
+to the base, so the links read `/afterhours/` and `/afterhours/app/`.
+
+**Trailing slash:** `/app/` is the canonical form, and links always use it. GitHub Pages redirects `/afterhours/app` to `/afterhours/app/`.
+Vite's dev and preview servers answer `/app` and unknown paths with 404 instead of falling back to the landing (`appType: "mpa"`). That is the
+intended local behaviour.
+
+**Cross-navigation:** the landing links to `/app/` ("Launch app", in the hero and the closing section), and the exit window links back to `/`
+from its masthead.
+
+**Hosting:** a static build (`npm --prefix web run build`) that holds both pages. The live link is published at the gate-concierge closing pass
+(consent-gated) and is `TBD-post-build` until then.
+
+**Responsive needs (both pages):** usable at 390 px wide (mobile) and 1440 px (desktop), with no horizontal scrolling of the page body.
+
+**Wallet/auth touchpoints (both pages):** none.
+
+### 8.2 Landing (`/`)
+
+The landing says what Afterhours does, for whom, who controls it, what was proven, and what was not. All of its words come from one
+module, `web/src/landing/content.ts` (`landingContent(proof)`). That module reads every figure from `web/src/landing/proof.ts`
+(`proofOf(snapshot, circle)`), which reads the evidence bundled at build time. The landing UI renders this content and adds no claims of its
+own. The landing is static: it has no loading or live state, and nothing on it is read from the network.
+
+| Section | What it says | Where every fact comes from |
+|---|---|---|
+| Hero | The one-line promise ("Dollar exits for tokenized-fund shares, any day, any hour."), a one-paragraph summary, the mocks line, a "Launch app" action (`/app/`) and a "View source" link (the repo) | README first screen and "What it does" |
+| The problem | Redemption windows are business-day only: cut-off times and settlement the next business day. The shares are permissioned, so a holder cannot simply sell them on a thin market. The section contrasts "Issuer redemption window: next business day" with "Afterhours: one ledger" | README "What it does"; the brief |
+| How it works | Three steps: exit (`exit(seller, shares, min_out)`), refill through the issuer (`redeem_inventory(shares)`) and settle (`settle(id)`), each with a link to its reference-run transaction | README "How it works"; beats `exit-a`, `redeem-inventory` and `settle`; the fee and settle delay from `params` |
+| Who it is for | Holders (`exit`), LPs (`deposit` and `withdraw`), fund issuers and transfer agents (`set_authorized(desk, true)`), and lending protocols and liquidators (`redeem(from, shares, min_out)`, with the caveat that it was never run against Ballast) | README "Who it is for"; section 5 |
+| Trust and control | Issuer kill switch (the desk's authorization), freeze still works (the refused exit), guarded NAV (staleness and a bound on each price move), immutable contracts (no upgrade entry point; the operator can only re-anchor the NAV guard) | README "Authorization", "The guarded NAV" and "Security notes"; `params`; beats `authorize-desk` and `exit-b-refused`; contract IDs |
+| The proof | Labelled "Stellar testnet · labelled mocks". Holder A's exit (shares, NAV, fee, payout, ledger). The frozen holder's signed exit failing on-chain with `SellerNotAuthorized` (code and ledger), and holder C unaffected. The LP's deposit, withdrawal, profit and share value. The transaction count, the recording time and the ledger range. Each has its tx link. Then the Circle USDC run: its exit, desk, USDC contract and transcript | `deployments/testnet.json` (`exits`, `beats`, `lpResult`, `params`, `recordedAt`, `deployedLedger`, `finalLedger`); `deployments/testnet-circle.json` |
+| Honest scope and risks | Testnet only, every party a mock, not audited, a SEP-40-shaped subset, `redeem` not run against Ballast, a simulated next business day. Then the README's LP risks: issuer settlement, NAV-publisher trust, clawback exposure, immutability, permissionless refill, mocks | README "LP risks" and "What this repo does not claim" |
+| Neighbours | Ballast and Firebreak, named for context as their public repositories describe them, with no affiliation claimed, and where Afterhours sits between them | README; `docs/resources/2026-12-21-stellar-hacks-full-orbit/prior-art.md` |
+| Closing call to action | "Launch app" and "View source", plus the `npm run demo` command | none: no facts |
+| Footer | Links to the repo, the README, the reference-run transcript, the Circle-run transcript, the `reference-musthave` tag and the exit window; the mocks line; the license (Apache-2.0) | the repo |
+
+**Content rules.** The event disqualifies misleading content. `web/test/landing/content.test.ts` enforces rules 2 to 5 and 7, both on synthetic
+fixtures and on the committed evidence.
+1. Nothing invented: no partners, logos, customers, testimonials, metrics, audits or affiliations. No third-party logos appear at all.
+   Ballast and Firebreak appear as text only, as neighbours, and never as partners.
+2. Every number on the landing is read from the bundled evidence (`deployments/testnet.json`, `deployments/testnet-circle.json`) at build
+   time. The copy itself carries no digits except in the names SEP-40 and Apache-2.0. The tests run the copy on fixtures whose numbers differ
+   from the real run's, so a number typed into the copy fails.
+3. Every link goes to one of three places: a stellar.expert testnet transaction or contract that the evidence names, the project repo (files on
+   `main`, the `reference-musthave` tag), or one of the two routes.
+4. The proof is labelled testnet and mock, and the mocks line is on the hero and in the footer.
+5. No banned claims: partner, customer, testimonial, "trusted by", "backed by", "audited by", "security audit", claims to be first, guarantee,
+   risk-free, insured, mainnet-ready, "live on mainnet".
+6. `web/src/landing/content.ts` is the only source of the landing's copy. Changing the words means changing that module and its tests; the UI
+   may add section structure (navigation labels, alt text) but no claims.
+7. Without a bundled Circle run, the Circle block, its scope line and its footer link are left out, not shown empty.
+8. Any imagery is original, such as a diagram of the three calls. No stock art and no third-party marks.
+
+### 8.3 Exit window (`/app/`)
+
+The exit window shows the reference desk in `deployments/testnet.json`, imported at build time so a static build carries the snapshot. Its
+data, sources and states are unchanged from the original contract. It gains the Reference run panel and the link back to `/`.
 
 **Panels and the data each shows:**
 
@@ -415,7 +497,12 @@ static build carries the snapshot).
 | LP share value | total assets ÷ LP supply ("–" when the supply is 0) | derived from the views | derived from `finalState` |
 | Exit capacity | the most fund shares the desk can buy right now: `floor(cash ÷ (nav × (1 − fee)))` | derived | derived |
 | Recent exits | the last 20 `exit` events: time, seller (shortened, explorer link), shares, payout, NAV, tx link | RPC `getEvents` (desk contract, first topic `exit`) from `max(deployedLedger, oldestLedger)` | `exits` |
+| Reference run (added 2026-12-22) | the recorded run, grouped as the setup beats followed by the story's nine chapters: deploy, the LP's deposit, holder A's exit, the freeze and the refused exit, holder C, the next-day NAV, the desk's redemption, settlement, and the LP's result. Each transaction shows its label, status, ledger and tx link; the refused exit shows as failed with its contract error (`SellerNotAuthorized`). The panel ends with the LP's result: deposited, withdrawn, profit, share value before and after | never live | `beats`, `lpResult`, `recordedAt`, `deployedLedger`, `finalLedger`, through `referenceRun(snapshot)` |
 | Mocks disclosure | "Every fund, issuer and dollar here is a labelled testnet mock. Not audited." | static | static |
+
+The kickoff's "nine beats" are these nine chapters (section 7.4, steps 2 to 10), titled with the headings `npm run demo` prints. The committed
+run records 19 transactions in all, and the panel lists each one under its chapter. The Reference run panel is the record, not a fallback, so
+its source label is always "Snapshot · reference run of <recordedAt>" and carries no fallback reason.
 
 **Sources and labelling (must survive RPC event retention and testnet resets):** each panel carries its own source label. "Live · testnet ·
 ledger N" when the RPC read succeeded; "Snapshot · reference run of <recordedAt>" otherwise, with the reason:
@@ -424,25 +511,50 @@ ledger N" when the RPC read succeeded; "Snapshot · reference run of <recordedAt
 - `events-expired`: the RPC's `oldestLedger` is newer than `deployedLedger`, so some exits are past retention. The exits panel shows the
   snapshot's exits plus any live exits newer than `finalLedger`, labelled per row.
 
-**User flows:** open the page and read it; a manual refresh control; automatic refresh every 30 s; open any explorer link in a new tab.
+**User flows:** open the page and read it; a manual refresh control; automatic refresh every 30 s; open any explorer link in a new tab; go
+back to the landing.
 
 **States:** loading (the first fetch; the snapshot is not shown as live), live, partial (some panels on the snapshot), snapshot (everything on
 the snapshot), empty exits ("No exits recorded"), stale NAV (a warning state on the NAV panel), desk deauthorized (a warning state on the
 authorization panel). There is no state in which the page shows nothing: the snapshot is always bundled.
 
-**Wallet/auth touchpoints:** none.
+### 8.4 Data layer
 
-**Responsive needs:** usable at 390 px wide (mobile) and 1440 px (desktop); no horizontal scrolling of the page body.
-
-**Hosting:** a static build (`npm --prefix web run build`). The Vite `base` path is configurable through the build-time environment variable
-`AFTERHOURS_WEB_BASE` (default `/`; for a GitHub Pages project site, `/afterhours/`). The live link is published at the gate-concierge closing
-pass (consent-gated) and is `TBD-post-build` until then.
-
-**Data layer (planned by the architect in `frontend-data`):** `web/package.json` (Vite 8.4.5, React 19.3.1, TypeScript 5.9.3, Vitest 4.1.12,
+**Exit window (planned by the architect in `frontend-data`):** `web/package.json` (Vite 8.4.5, React 19.3.1, TypeScript 5.9.3, Vitest 4.1.12,
 jsdom 31.3.0, `@stellar/stellar-sdk` 17.4.0; `engines.node >= 22.22.2`, which jsdom 31.3.0 requires). Data tests run in vitest's node
 environment because the SDK's XDR checks reject jsdom's `Uint8Array` (another realm); React tests opt into jsdom per file; `web/src/data/` types, snapshot loader, live readers (simulated view calls, `getLedgerEntries` instance check, `getEvents` with
 retention handling), a view-model composer that picks the source per panel and computes the derived values; `web/src/hooks/` a polling hook
 exposing the view model plus loading, error and refresh. No markup, layout or styling: the frontend-ui tasks are written at Step 1.5.
+
+**Added by the 2026-12-22 amendment:**
+- `frontend-data` Task 7 adds the Reference run panel's data. `web/src/data/json.ts` holds `JsonReader`, the typed JSON reads that the
+  snapshot and the Circle run share. `Snapshot.beats` and `Snapshot.lpResult` are new fields. `web/src/data/reference-run.ts` provides
+  `referenceRun(snapshot)`, which groups the beats into setup and the nine chapters and fails on a beat that belongs to no chapter or a chapter
+  with no transactions.
+- The `frontend-landing` plan has four tasks:
+  - Task 1, routes: `web/src/routes.ts`, `web/src/mount.tsx`, the two entries, the two HTML pages, the Vite multi-page config and a
+    placeholder `Landing`.
+  - Task 2: `parseCircleRun` (`web/src/landing/circle-run.ts`).
+  - Task 3: `proofOf` (`web/src/landing/proof.ts`), which fails when the evidence lacks a figure the landing claims.
+  - Task 4: the landing content (`web/src/landing/content.ts`, `web/src/landing/links.ts`) with the provenance tests of section 8.2.
+  The plan adds no dependency and no styling.
+
+### 8.5 Step 1.5 rework (frontend-taste)
+
+Step 1.5 re-skins the exit window against the new reference. It also writes the landing UI plan, appends that plan's tasks to the manifest
+and re-runs the six manifest checks. The architect does not edit the `frontend-ui` plan. These done tasks will need rework:
+
+| Task | Rework |
+|---|---|
+| `frontend-ui:1` tokens and fonts | Re-skin. The four font and stylesheet imports now sit in both entries, `web/src/main.tsx` and `web/src/app-main.tsx` (`frontend-landing:1`), and `test/ui/tokens.test.ts` checks only `main.tsx` |
+| `frontend-ui:2` formatting | Keep every exported signature: `frontend-landing:4` uses `formatUnits`, `explorerUrl`, `formatUtc` and `formatDuration` |
+| `frontend-ui:3` cell primitives | Re-skin, and extend the primitives or add new ones for the landing's sections |
+| `frontend-ui:4` masthead and Source banner | Re-skin; the masthead links back to `/` through `routeHref("landing")` |
+| `frontend-ui:5`, `:6`, `:7` panels | Re-skin only; their data does not change |
+| `frontend-ui:8` disclosure and the assembled window | Add the Reference run panel from `bundledReferenceRun()` (`frontend-data:7`). The panel list in `test/ui/app.test.tsx` grows by one. `App` now mounts from `web/src/app-main.tsx` at `/app/` |
+| `frontend-ui:9` visual check | `scripts/visual-check.mjs` opens the base URL, which is now the landing, so it fails after `frontend-landing:1` until it opens `/app/` for the exit window. It must also capture `/` at 1440 px and 390 px |
+| new landing UI tasks | Replace the placeholder `web/src/landing/Landing.tsx` and its test `web/test/landing/landing.test.tsx` with the landing built from `bundledLandingContent()` |
+| `docs/design/frontend-reference.md` | Re-record the mapping against the new reference (Superstate's landing page followed by its app) |
 
 ## 9. Testing, and where every gate runs
 
@@ -483,12 +595,15 @@ Every task's gate step carries a `Where:` line.
 
 ## 10. Build plan
 
-**Plans (one per subsystem):** `client`, `contracts`, `demo`, `frontend-data` (wanted), `optionals`; Step 1.5 adds `frontend-ui`.
+**Plans (one per subsystem):** `client`, `contracts`, `demo`, `frontend-data` (wanted), `optionals`; Step 1.5 adds `frontend-ui`. The
+2026-12-22 frontend scope amendment (section 8) adds `frontend-landing` (wanted: the landing's routes, evidence readers and words) and
+`frontend-data` Task 7 (the Reference run panel's data). Step 1.5 then adds the landing UI plan and reworks `frontend-ui` (section 8.5).
 
 **DAG outline:** `client` scaffold and chain helpers → probe script → **probe run (human)** → the desk's authorization-dependent tasks and the
 demo story. `contracts` starts in parallel (workspace, sep40, nav-feed, math, property tests); desk `exit` and `redeem_inventory` depend on the
 probe run. `contracts` wasm build → `demo` stack deploy → **deploy smoke (human)** → story → recorder → **must-have reference run (human)** →
-README. `frontend-data` depends on the recorder (the snapshot schema). `optionals` depend only on must-have tasks; each optional's tasks are
+README. `frontend-data` depends on the recorder (the snapshot schema); its Task 7 and `frontend-landing` depend on the evidence of the final
+re-run (`optionals:4`) and the Circle run (`optionals:7`), and `frontend-landing:1` on the done `frontend-ui` tokens and exit window. `optionals` depend only on must-have tasks; each optional's tasks are
 independent of the others until the final wasm rebuild and the final re-run. Optionals plan order: #4 `reconcile`, #5 `redeem`, wasm rebuild,
 final re-run (human), README re-fill, #6 script, Circle run (human), README additions for #6 and #5. The plan header spells out what each cut
 removes; only cutting #5 edits a surviving task (the wasm rebuild drops its `optionals:2` dependency).
@@ -603,6 +718,11 @@ and stops on a FAIL.
 | 18 | Web base path | Vite `base` from `AFTERHOURS_WEB_BASE`, default `/` | user, 2026-12-21 |
 | 19 | Where the NAV anchor lives | Its own instance key `NavAnchor` with a `nav_anchor()` view, not a `DeskState` field: an `Option<PriceData>` inside a `#[contracttype]` struct does not build with the testutils feature | architect, verified against soroban-sdk 30.0.0 |
 | 20 | Release wasm build | `stellar contract build --locked --optimize=false --out-dir`; the hash is checked by rebuilding | architect; CLI 30.0.1 help, verified build |
+| 21 | Frontend scope | Two routes, following Superstate's pattern: a landing page at `/` that explains the product, then the exit window at `/app/`, unchanged in data and states, plus a Reference run panel | user, 2026-12-22 |
+| 22 | Router | None: one static page per route (Vite multi-page build, `appType: "mpa"`), links from `routeHref` under `AFTERHOURS_WEB_BASE`; hash routing and history routing with a `404.html` fallback rejected (section 8.1) | architect; Vite 8.4.5 build and preview, verified 2026-12-22 |
+| 23 | The Reference run's "nine beats" | The story's nine chapters (section 7.4, steps 2 to 10), each listing its recorded transactions; setup listed apart | architect; `src/demo/main.ts`, `src/demo/story.ts` |
+| 24 | Landing numbers | Read only from the bundled evidence at build time; tests run the copy on synthetic fixtures so a typed-in number fails | user (hard constraint), architect (mechanism) |
+| 25 | Landing copy | One content module, `web/src/landing/content.ts`, written from the README; the landing UI adds no claims | architect |
 
 ## 14. Risks
 

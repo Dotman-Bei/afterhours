@@ -7,7 +7,8 @@
     "demo",
     "frontend-data",
     "optionals",
-    "frontend-ui"
+    "frontend-ui",
+    "frontend-landing"
   ],
   "tasks": [
     {
@@ -1304,6 +1305,47 @@
       "status": "done"
     },
     {
+      "id": "frontend-data:7",
+      "subsystem": "frontend-data",
+      "title": "Reference run: the recorded transactions and the story's nine chapters",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-data.md",
+      "depends_on": [
+        "frontend-data:2",
+        "frontend-data:6",
+        "optionals:4"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/data/json.ts",
+          "web/src/data/reference-run.ts"
+        ],
+        "modify": [
+          "web/src/data/types.ts",
+          "web/src/data/snapshot.ts"
+        ],
+        "test": [
+          "web/test/fixtures/story-run.json",
+          "web/test/data/reference-run.test.ts"
+        ]
+      },
+      "provides": [
+        "class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS"
+      ],
+      "requires": [
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md re-recorded with the final wasm"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/data/snapshot.test.ts test/data/live.test.ts test/data/exits.test.ts test/data/view-model.test.ts test/data/load.test.ts test/data/reference-run.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  7 passed (7)"
+      },
+      "commit": "feat(web-data): reference run beats, LP result and the story's nine chapters",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
       "id": "optionals:1",
       "subsystem": "optionals",
       "title": "#4 reconcile(): write inventory down after a clawback",
@@ -1981,6 +2023,170 @@
       "human_gate": false,
       "allow_empty": false,
       "status": "done"
+    },
+    {
+      "id": "frontend-landing:1",
+      "subsystem": "frontend-landing",
+      "title": "Routes: the landing at / and the exit window at /app/ as static pages",
+      "plan": "docs/superpowers/plans/2026-12-22-frontend-landing.md",
+      "depends_on": [
+        "frontend-data:1",
+        "frontend-ui:1",
+        "frontend-ui:8"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/routes.ts",
+          "web/src/mount.tsx",
+          "web/src/landing/Landing.tsx",
+          "web/src/app-main.tsx",
+          "web/app/index.html"
+        ],
+        "modify": [
+          "web/src/main.tsx",
+          "web/index.html",
+          "web/vite.config.ts"
+        ],
+        "test": [
+          "web/test/routes.test.ts",
+          "web/test/landing/landing.test.tsx"
+        ]
+      },
+      "provides": [
+        "routeHref(route: Route, base?: string): string; type Route = \"landing\" | \"app\"; mount(page: ReactNode): void; static pages web/index.html (/) and web/app/index.html (/app/); Landing() placeholder"
+      ],
+      "requires": [
+        "web/ package: npm --prefix web run test|build|typecheck; AFTERHOURS_WEB_BASE",
+        "web/src/styles/tokens.css (--color-*, --rule-*, --font-*, --text-*, --lh-*, --space-*, --radius-*, --motion); web/src/styles/base.css (.visually-hidden)",
+        "App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/routes.test.ts test/landing/landing.test.tsx test/typecheck.test.ts; if ($LASTEXITCODE -eq 0) { $env:AFTERHOURS_WEB_BASE = '/afterhours/'; npm --prefix web run build *> $null; $code = $LASTEXITCODE; Remove-Item Env:AFTERHOURS_WEB_BASE; $built = @(Select-String -Path web/dist/index.html, web/dist/app/index.html -Pattern '/afterhours/assets/' -SimpleMatch -List); if ($code -eq 0 -and $built.Count -eq 2) { 'ROUTES OK: / and /app/ built under /afterhours/' } }",
+        "expect": "ROUTES OK: / and /app/ built under /afterhours/"
+      },
+      "commit": "feat(web): landing at / and exit window at /app/ as static pages under AFTERHOURS_WEB_BASE",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-landing:2",
+      "subsystem": "frontend-landing",
+      "title": "Circle run: parse and bundle the Circle testnet USDC reference run",
+      "plan": "docs/superpowers/plans/2026-12-22-frontend-landing.md",
+      "depends_on": [
+        "frontend-data:7",
+        "optionals:7"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/landing/circle-run.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/fixtures/circle-run.json",
+          "web/test/landing/circle-run.test.ts"
+        ]
+      },
+      "provides": [
+        "parseCircleRun(raw: unknown): CircleRun; bundledCircleRun(): CircleRun | undefined"
+      ],
+      "requires": [
+        "class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS",
+        "deployments/testnet-circle.json and docs/evidence/demo-run-circle.md"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/circle-run.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-landing): parse and bundle the Circle testnet USDC reference run",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-landing:3",
+      "subsystem": "frontend-landing",
+      "title": "Proof: every figure the landing claims, read from the committed runs",
+      "plan": "docs/superpowers/plans/2026-12-22-frontend-landing.md",
+      "depends_on": [
+        "frontend-landing:2",
+        "frontend-data:2",
+        "frontend-data:7"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/src/landing/proof.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/landing/proof.test.ts"
+        ]
+      },
+      "provides": [
+        "proofOf(snapshot: Snapshot, circle?: CircleRun): Proof; bundledProof(): Proof | undefined; interface Sale; interface CircleProof"
+      ],
+      "requires": [
+        "parseCircleRun(raw: unknown): CircleRun; bundledCircleRun(): CircleRun | undefined",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/proof.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-landing): landing proof read from the committed reference runs",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-landing:4",
+      "subsystem": "frontend-landing",
+      "title": "Landing content: the words, with evidence-only numbers and links",
+      "plan": "docs/superpowers/plans/2026-12-22-frontend-landing.md",
+      "depends_on": [
+        "frontend-landing:1",
+        "frontend-landing:2",
+        "frontend-landing:3",
+        "frontend-data:2",
+        "frontend-data:7",
+        "frontend-ui:2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "web/src/landing/links.ts",
+          "web/src/landing/content.ts"
+        ],
+        "modify": [],
+        "test": [
+          "web/test/support/provenance.ts",
+          "web/test/landing/content.test.ts"
+        ]
+      },
+      "provides": [
+        "landingContent(proof: Proof, base?: string): LandingContent; bundledLandingContent(base?: string): LandingContent | undefined; MOCKS_LINE; amount(base: bigint): string; span(seconds: number): string; REPO_URL; repoFile(path: string): string; repoTag(tag: string): string"
+      ],
+      "requires": [
+        "routeHref(route: Route, base?: string): string; type Route = \"landing\" | \"app\"; mount(page: ReactNode): void; static pages web/index.html (/) and web/app/index.html (/app/); Landing() placeholder",
+        "parseCircleRun(raw: unknown): CircleRun; bundledCircleRun(): CircleRun | undefined",
+        "proofOf(snapshot: Snapshot, circle?: CircleRun): Proof; bundledProof(): Proof | undefined; interface Sale; interface CircleProof",
+        "parseSnapshot(raw: unknown): Snapshot; bundledSnapshot(): Snapshot | undefined",
+        "class JsonReader(what) { get; has; text; num; bool; amount; list; error }; parseBeats(raw: unknown, reader: JsonReader): Beat[]; Snapshot.beats: Beat[]; Snapshot.lpResult: LpResult; referenceRun(snapshot: Snapshot): ReferenceRun; bundledReferenceRun(): ReferenceRun | undefined; CHAPTERS; SETUP_BEATS",
+        "formatUnits(base: bigint, places: number): string; shortKey(id: string): string; explorerUrl(kind: ExplorerKind, id: string): string; addressUrl(id: string): string; formatUtc(at: string | number): string; formatTime(at: Date): string; formatDuration(seconds: number): string; formatBps(bps: number): string; REASON_TEXT: Record<FallbackReason, string>; sourceLine(source: PanelSource): string; sourceTag(source: PanelSource | undefined): \"Loading\" | \"Live\" | \"Snapshot\""
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/content.test.ts test/typecheck.test.ts",
+        "expect": "Test Files  2 passed (2)"
+      },
+      "commit": "feat(web-landing): landing copy with evidence-only numbers and links, enforced by tests",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
     }
   ]
 }
