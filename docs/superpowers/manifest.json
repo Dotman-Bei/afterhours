@@ -3143,7 +3143,7 @@
       "commit": "feat(web-ui): Reference run panel reads its ledger range, Before the story and chapters 1 to 9, with two-decimal LP figures",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:20",
