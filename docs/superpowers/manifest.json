@@ -3217,7 +3217,7 @@
       "commit": "test(web-ui): visual re-check of / and /app/ after the content follow-ups",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:22",
