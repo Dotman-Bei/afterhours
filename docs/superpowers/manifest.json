@@ -2796,7 +2796,7 @@
       "commit": "feat(web-run): import the root package's demo story through one bridge, on one Stellar SDK",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:6",
