@@ -3350,7 +3350,7 @@
       "commit": "test(web-ui): visual check of /, /app/ and the run panel's five states at 1440 and 390 px",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-landing:5",
