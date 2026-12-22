@@ -3108,6 +3108,247 @@
       "gate_profile": "deploy",
       "allow_empty": false,
       "status": "pending"
+    },
+    {
+      "id": "frontend-ui:19",
+      "subsystem": "frontend-ui",
+      "title": "Reference run panel: the ledger range, Before the story, chapters 1 to 9, two-decimal LP figures",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:17",
+        "frontend-run:4"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "web/src/ui/ReferencePanel.tsx",
+          "web/src/ui/reference.css"
+        ],
+        "test": [
+          "web/test/ui/reference-panel.test.tsx"
+        ]
+      },
+      "provides": [
+        "ReferencePanel({ run }: { run: ReferenceRun }) headed \"<transactions> transactions · ledgers <firstLedger> to <lastLedger>\", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })"
+      ],
+      "requires": [
+        "ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: \"record\"; recordedAt }; Cell source: PanelSource | RecordSource | \"static\" | undefined; App({ load }) with the Reference run panel",
+        "headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = \"Before the story\"; landing Figure.detail (the exact amounts behind the LP profit headline)"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/reference-panel.test.tsx test/ui/app.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "feat(web-ui): Reference run panel reads its ledger range, Before the story and chapters 1 to 9, with two-decimal LP figures",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:20",
+      "subsystem": "frontend-ui",
+      "title": "Landing proof: the LP profit tile shows its exact amounts as small detail",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:15",
+        "frontend-run:4"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [],
+        "modify": [
+          "web/src/landing/sections/Lower.tsx",
+          "web/src/landing/sections/lower.css"
+        ],
+        "test": [
+          "web/test/landing/landing.test.tsx"
+        ]
+      },
+      "provides": [
+        "Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note"
+      ],
+      "requires": [
+        "Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })",
+        "headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = \"Before the story\"; landing Figure.detail (the exact amounts behind the LP profit headline)"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/landing.test.tsx test/landing/top.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  3 passed (3)"
+      },
+      "commit": "feat(web-landing): the LP profit tile shows its exact amounts as small detail",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:21",
+      "subsystem": "frontend-ui",
+      "title": "Visual re-check of / and /app/ after the content follow-ups",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:18",
+        "frontend-ui:19",
+        "frontend-ui:20"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "docs/design/build/landing-desktop.png",
+          "docs/design/build/landing-mobile.png",
+          "docs/design/build/exit-window-desktop.png",
+          "docs/design/build/exit-window-mobile.png"
+        ],
+        "test": []
+      },
+      "provides": [
+        "npm --prefix web run visual after frontend-ui:19 and :20 (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)"
+      ],
+      "requires": [
+        "npm --prefix web run visual (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)",
+        "ReferencePanel({ run }: { run: ReferenceRun }) headed \"<transactions> transactions · ledgers <firstLedger> to <lastLedger>\", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })",
+        "Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note"
+      ],
+      "gate": {
+        "run": "Remove-Item Env:AFTERHOURS_WEB_BASE -ErrorAction SilentlyContinue; npm --prefix web run build; if ($?) { npm --prefix web run visual }",
+        "expect": "VISUAL CHECK PASS: 4 screenshots, 11 landing sections, 10 panels, no horizontal overflow"
+      },
+      "commit": "test(web-ui): visual re-check of / and /app/ after the content follow-ups",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:22",
+      "subsystem": "frontend-ui",
+      "title": "Run the story panel at /app/#run, the page's words about transactions, and the landing's run actions",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:8",
+        "frontend-ui:13",
+        "frontend-ui:14",
+        "frontend-ui:15",
+        "frontend-ui:16",
+        "frontend-ui:17",
+        "frontend-ui:19",
+        "frontend-ui:20",
+        "frontend-run:4",
+        "frontend-run:5",
+        "frontend-run:7",
+        "frontend-run:8",
+        "frontend-run:10",
+        "frontend-run:11",
+        "frontend-run:12"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "web/src/ui/RunPanel.tsx",
+          "web/src/ui/run.css"
+        ],
+        "modify": [
+          "web/src/ui/Cell.tsx",
+          "web/src/App.tsx",
+          "web/src/ui/Masthead.tsx",
+          "web/src/ui/Disclosure.tsx",
+          "web/src/landing/sections/Top.tsx",
+          "web/src/landing/sections/top.css",
+          "web/src/landing/sections/Lower.tsx"
+        ],
+        "test": [
+          "web/test/support/run-events.ts",
+          "web/test/ui/run-panel.test.tsx",
+          "web/test/ui/app.test.tsx",
+          "web/test/ui/masthead.test.tsx",
+          "web/test/landing/top.test.tsx",
+          "web/test/landing/landing.test.tsx"
+        ]
+      },
+      "provides": [
+        "RunPanel({ start, reference }: { start?: StartRun; reference?: string | undefined }) in the exit window's band id=\"run\"; STEP_TEXT: Record<StepState, string>; type PanelState; panelState(state: RunState): PanelState; interface RunSource { kind: \"run\"; tag; line }; Cell source: PanelSource | RecordSource | RunSource | \"static\" | undefined; Band({ tone, label, id, children }); PillButton({ onClick, disabled, variant, children }); App({ load, start }) with the run panel; Masthead({ onRefresh, refreshing, runLink }) with APP_LEDE; Disclosure() with PAGE_NOTE; LandingHero and Closing link to runHref() (\"Run it in your browser\"); web/test/support/run-events.ts: stepOf(id: string): number, recordedEvents(record: BrowserRun, until?: string): RunEvent[]"
+      ],
+      "requires": [
+        "App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE",
+        "SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink",
+        "LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })",
+        "Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })",
+        "Masthead({ onRefresh, refreshing }) in the shared header and hero, linking home through routeHref(\"landing\"); AuthorizationPanel({ model }) over RingArt",
+        "ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: \"record\"; recordedAt }; Cell source: PanelSource | RecordSource | \"static\" | undefined; App({ load }) with the Reference run panel",
+        "ReferencePanel({ run }: { run: ReferenceRun }) headed \"<transactions> transactions · ledgers <firstLedger> to <lastLedger>\", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })",
+        "Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note",
+        "headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = \"Before the story\"; landing Figure.detail (the exact amounts behind the LP profit headline)",
+        "web/src/run/shared.ts re-exports the root package's runDemo, evidenceOf, LIVE_STEPS, demoContext, loadConfig, browserRun, checkBrowserRun, BROWSER_RUN_FILE, parseWasmSums, wasmHashHex, SubmitFailed, SimulationFailed, TxFailed and their types, on one @stellar/stellar-sdk (resolve.dedupe in vite.config.ts and vitest.config.ts, paths in tsconfig.json); web/test/support/fake-run.ts: fakeNetwork(desk?), fakeRecord(), FAKE_SUMS, FAKE_WASM, fetchOk, CHROME, FakeRpc, ModelDesk",
+        "type FailureKind = \"wasm\" | \"friendbot\" | \"network\" | \"rejected\" | \"story\" | \"evidence\" | \"cancelled\"; interface RunFailure { kind; reason; detail }; FAILURE_TEXT: Record<FailureKind, string>; class RunCancelled; class RunTimeout; class EvidenceFailed; failureOf(error: unknown, aborted: boolean): RunFailure; interface RunSummary { recordedAt; transactions; exit; refused; unaffected; lp; desk }; summaryOf(record: BrowserRun): RunSummary; recordFile(record: BrowserRun): { name; type; text }",
+        "type StepState = \"pending\" | \"running\" | \"success\" | \"failed-as-expected\" | \"failed\"; interface RunBeat extends Beat { url; expected }; interface RunStep { step; number; title; state; beats }; type RunState (idle | running { cancelling } | done { record; summary } | failed { failure }); type RunEvent (start | chapter | beat | cancel | done | failed | reset); STEPS; freshSteps(): RunStep[]; IDLE: RunState; isExpectedRefusal(beat: Beat): boolean; reduce(state: RunState, event: RunEvent): RunState; canRun(state: RunState): boolean; canCancel(state: RunState): boolean",
+        "type StartRun = (emit, signal) => Promise<void>; startInBrowser: StartRun; interface StoryRun { state; run; cancel; canRun; canCancel }; useStoryRun(start?: StartRun): StoryRun; downloadRecord(record: BrowserRun, doc?: DocumentLike, urls?: UrlLike): void; CONSOLE_INTRO; consoleLine(event: RunEvent): string | undefined; runFromConsole(options?: ConsoleOptions): Promise<RunState> (on the dev server: (await import(\"/src/run/console.ts\")).runFromConsole())",
+        "RUN_ANCHOR = \"run\"; runHref(base?: string): string (the exit window with #run); LandingContent.hero.run and LandingContent.closing.run: { label: \"Run it in your browser\", href: runHref(base) }",
+        "APP_LEDE; PAGE_NOTE; RUN_TITLE; RUN_DISCLOSURE; RUN_LABEL; RUN_ACTIONS { run; cancel; again; download; reference }; fallbackOffer(reason: string): string; web/test/run/copy.test.tsx: once a page component uses useStoryRun, no file in web/ says the page sends no transactions and Masthead and Disclosure render APP_LEDE and PAGE_NOTE"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/ui/run-panel.test.tsx test/ui/app.test.tsx test/ui/cell.test.tsx test/ui/masthead.test.tsx test/run/copy.test.tsx test/landing/top.test.tsx test/landing/landing.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  8 passed (8)"
+      },
+      "commit": "feat(web-ui): Run the story panel at /app/#run, the page's words about transactions, and the landing's run actions",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:23",
+      "subsystem": "frontend-ui",
+      "title": "Visual check of /, /app/ and the run panel's five states at 1440 px and 390 px",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:21",
+        "frontend-ui:22",
+        "frontend-run:6",
+        "demo:9",
+        "optionals:7"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "web/test/visual/run-states.html",
+          "web/test/visual/run-states.tsx",
+          "docs/design/build/run-idle-desktop.png",
+          "docs/design/build/run-idle-mobile.png",
+          "docs/design/build/run-running-desktop.png",
+          "docs/design/build/run-running-mobile.png",
+          "docs/design/build/run-done-desktop.png",
+          "docs/design/build/run-done-mobile.png",
+          "docs/design/build/run-cancelled-desktop.png",
+          "docs/design/build/run-cancelled-mobile.png",
+          "docs/design/build/run-failed-desktop.png",
+          "docs/design/build/run-failed-mobile.png"
+        ],
+        "modify": [
+          "web/scripts/visual-check.mjs",
+          "docs/design/build/landing-desktop.png",
+          "docs/design/build/landing-mobile.png",
+          "docs/design/build/exit-window-desktop.png",
+          "docs/design/build/exit-window-mobile.png"
+        ],
+        "test": []
+      },
+      "provides": [
+        "npm --prefix web run visual (docs/design/build/landing-{desktop,mobile}.png, docs/design/build/exit-window-{desktop,mobile}.png, docs/design/build/run-{idle,running,done,cancelled,failed}-{desktop,mobile}.png); web/test/visual/run-states.html (dev server only, never built)"
+      ],
+      "requires": [
+        "npm --prefix web run visual after frontend-ui:19 and :20 (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)",
+        "RunPanel({ start, reference }: { start?: StartRun; reference?: string | undefined }) in the exit window's band id=\"run\"; STEP_TEXT: Record<StepState, string>; type PanelState; panelState(state: RunState): PanelState; interface RunSource { kind: \"run\"; tag; line }; Cell source: PanelSource | RecordSource | RunSource | \"static\" | undefined; Band({ tone, label, id, children }); PillButton({ onClick, disabled, variant, children }); App({ load, start }) with the run panel; Masthead({ onRefresh, refreshing, runLink }) with APP_LEDE; Disclosure() with PAGE_NOTE; LandingHero and Closing link to runHref() (\"Run it in your browser\"); web/test/support/run-events.ts: stepOf(id: string): number, recordedEvents(record: BrowserRun, until?: string): RunEvent[]",
+        "web/scripts/sync-wasm.mjs (npm predev and prebuild: copies wasm/*.wasm into web/public/wasm/, which git ignores, after checking wasm/SHA256SUMS; prints WASM SYNC OK); BUNDLED_SUMS: WasmSums; WASM_FILES; class WasmMismatch; wasmUrl(file: string, sha256: string, base?: string): string; type WasmFetch; loadWasm(fetchFn: WasmFetch, sums?: WasmSums, base?: string, signal?: AbortSignal): Promise<WasmFiles>",
+        "deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)",
+        "deployments/testnet-circle.json and docs/evidence/demo-run-circle.md"
+      ],
+      "gate": {
+        "run": "Remove-Item Env:AFTERHOURS_WEB_BASE -ErrorAction SilentlyContinue; npm --prefix web run build; if ($?) { npm --prefix web run visual }",
+        "expect": "VISUAL CHECK PASS: 14 screenshots, 11 landing sections, 11 panels, 5 run states, no horizontal overflow"
+      },
+      "commit": "test(web-ui): visual check of /, /app/ and the run panel's five states at 1440 and 390 px",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
     }
   ]
 }

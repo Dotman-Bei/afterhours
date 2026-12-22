@@ -8,9 +8,10 @@
 **Visual source:** `docs/design/frontend-reference.md` and `docs/design/ref/superstate-*.png` (the landing band by band: `docs/design/ref/superstate-landing-*.png`). Every task builds to it exactly; no task restyles.
 
 **Amended 2026-12-22 (Step 1.5 re-run, frontend-taste seat `claude-opus-5-5`, effort `high`).** The user rejected the built exit window against Superstate and, overriding the history rule, kept Superstate as the single reference for this build (recorded in `docs/design/frontend-reference.md`). Tasks 1 to 9 are done and stay done; the re-skin and the landing UI land as new Tasks 10 to 18 (spec section 8.5): Task 10 re-measured tokens, Tasks 11 and 12 the original imagery (plates, ring, bell, ruled rolls, the three-call diagram), Task 13 the shared blocks, Tasks 14 and 15 the landing, Tasks 16 and 17 the exit window's re-skin and its Reference run panel, Task 18 the visual check of `/` and `/app/`. They run after `frontend-data:7` and `frontend-landing:1` to `:4`. `frontend-ui:2`'s exported signatures do not change. Before this amendment was committed, Tasks 10 to 18 were replayed from their text on a scratch worktree holding `frontend-data:7` and `frontend-landing:1` to `:4` (themselves replayed from their plans): every failing step failed, every gate passed, and every worktree held only declared files.
+**Amended 2026-12-22 (Step 1.5 second re-run, the run panel; frontend-taste seat `claude-opus-5-5`, effort `high`).** Spec section 8.6 adds "Run the story" (W2, the `frontend-run` plan) and lists the Step 1.5 tasks it needs, in two groups. Tasks 1 to 18 are done and stay done; the follow-ups land as new Tasks 19 to 23, still to `docs/design/frontend-reference.md` (mapping A8 added). Group 1, kept if W2 is cut (none of them depends on group 2): Task 19 (`frontend-ui:17`'s Reference run panel: the first-to-last ledger range, "Before the story" unnumbered, chapters 1 to 9, two-decimal LP figures), Task 20 (`frontend-ui:15`'s LP profit tile shows its exact amounts) and Task 21 (the visual check re-run on `/` and `/app/`). Group 2, removed with W2: Task 22 (the run panel at `/app/#run` on `useStoryRun`, in its four run states, with the edits `web/test/run/copy.test.tsx` ties to it: the masthead lede `APP_LEDE` (`frontend-ui:4`, `:16`), the footer's `PAGE_NOTE` (`frontend-ui:8`), and the landing hero's and closing's run actions (`frontend-ui:14`, `:15`)) and Task 23 (the visual check of `/`, `/app/` and the run panel's five states). Before this amendment was committed, Tasks 19 to 23 were replayed from their text on a scratch worktree holding `frontend-run:1` to `:12` (themselves replayed from their plan): every failing step failed, every gate passed, and every worktree held only declared files.
 **Review mode:** checkpoint tasks: none. Every task in this plan is autonomous.
 **Human-gated tasks (`human_gate: true` in the manifest):** none. Task 9 depends on the `demo:9` human gate because it screenshots the page with the recorded reference run bundled; Task 18 also on `optionals:7`, whose Circle run the landing shows.
-**Where gates run:** Windows, repo root. `npm --prefix web run test` gates run in PowerShell or Git Bash; the gates of Tasks 9 and 18 are PowerShell.
+**Where gates run:** Windows, repo root. `npm --prefix web run test` gates run in PowerShell or Git Bash; the gates of Tasks 9, 18, 21 and 23 are PowerShell.
 **Testing note:** vitest runs without globals, so Testing Library cannot register its own cleanup; every React test file calls `afterEach(cleanup)`.
 **Wanted, cut last:** with `frontend-data`, this plan is the web window the user wants. It is cut only after every optional, and only if the must-haves are still not green by 2026-12-26 20:00 WAT.
 
@@ -6019,3 +6020,2414 @@ Open `docs/design/build/landing-desktop.png`, `landing-mobile.png`, `exit-window
 
 The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
 Message: `test(web-ui): visual check of / and /app/ at 1440 and 390 px`
+
+### Task 19: Reference run panel: the ledger range, Before the story, chapters 1 to 9, two-decimal LP figures
+
+**Files:**
+- Modify: `web/src/ui/ReferencePanel.tsx`
+- Modify: `web/src/ui/reference.css`
+- Test: `web/test/ui/reference-panel.test.tsx`
+
+**Depends on:** Task 17, frontend-run:4
+**Effort:** medium
+**Provides:** `ReferencePanel({ run }: { run: ReferenceRun }) headed "<transactions> transactions · ledgers <firstLedger> to <lastLedger>", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })`
+**Requires:** `ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: "record"; recordedAt }; Cell source: PanelSource | RecordSource | "static" | undefined; App({ load }) with the Reference run panel`, `headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = "Before the story"; landing Figure.detail (the exact amounts behind the LP profit headline)`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: "record"; recordedAt }; Cell source: PanelSource | RecordSource | "static" | undefined; App({ load }) with the Reference run panel
+headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = "Before the story"; landing Figure.detail (the exact amounts behind the LP profit headline)
+```
+
+Spec section 8.6, group 1 (content fixes A1 and A3; this task stays if W2 is cut): the `frontend-ui:17` follow-up. The headline range reads `firstLedger` to `lastLedger`, the ledgers of the run's first and last transactions, setup included (it read `deployedLedger` to `finalLedger`, which left the setup outside the range). The setup group is labelled `SETUP_LABEL` ("Before the story") with no number, and the chapters carry `chapter.number`, 1 to 9, set in bronze 24/30 as Superstate sets the numbers of its numbered cells (reference S6), where the panel said "Step 1" to "Step 10". The LP's result comes from `lpFigures` (`frontend-run:4`): each dollar amount is its two-decimal headline with the exact recorded amount under it as small mono detail when the headline is rounded; the share value stays exact. `BeatRow`, `Amount` and `LpFacts` are exported so the run panel (`frontend-ui:22`) lists its transactions and the LP's result the same way. `web/test/ui/reference-panel.test.tsx` pinned the old headline and the "Step" labels, so it changes here.
+
+- [ ] **Step 1: Replace `web/test/ui/reference-panel.test.tsx`**
+
+```tsx
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { referenceRun, SETUP_LABEL } from "../../src/data/reference-run";
+import { parseSnapshot } from "../../src/data/snapshot";
+import { Cell } from "../../src/ui/Cell";
+import { ReferencePanel } from "../../src/ui/ReferencePanel";
+import story from "../fixtures/story-run.json";
+
+afterEach(cleanup);
+
+const run = referenceRun(parseSnapshot(story));
+
+describe("Cell with a recorded source", () => {
+  it("is tagged Snapshot with the recorded time and no fallback reason", () => {
+    render(
+      <Cell panel="reference-run" name="Reference run" source={{ kind: "record", recordedAt: "2026-12-27T10:00:00.000Z" }}>
+        <p>body</p>
+      </Cell>,
+    );
+    const cell = screen.getByRole("article", { name: "Reference run" });
+    expect(cell.getAttribute("data-source")).toBe("snapshot");
+    expect(screen.getByText("Snapshot").className).toBe("cell__tag");
+    expect(screen.getByText("Snapshot · reference run of 2026-12-27 10:00 UTC").className).toBe("cell__meta");
+  });
+});
+
+describe("ReferencePanel", () => {
+  it("heads the run with its transactions and the ledgers of its first and last transaction", () => {
+    render(<ReferencePanel run={run} />);
+    const panel = screen.getByRole("article", { name: "Reference run" });
+    expect(panel.getAttribute("data-panel")).toBe("reference-run");
+    expect(panel.getAttribute("data-source")).toBe("snapshot");
+    expect(within(panel).getByText("Snapshot · reference run of 2026-12-27 09:42 UTC")).toBeTruthy();
+    // The setup runs before the deploy, so the range starts below deployedLedger (spec section 8.6, A3).
+    expect(run.firstLedger).toBeLessThan(run.deployedLedger);
+    expect(panel.querySelector(".ref__summary")?.textContent).toBe(`${run.transactions} transactions · ledgers ${run.firstLedger} to ${run.lastLedger}`);
+  });
+
+  it("lists the setup unnumbered as Before the story, then the chapters numbered 1 to 9", () => {
+    render(<ReferencePanel run={run} />);
+    const panel = screen.getByRole("article", { name: "Reference run" });
+    const headings = within(panel).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(headings).toEqual([SETUP_LABEL, ...run.chapters.map((chapter) => chapter.title), "The LP's result"]);
+    const groups = [...panel.querySelectorAll(".ref__group")];
+    expect(groups.map((group) => group.querySelector(".ref__number")?.textContent ?? null)).toEqual([null, "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+    expect(panel.textContent).not.toMatch(/Step \d/);
+    expect(panel.textContent).not.toContain("Setup (mocks)");
+    expect(panel.querySelectorAll(".ref__beat")).toHaveLength(run.transactions);
+  });
+
+  it("shows the refused exit as failed with its contract error, and links every transaction", () => {
+    render(<ReferencePanel run={run} />);
+    const failed = document.querySelectorAll('.ref__beat[data-status="failed"]');
+    expect(failed).toHaveLength(1);
+    expect(failed[0]?.textContent).toContain("Failed · SellerNotAuthorized (code 4)");
+    expect(failed[0]?.textContent).toContain("ledger 1014");
+    const links = [...document.querySelectorAll(".ref__beat a")];
+    expect(links).toHaveLength(run.transactions);
+    for (const link of links) {
+      expect(link.getAttribute("href")).toMatch(/^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/[0-9a-f]{64}$/);
+      expect(link.getAttribute("target")).toBe("_blank");
+    }
+  });
+
+  it("ends with the LP's result: two-decimal amounts, the exact amount as detail, share value exact", () => {
+    render(<ReferencePanel run={run} />);
+    const fact = (term: string) => screen.getByText(term).nextElementSibling;
+    expect(fact("Deposited")?.querySelector(".amount")?.textContent).toBe("30,000 TESTUSD");
+    expect(fact("Deposited")?.querySelector(".amount__exact")).toBeNull();
+    expect(fact("Withdrawn")?.querySelector(".amount")?.textContent).toBe("30,034.57 TESTUSD");
+    expect(fact("Withdrawn")?.querySelector(".amount__exact")?.textContent).toBe("exactly 30,034.5678901 TESTUSD");
+    expect(fact("Profit")?.querySelector(".amount")?.textContent).toBe("34.57 TESTUSD");
+    expect(fact("Profit")?.querySelector(".amount__exact")?.textContent).toBe("exactly 34.5678901 TESTUSD");
+    expect(fact("Share value")?.textContent).toBe("1 → 1.0011522 TESTUSD");
+  });
+});
+```
+
+- [ ] **Step 2: Run it and watch it fail**
+
+Run: `npm --prefix web run test -- test/ui/reference-panel.test.tsx`
+Where: Windows, repo root
+Expected: FAIL: 3 tests fail: the headline still reads "ledgers 1009 to 1019", the first group still says "Setup (mocks)" with "Step" labels, and the Profit row has no `.amount`
+
+- [ ] **Step 3: Replace `web/src/ui/ReferencePanel.tsx`**
+
+```tsx
+import { type AmountFigure, type LpFigures, lpFigures } from "../data/figures";
+import { type ReferenceRun, SETUP_LABEL } from "../data/reference-run";
+import type { Beat } from "../data/types";
+import { Cell, ExternalLink, Fact, Facts } from "./Cell";
+import { explorerUrl, shortKey } from "./format";
+import "./reference.css";
+
+/** One recorded transaction: label, status (the refused exit shows its contract error), ledger and tx link. The run panel lists its transactions with it too. */
+export function BeatRow({ beat }: { beat: Beat }) {
+  const failed = beat.status === "FAILED";
+  return (
+    <li className="ref__beat" data-status={beat.status.toLowerCase()}>
+      <span className="ref__label">{beat.label}</span>
+      <span className={failed ? "status status--danger" : "status status--ok"}>
+        {failed ? `Failed${beat.contractError === undefined ? "" : ` · ${beat.contractError.name} (code ${beat.contractError.code})`}` : "Success"}
+      </span>
+      <span className="ref__ledger">ledger {beat.ledger}</span>
+      <ExternalLink href={explorerUrl("tx", beat.txHash)}>{shortKey(beat.txHash)}</ExternalLink>
+    </li>
+  );
+}
+
+/** A chapter row: its number (none for the setup) and title on the left third, its transactions on the right. */
+function Group({ number, title, beats }: { number: number | undefined; title: string; beats: readonly Beat[] }) {
+  return (
+    <li className="ref__group">
+      <div className="ref__heading">
+        {number === undefined ? null : <span className="ref__number">{number}</span>}
+        <h3 className="ref__title">{title}</h3>
+      </div>
+      <ol className="ref__beats">
+        {beats.map((beat) => (
+          <BeatRow key={beat.txHash} beat={beat} />
+        ))}
+      </ol>
+    </li>
+  );
+}
+
+/** A dollar amount: the two-decimal headline, and the exact recorded amount as small detail when the headline is rounded. */
+export function Amount({ figure }: { figure: AmountFigure }) {
+  return (
+    <>
+      <span className="amount">
+        {figure.value} {figure.unit}
+      </span>
+      {figure.exact === undefined ? null : <span className="amount__exact">{figure.exact}</span>}
+    </>
+  );
+}
+
+/** The LP's result as ruled facts (`lpFigures`): the Reference run panel's last rows, and the run panel's LP tile. */
+export function LpFacts({ figures }: { figures: LpFigures }) {
+  return (
+    <Facts>
+      <Fact term="Deposited">
+        <Amount figure={figures.deposited} />
+      </Fact>
+      <Fact term="Withdrawn">
+        <Amount figure={figures.withdrawn} />
+      </Fact>
+      <Fact term="Profit">
+        <Amount figure={figures.profit} />
+      </Fact>
+      <Fact term="Share value">
+        {figures.shareValue.before} → {figures.shareValue.after} {figures.shareValue.unit}
+      </Fact>
+    </Facts>
+  );
+}
+
+/**
+ * The Reference run panel (spec section 8.3): the recorded run, never live. The setup ("Before the story",
+ * unnumbered) comes first, then the story's nine chapters numbered 1 to 9 with the headings `npm run demo`
+ * prints, then the LP's result with two-decimal amounts and the exact amounts as detail (spec section 8.6, A1 and A3).
+ */
+export function ReferencePanel({ run }: { run: ReferenceRun }) {
+  return (
+    <Cell panel="reference-run" name="Reference run" source={{ kind: "record", recordedAt: run.recordedAt }} className="ref">
+      <p className="ref__summary">
+        {run.transactions} transactions · ledgers {run.firstLedger} to {run.lastLedger}
+      </p>
+      <ol className="ref__groups">
+        <Group number={undefined} title={SETUP_LABEL} beats={run.setup} />
+        {run.chapters.map((chapter) => (
+          <Group key={chapter.id} number={chapter.number} title={chapter.title} beats={chapter.beats} />
+        ))}
+      </ol>
+      <div className="ref__result">
+        <h3 className="ref__title">The LP&apos;s result</h3>
+        <LpFacts figures={lpFigures(run.lpResult)} />
+      </div>
+    </Cell>
+  );
+}
+```
+
+- [ ] **Step 4: Replace `web/src/ui/reference.css`**
+
+```css
+/* Visual source: docs/design/frontend-reference.md. The recorded run as ruled chapter rows on white: number and title left, transactions right. */
+.ref__summary {
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref__groups {
+  display: grid;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ref__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 900px) {
+  .ref__group {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-16);
+  }
+}
+
+.ref__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The chapter number, set as the reference sets the numbers of its numbered cells: 24/30 in bronze. */
+.ref__number {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-variant-numeric: tabular-nums;
+  color: var(--tag);
+}
+
+.ref__title {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-weight: var(--weight-regular);
+}
+
+.ref__beats {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ref__beat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+}
+
+.ref__label {
+  grid-column: 1 / -1;
+}
+
+.ref__ledger {
+  font-family: var(--font-mono);
+  color: var(--meta);
+}
+
+.ref__beat .status {
+  grid-column: 1 / -1;
+}
+
+.ref__beat .link {
+  font-family: var(--font-mono);
+}
+
+.ref__result {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 560px;
+  margin-top: var(--space-8);
+}
+
+/* A rounded dollar headline keeps the exact recorded amount under it as small mono detail. */
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.amount__exact {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--meta);
+}
+```
+
+- [ ] **Step 5: Run the gate**
+
+Run: `npm --prefix web run test -- test/ui/reference-panel.test.tsx test/ui/app.test.tsx test/typecheck.test.ts`
+Where: Windows, repo root
+Expected: Test Files  3 passed (3)
+
+- [ ] **Step 6: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `feat(web-ui): Reference run panel reads its ledger range, Before the story and chapters 1 to 9, with two-decimal LP figures`
+
+### Task 20: Landing proof: the LP profit tile shows its exact amounts as small detail
+
+**Files:**
+- Modify: `web/src/landing/sections/Lower.tsx`
+- Modify: `web/src/landing/sections/lower.css`
+- Test: `web/test/landing/landing.test.tsx`
+
+**Depends on:** Task 15, frontend-run:4
+**Effort:** low
+**Provides:** `Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note`
+**Requires:** `Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })`, `headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = "Before the story"; landing Figure.detail (the exact amounts behind the LP profit headline)`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })
+headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = "Before the story"; landing Figure.detail (the exact amounts behind the LP profit headline)
+```
+
+Spec section 8.6, group 1 (content fix A1; this task stays if W2 is cut): the `frontend-ui:15` follow-up. `frontend-run:4` rounds the proof's LP profit headline to two decimals (`14.40`) and gives the figure a `detail` with the exact recorded amounts. The proof's editorial tile renders it under the note, as small mono text in the band's meta colour, the same treatment the Reference run panel gives its exact amounts. Only a figure with a `detail` gets the line.
+
+- [ ] **Step 1: Edit `web/test/landing/landing.test.tsx`**
+
+Replace:
+
+```tsx
+  it("adds no links: every href is the content's, a route, or an in-page anchor", () => {
+```
+
+With:
+
+```tsx
+  it("shows the LP profit's exact amounts as small detail under its two-decimal headline", () => {
+    render(<Landing content={content} />);
+    const lp = content.proof.figures.find((figure) => figure.label === "LP profit");
+    expect(lp?.detail).toBeDefined();
+    const tile = screen.getByRole("heading", { level: 3, name: lp?.value ?? "" }).closest("article");
+    expect(tile?.querySelector(".tile__detail")?.textContent).toBe(lp?.detail);
+    expect(document.querySelectorAll(".tile__detail")).toHaveLength(content.proof.figures.filter((figure) => figure.detail !== undefined).length);
+  });
+
+  it("adds no links: every href is the content's, a route, or an in-page anchor", () => {
+```
+
+Replace:
+
+```tsx
+    expect(screen.getByRole("heading", { level: 3, name: "SellerNotAuthorized" })).toBeTruthy();
+  });
+```
+
+With:
+
+```tsx
+    expect(screen.getByRole("heading", { level: 3, name: "SellerNotAuthorized" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "14.40" }).closest("article")?.querySelector(".tile__detail")?.textContent).toBe(
+      "Exact amounts: profit 14.3999999 TESTUSD, withdrawn 25,014.3999999 TESTUSD.",
+    );
+  });
+```
+
+- [ ] **Step 2: Run it and watch it fail**
+
+Run: `npm --prefix web run test -- test/landing/landing.test.tsx`
+Where: Windows, repo root
+Expected: FAIL: 2 tests fail: no `.tile__detail` under the LP profit tile
+
+- [ ] **Step 3: Edit `web/src/landing/sections/Lower.tsx`**
+
+Replace:
+
+```tsx
+            <p>{figure.note}</p>
+          </EditorialTile>
+```
+
+With:
+
+```tsx
+            <p>{figure.note}</p>
+            {figure.detail === undefined ? null : <p className="tile__detail">{figure.detail}</p>}
+          </EditorialTile>
+```
+
+- [ ] **Step 4: Edit `web/src/landing/sections/lower.css`**
+
+Replace:
+
+```css
+.link-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+```
+
+With:
+
+```css
+.link-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A proof figure's exact recorded amounts, under its rounded headline: small mono detail. */
+.tile__detail {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--meta);
+}
+```
+
+- [ ] **Step 5: Run the gate**
+
+Run: `npm --prefix web run test -- test/landing/landing.test.tsx test/landing/top.test.tsx test/typecheck.test.ts`
+Where: Windows, repo root
+Expected: Test Files  3 passed (3)
+
+- [ ] **Step 6: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `feat(web-landing): the LP profit tile shows its exact amounts as small detail`
+
+### Task 21: Visual re-check of / and /app/ after the content follow-ups
+
+**Files:**
+- Modify: `docs/design/build/landing-desktop.png`
+- Modify: `docs/design/build/landing-mobile.png`
+- Modify: `docs/design/build/exit-window-desktop.png`
+- Modify: `docs/design/build/exit-window-mobile.png`
+
+**Depends on:** Task 18, Task 19, Task 20
+**Effort:** medium
+**Provides:** `npm --prefix web run visual after frontend-ui:19 and :20 (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)`
+**Requires:** `npm --prefix web run visual (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)`, `ReferencePanel({ run }: { run: ReferenceRun }) headed "<transactions> transactions · ledgers <firstLedger> to <lastLedger>", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })`, `Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+npm --prefix web run visual (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)
+ReferencePanel({ run }: { run: ReferenceRun }) headed "<transactions> transactions · ledgers <firstLedger> to <lastLedger>", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })
+Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note
+```
+
+Spec section 8.6, group 1 (stays if W2 is cut): `frontend-ui:18`'s check re-run, unchanged, at 1440 px and 390 px on `/` and `/app/` after Tasks 19 and 20, so the committed screenshots show the two-decimal LP figures, the exact-amount detail and the numbered chapters. No code changes; if W2 ships, Task 23 re-runs the check again with the run panel.
+
+- [ ] **Step 1: Run the gate**
+
+Run: `Remove-Item Env:AFTERHOURS_WEB_BASE -ErrorAction SilentlyContinue; npm --prefix web run build; if ($?) { npm --prefix web run visual }`
+Where: Windows, repo root, PowerShell
+Expected: VISUAL CHECK PASS: 4 screenshots, 11 landing sections, 10 panels, no horizontal overflow
+
+- [ ] **Step 2: Look at the four screenshots (the executor reads them; nothing is restyled here)**
+
+Open `docs/design/build/landing-desktop.png`, `landing-mobile.png`, `exit-window-desktop.png` and `exit-window-mobile.png`. On the landing's proof, the LP profit tile shows `14.40` with the exact amounts under its note in small mono. On the exit window's Reference run, the headline reads the first and last transaction ledgers, "Before the story" heads the setup with no number, the chapters read 1 to 9 in bronze, and the LP's result shows two-decimal amounts with the exact amounts under them. If any of this is missing or a band deviates from `docs/design/frontend-reference.md`, report `RESULT: BLOCKED` with the deviation and the task that owns it.
+
+- [ ] **Step 3: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `test(web-ui): visual re-check of / and /app/ after the content follow-ups`
+
+### Task 22: Run the story panel at /app/#run, the page's words about transactions, and the landing's run actions
+
+**Files:**
+- Modify: `web/src/ui/Cell.tsx`
+- Create: `web/src/ui/RunPanel.tsx`
+- Create: `web/src/ui/run.css`
+- Modify: `web/src/App.tsx`
+- Modify: `web/src/ui/Masthead.tsx`
+- Modify: `web/src/ui/Disclosure.tsx`
+- Modify: `web/src/landing/sections/Top.tsx`
+- Modify: `web/src/landing/sections/top.css`
+- Modify: `web/src/landing/sections/Lower.tsx`
+- Test: `web/test/support/run-events.ts`
+- Test: `web/test/ui/run-panel.test.tsx`
+- Test: `web/test/ui/app.test.tsx`
+- Test: `web/test/ui/masthead.test.tsx`
+- Test: `web/test/landing/top.test.tsx`
+- Test: `web/test/landing/landing.test.tsx`
+
+**Depends on:** Task 8, Task 13, Task 14, Task 15, Task 16, Task 17, Task 19, Task 20, frontend-run:4, frontend-run:5, frontend-run:7, frontend-run:8, frontend-run:10, frontend-run:11, frontend-run:12
+**Effort:** high
+**Provides:** `RunPanel({ start, reference }: { start?: StartRun; reference?: string | undefined }) in the exit window's band id="run"; STEP_TEXT: Record<StepState, string>; type PanelState; panelState(state: RunState): PanelState; interface RunSource { kind: "run"; tag; line }; Cell source: PanelSource | RecordSource | RunSource | "static" | undefined; Band({ tone, label, id, children }); PillButton({ onClick, disabled, variant, children }); App({ load, start }) with the run panel; Masthead({ onRefresh, refreshing, runLink }) with APP_LEDE; Disclosure() with PAGE_NOTE; LandingHero and Closing link to runHref() ("Run it in your browser"); web/test/support/run-events.ts: stepOf(id: string): number, recordedEvents(record: BrowserRun, until?: string): RunEvent[]`
+**Requires:** `App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE`, `SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink`, `LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })`, `Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })`, `Masthead({ onRefresh, refreshing }) in the shared header and hero, linking home through routeHref("landing"); AuthorizationPanel({ model }) over RingArt`, `ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: "record"; recordedAt }; Cell source: PanelSource | RecordSource | "static" | undefined; App({ load }) with the Reference run panel`, `ReferencePanel({ run }: { run: ReferenceRun }) headed "<transactions> transactions · ledgers <firstLedger> to <lastLedger>", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })`, `Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note`, `headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = "Before the story"; landing Figure.detail (the exact amounts behind the LP profit headline)`, `web/src/run/shared.ts re-exports the root package's runDemo, evidenceOf, LIVE_STEPS, demoContext, loadConfig, browserRun, checkBrowserRun, BROWSER_RUN_FILE, parseWasmSums, wasmHashHex, SubmitFailed, SimulationFailed, TxFailed and their types, on one @stellar/stellar-sdk (resolve.dedupe in vite.config.ts and vitest.config.ts, paths in tsconfig.json); web/test/support/fake-run.ts: fakeNetwork(desk?), fakeRecord(), FAKE_SUMS, FAKE_WASM, fetchOk, CHROME, FakeRpc, ModelDesk`, `type FailureKind = "wasm" | "friendbot" | "network" | "rejected" | "story" | "evidence" | "cancelled"; interface RunFailure { kind; reason; detail }; FAILURE_TEXT: Record<FailureKind, string>; class RunCancelled; class RunTimeout; class EvidenceFailed; failureOf(error: unknown, aborted: boolean): RunFailure; interface RunSummary { recordedAt; transactions; exit; refused; unaffected; lp; desk }; summaryOf(record: BrowserRun): RunSummary; recordFile(record: BrowserRun): { name; type; text }`, `type StepState = "pending" | "running" | "success" | "failed-as-expected" | "failed"; interface RunBeat extends Beat { url; expected }; interface RunStep { step; number; title; state; beats }; type RunState (idle | running { cancelling } | done { record; summary } | failed { failure }); type RunEvent (start | chapter | beat | cancel | done | failed | reset); STEPS; freshSteps(): RunStep[]; IDLE: RunState; isExpectedRefusal(beat: Beat): boolean; reduce(state: RunState, event: RunEvent): RunState; canRun(state: RunState): boolean; canCancel(state: RunState): boolean`, `type StartRun = (emit, signal) => Promise<void>; startInBrowser: StartRun; interface StoryRun { state; run; cancel; canRun; canCancel }; useStoryRun(start?: StartRun): StoryRun; downloadRecord(record: BrowserRun, doc?: DocumentLike, urls?: UrlLike): void; CONSOLE_INTRO; consoleLine(event: RunEvent): string | undefined; runFromConsole(options?: ConsoleOptions): Promise<RunState> (on the dev server: (await import("/src/run/console.ts")).runFromConsole())`, `RUN_ANCHOR = "run"; runHref(base?: string): string (the exit window with #run); LandingContent.hero.run and LandingContent.closing.run: { label: "Run it in your browser", href: runHref(base) }`, `APP_LEDE; PAGE_NOTE; RUN_TITLE; RUN_DISCLOSURE; RUN_LABEL; RUN_ACTIONS { run; cancel; again; download; reference }; fallbackOffer(reason: string): string; web/test/run/copy.test.tsx: once a page component uses useStoryRun, no file in web/ says the page sends no transactions and Masthead and Disclosure render APP_LEDE and PAGE_NOTE`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE
+SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink
+LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })
+Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })
+Masthead({ onRefresh, refreshing }) in the shared header and hero, linking home through routeHref("landing"); AuthorizationPanel({ model }) over RingArt
+ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: "record"; recordedAt }; Cell source: PanelSource | RecordSource | "static" | undefined; App({ load }) with the Reference run panel
+ReferencePanel({ run }: { run: ReferenceRun }) headed "<transactions> transactions · ledgers <firstLedger> to <lastLedger>", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })
+Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note
+headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = "Before the story"; landing Figure.detail (the exact amounts behind the LP profit headline)
+web/src/run/shared.ts re-exports the root package's runDemo, evidenceOf, LIVE_STEPS, demoContext, loadConfig, browserRun, checkBrowserRun, BROWSER_RUN_FILE, parseWasmSums, wasmHashHex, SubmitFailed, SimulationFailed, TxFailed and their types, on one @stellar/stellar-sdk (resolve.dedupe in vite.config.ts and vitest.config.ts, paths in tsconfig.json); web/test/support/fake-run.ts: fakeNetwork(desk?), fakeRecord(), FAKE_SUMS, FAKE_WASM, fetchOk, CHROME, FakeRpc, ModelDesk
+type FailureKind = "wasm" | "friendbot" | "network" | "rejected" | "story" | "evidence" | "cancelled"; interface RunFailure { kind; reason; detail }; FAILURE_TEXT: Record<FailureKind, string>; class RunCancelled; class RunTimeout; class EvidenceFailed; failureOf(error: unknown, aborted: boolean): RunFailure; interface RunSummary { recordedAt; transactions; exit; refused; unaffected; lp; desk }; summaryOf(record: BrowserRun): RunSummary; recordFile(record: BrowserRun): { name; type; text }
+type StepState = "pending" | "running" | "success" | "failed-as-expected" | "failed"; interface RunBeat extends Beat { url; expected }; interface RunStep { step; number; title; state; beats }; type RunState (idle | running { cancelling } | done { record; summary } | failed { failure }); type RunEvent (start | chapter | beat | cancel | done | failed | reset); STEPS; freshSteps(): RunStep[]; IDLE: RunState; isExpectedRefusal(beat: Beat): boolean; reduce(state: RunState, event: RunEvent): RunState; canRun(state: RunState): boolean; canCancel(state: RunState): boolean
+type StartRun = (emit, signal) => Promise<void>; startInBrowser: StartRun; interface StoryRun { state; run; cancel; canRun; canCancel }; useStoryRun(start?: StartRun): StoryRun; downloadRecord(record: BrowserRun, doc?: DocumentLike, urls?: UrlLike): void; CONSOLE_INTRO; consoleLine(event: RunEvent): string | undefined; runFromConsole(options?: ConsoleOptions): Promise<RunState> (on the dev server: (await import("/src/run/console.ts")).runFromConsole())
+RUN_ANCHOR = "run"; runHref(base?: string): string (the exit window with #run); LandingContent.hero.run and LandingContent.closing.run: { label: "Run it in your browser", href: runHref(base) }
+APP_LEDE; PAGE_NOTE; RUN_TITLE; RUN_DISCLOSURE; RUN_LABEL; RUN_ACTIONS { run; cancel; again; download; reference }; fallbackOffer(reason: string): string; web/test/run/copy.test.tsx: once a page component uses useStoryRun, no file in web/ says the page sends no transactions and Masthead and Disclosure render APP_LEDE and PAGE_NOTE
+```
+
+Spec section 8.6, group 2 (removed if W2 is cut): the run panel, and in the same task every edit `web/test/run/copy.test.tsx` requires once a page component uses `useStoryRun`. The copy test fails the panel without the new masthead lede and page note, and fails those without the panel, so they cannot land apart. The landing's two "Run it in your browser" actions land here too: they link to `/app/#run`, which exists only from this task on.
+
+**The panel** (`RunPanel`, reference mapping A8 in `docs/design/frontend-reference.md`) sits on a paper band with `id="run"` between Recent exits and the Reference run, so the recorded run it offers on a failure is the next band down (`id="reference-run"`). It is driven only by `useStoryRun()` (`frontend-run:10`); nothing runs until Run, and leaving the page cancels a run. It is one ruled cell: the label pair (`RUN_TITLE`, and a tag of Ready, Live, Failed or Cancelled; never Live for a failed run), `RUN_LABEL` as the mono source line, `RUN_DISCLOSURE` as the 24/30 statement, the pills, and a mono status line announced as it changes (`role="status"`). Below it:
+- **idle**: a solid **Run** pill, and the step list with every step Pending.
+- **running**: an outline **Cancel** pill (disabled, "Cancelling…", once pressed). The step list fills in as the engine reports: "Before the story" unnumbered, then the chapters 1 to 9 in bronze, each Pending, Running (a pulsing mark, still under reduced motion), Success, Failed as expected (bronze: holder B's refused exit, the failure the story requires) or Failed (danger red). Each transaction appears as it confirms with its label, status, ledger and stellar.expert link (`BeatRow`, as in the Reference run).
+- **done**: a solid **Download the record** pill (`downloadRecord`) and an outline **Run again** pill. The result, read only from the run's own `RunSummary`, is four editorial tiles: holder A's exit (two-decimal payout, shares at NAV and the ledger), the frozen holder's exit (`SellerNotAuthorized`, failed on-chain with its code and ledger, in danger red), holder C unaffected, and the LP's result (`lpFigures`, the ruled `LpFacts`), each with its transaction link, then the run's desk contract.
+- **failed** or **cancelled**: never styled as a success. No result tiles and no download. A ruled block with a danger rule (meta grey when cancelled) gives `fallbackOffer(failure.reason)` and the error's own words in mono; a solid **Show the recorded reference run** pill links to `#reference-run`, beside **Run again**. A failed step stays Failed; in a cancelled run the step Cancel interrupted reads Cancelled, in grey, since nothing went wrong; steps a stopped run never reached stay Pending.
+
+`Cell` gains a `RunSource` (the run's own tag and line), `Band` an optional `id`, and `PillButton` the solid variant the landing's pill links already have. The masthead's lede becomes `APP_LEDE` and it gains a "Run the story" anchor on the page that has the panel; the footer's read-only line becomes `PAGE_NOTE` (`MOCKS_DISCLOSURE` stays). The landing hero shows `hero.run` as a solid pill under the lede, with "Launch app" in the header beside it; the closing shows `closing.run` between "Launch app" and "View source". `test/support/run-events.ts` turns a record into the events the engine emits, for this test and for Task 23's check page. `test/ui/app.test.tsx`'s panel list grows by one.
+
+- [ ] **Step 1: Create `web/test/support/run-events.ts`**
+
+```ts
+import { CHAPTERS, SETUP_BEATS } from "../../src/data/reference-run";
+import { type RunEvent, STEPS } from "../../src/run/machine";
+import type { BrowserRun } from "../../src/run/shared";
+import { summaryOf } from "../../src/run/summary";
+
+/** The step `npm run demo` prints for a recorded beat: 1 for the setup, otherwise its chapter's. */
+export function stepOf(id: string): number {
+  if (SETUP_BEATS.includes(id)) return 1;
+  const chapter = CHAPTERS.find((row) => row.beats.includes(id));
+  if (chapter === undefined) throw new Error(`no chapter records the beat ${id}`);
+  return chapter.step;
+}
+
+/**
+ * The events the engine emits while it records `record`'s transactions: each chapter as it opens, each
+ * transaction as it confirms, then `done` with the record and its summary. With `until`, the events stop
+ * after that beat, as if the run were still going. Tests and the visual check drive the panel with them.
+ */
+export function recordedEvents(record: BrowserRun, until?: string): RunEvent[] {
+  const events: RunEvent[] = [];
+  let step = 0;
+  for (const beat of record.run.beats) {
+    const next = stepOf(beat.id);
+    while (step < next) {
+      step += 1;
+      events.push({ type: "chapter", step, title: STEPS.find((row) => row.step === step)?.title ?? "" });
+    }
+    events.push({ type: "beat", beat });
+    if (beat.id === until) return events;
+  }
+  events.push({ type: "done", record, summary: summaryOf(record) });
+  return events;
+}
+```
+
+- [ ] **Step 2: Create `web/test/ui/run-panel.test.tsx`**
+
+```tsx
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { amountFigure } from "../../src/data/figures";
+import { SETUP_LABEL } from "../../src/data/reference-run";
+import type { StartRun } from "../../src/hooks/useStoryRun";
+import { fallbackOffer, RUN_ACTIONS, RUN_DISCLOSURE, RUN_LABEL, RUN_TITLE } from "../../src/run/copy";
+import { FAILURE_TEXT, failureOf, RunCancelled } from "../../src/run/failure";
+import type { RunEvent } from "../../src/run/machine";
+import { browserRun } from "../../src/run/shared";
+import { RunPanel } from "../../src/ui/RunPanel";
+import story from "../fixtures/story-run.json";
+import { CHROME } from "../support/fake-run";
+import { recordedEvents } from "../support/run-events";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+/** A fake engine the test drives: each start is recorded with its emit; Cancel ends the run as the engine does, failed with the cancelled reason. */
+function scripted() {
+  const runs: Array<{ emit: (event: RunEvent) => void; signal: AbortSignal }> = [];
+  const start: StartRun = (emit, signal) =>
+    new Promise<void>((resolve) => {
+      runs.push({ emit, signal });
+      signal.addEventListener("abort", () => {
+        emit({ type: "failed", failure: failureOf(new RunCancelled(), true) });
+        resolve();
+      });
+    });
+  const emit = (events: RunEvent[]) => act(() => events.forEach((event) => runs.at(-1)?.emit(event)));
+  return { runs, start, emit };
+}
+
+/** The story fixture as a browser run's record, as the engine reports it when every check passed. */
+const record = browserRun(story as unknown as Parameters<typeof browserRun>[0], "transcript", "http://localhost:5173/app/", CHROME);
+const panel = () => screen.getByRole("article", { name: RUN_TITLE });
+const steps = () => [...panel().querySelectorAll(".run__step")];
+const marks = () => steps().map((step) => step.querySelector(".run__mark")?.textContent);
+
+describe("RunPanel before Run", () => {
+  it("says what it will do, labels the run, and sends nothing until Run", () => {
+    const { runs, start } = scripted();
+    render(<RunPanel start={start} reference="#reference-run" />);
+    expect(panel().getAttribute("data-panel")).toBe("run");
+    expect(panel().getAttribute("data-source")).toBe("ready");
+    expect(panel().getAttribute("data-state")).toBe("idle");
+    expect(within(panel()).getByText(RUN_LABEL).className).toBe("cell__meta");
+    expect(within(panel()).getByText(RUN_DISCLOSURE).className).toBe("run__disclosure");
+    expect(within(panel()).getAllByRole("button").map((button) => button.textContent)).toEqual([RUN_ACTIONS.run]);
+    expect(runs).toHaveLength(0);
+  });
+
+  it("lists Before the story unnumbered, then the nine chapters numbered 1 to 9, all pending", () => {
+    const { start } = scripted();
+    render(<RunPanel start={start} />);
+    expect(within(panel()).getAllByRole("heading", { level: 3 })[0]?.textContent).toBe(SETUP_LABEL);
+    expect(steps().map((step) => step.querySelector(".run__number")?.textContent ?? null)).toEqual([null, "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+    expect(marks()).toEqual(Array(10).fill("Pending"));
+  });
+});
+
+describe("RunPanel while the run goes", () => {
+  it("shows each step and each transaction with its stellar.expert link as it confirms, and offers Cancel", () => {
+    const { runs, start, emit } = scripted();
+    render(<RunPanel start={start} />);
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.run }));
+    expect(runs).toHaveLength(1);
+    expect(panel().getAttribute("data-state")).toBe("running");
+    expect(panel().getAttribute("data-source")).toBe("live");
+    expect(screen.getByRole("status").textContent).toBe("Loading the committed contract code…");
+    emit(recordedEvents(record, "freeze-b"));
+    expect(marks()).toEqual(["Success", "Success", "Success", "Success", "Running", "Pending", "Pending", "Pending", "Pending", "Pending"]);
+    expect(screen.getByRole("status").textContent).toBe("Running · 4 · The issuer freezes holder B after B signed an exit");
+    const links = [...panel().querySelectorAll(".ref__beat a")];
+    expect(links).toHaveLength(record.run.beats.findIndex((beat) => beat.id === "freeze-b") + 1);
+    for (const link of links) expect(link.getAttribute("href")).toMatch(/^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/[0-9a-f]{64}$/);
+    expect(within(panel()).getAllByRole("button").map((button) => button.textContent)).toEqual([RUN_ACTIONS.cancel]);
+  });
+
+  it("cancels: says so while it stops, then ends cancelled with the recorded reference run offered, never as a success", () => {
+    const { runs, start, emit } = scripted();
+    render(<RunPanel start={start} reference="#reference-run" />);
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.run }));
+    emit(recordedEvents(record, "lp-deposit"));
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.cancel }));
+    expect(runs[0]?.signal.aborted).toBe(true);
+    expect(panel().getAttribute("data-state")).toBe("cancelled");
+    expect(panel().getAttribute("data-source")).toBe("cancelled");
+    const stopped = panel().querySelector(".run__failure");
+    expect(stopped?.getAttribute("data-failure")).toBe("cancelled");
+    expect(stopped?.querySelector(".run__reason")?.textContent).toBe(fallbackOffer(FAILURE_TEXT.cancelled));
+    // The step Cancel interrupted reads Cancelled, not Failed; the steps it finished keep their results.
+    expect(marks()).toEqual(["Success", "Success", "Cancelled", "Pending", "Pending", "Pending", "Pending", "Pending", "Pending", "Pending"]);
+    expect(screen.getByRole("link", { name: RUN_ACTIONS.reference }).getAttribute("href")).toBe("#reference-run");
+    expect(screen.getByRole("button", { name: RUN_ACTIONS.again })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: RUN_ACTIONS.download })).toBeNull();
+    expect(panel().querySelector(".run__result")).toBeNull();
+  });
+});
+
+describe("RunPanel when a run stops", () => {
+  it("gives the reason and the error, marks the step failed, and offers the reference run labelled as not this run", () => {
+    const { start, emit } = scripted();
+    render(<RunPanel start={start} reference="#reference-run" />);
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.run }));
+    emit([{ type: "chapter", step: 1, title: SETUP_LABEL }, { type: "failed", failure: failureOf(new TypeError("Failed to fetch"), false) }]);
+    expect(panel().getAttribute("data-state")).toBe("failed");
+    expect(panel().getAttribute("data-source")).toBe("failed");
+    expect(screen.getByRole("alert").getAttribute("data-failure")).toBe("network");
+    expect(screen.getByRole("alert").textContent).toContain(fallbackOffer(FAILURE_TEXT.network));
+    expect(screen.getByRole("alert").textContent).toContain("Failed to fetch");
+    expect(fallbackOffer(FAILURE_TEXT.network)).toContain("it is not this run");
+    expect(marks()[0]).toBe("Failed");
+    expect(screen.getByRole("link", { name: RUN_ACTIONS.reference }).getAttribute("href")).toBe("#reference-run");
+  });
+
+  it("never shows a run that failed the evidence gate as a success, even with every step finished", () => {
+    const { start, emit } = scripted();
+    render(<RunPanel start={start} />);
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.run }));
+    const events = recordedEvents(record).filter((event) => event.type !== "done");
+    emit([...events, { type: "failed", failure: { kind: "evidence", reason: FAILURE_TEXT.evidence, detail: "the run did not pass the evidence gate" } }]);
+    expect(panel().getAttribute("data-state")).toBe("failed");
+    expect(panel().getAttribute("data-source")).toBe("failed");
+    expect(panel().querySelector(".run__result")).toBeNull();
+    expect(screen.queryByRole("button", { name: RUN_ACTIONS.download })).toBeNull();
+    expect(screen.queryByRole("link", { name: RUN_ACTIONS.reference })).toBeNull();
+  });
+});
+
+describe("RunPanel after a run passed", () => {
+  it("shows the result from the run's own record and offers the record for download", () => {
+    // jsdom has no object URLs: the download's two URL calls are stubbed, and the link is not followed.
+    const createObjectURL = vi.fn(() => "blob:record");
+    Object.defineProperty(URL, "createObjectURL", { value: createObjectURL, configurable: true });
+    Object.defineProperty(URL, "revokeObjectURL", { value: vi.fn(), configurable: true });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    const { start, emit } = scripted();
+    render(<RunPanel start={start} />);
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.run }));
+    emit(recordedEvents(record));
+    expect(panel().getAttribute("data-state")).toBe("done");
+    expect(panel().getAttribute("data-source")).toBe("live");
+    expect(marks()).toEqual(["Success", "Success", "Success", "Success", "Failed as expected", "Success", "Success", "Success", "Success", "Success"]);
+    expect(screen.getByRole("status").textContent).toBe(`${record.run.beats.length} transactions · recorded 2026-12-27 09:42 UTC`);
+
+    const tiles = [...panel().querySelectorAll(".run__result .tile")];
+    expect(tiles.map((tile) => tile.querySelector(".tile__source")?.textContent)).toEqual(["Holder A's exit", "The frozen holder's exit", "Holder C, unaffected", "The LP's result"]);
+    expect(tiles.map((tile) => tile.querySelector(".tile__headline")?.textContent)).toEqual([
+      amountFigure(123141375000n, "TESTUSD").value,
+      "SellerNotAuthorized",
+      "1,995",
+      "34.57",
+    ]);
+    expect(tiles[0]?.textContent).toContain("12,345 shares at NAV 1 · ledger");
+    expect(tiles[0]?.querySelector(".amount__exact")?.textContent).toBe("exactly 12,314.1375 TESTUSD");
+    expect(tiles[1]?.textContent).toContain("Failed on-chain · code 4 · ledger 1014");
+    expect([...(tiles[3]?.querySelectorAll(".amount__exact") ?? [])].map((exact) => exact.textContent)).toEqual([
+      "exactly 30,034.5678901 TESTUSD",
+      "exactly 34.5678901 TESTUSD",
+    ]);
+    for (const tile of tiles) expect(tile.querySelector(".tile__more")?.getAttribute("href")).toMatch(/^https:\/\/stellar\.expert\/explorer\/testnet\/tx\/[0-9a-f]{64}$/);
+
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.download }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe("browser-run-testnet.json");
+    fireEvent.click(screen.getByRole("button", { name: RUN_ACTIONS.again }));
+    expect(panel().getAttribute("data-state")).toBe("running");
+    expect(marks()).toEqual(Array(10).fill("Pending"));
+  });
+});
+```
+
+- [ ] **Step 3: Replace `web/test/ui/app.test.tsx` (eleven panels; the run panel at `#run`, Ready until Run)**
+
+```tsx
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { App } from "../../src/App";
+import { parseSnapshot } from "../../src/data/snapshot";
+import { snapshotModel } from "../../src/data/view-model";
+import fixture from "../fixtures/reference-run.json";
+
+afterEach(cleanup);
+
+const model = snapshotModel(parseSnapshot(fixture), "contract-missing");
+const PANELS = ["source", "identity", "authorization", "nav", "share-value", "capacity", "reserves", "exits", "run", "reference-run", "disclosure"];
+const panels = () => [...document.querySelectorAll("[data-panel]")].map((el) => [el.getAttribute("data-panel"), el.getAttribute("data-source")]);
+/** The Reference run panel is the record, never live, so it is tagged Snapshot from the start (spec section 8.3); the run panel waits, Ready, for Run (spec section 8.6). */
+const FIXED: Record<string, string> = { disclosure: "static", run: "ready", "reference-run": "snapshot" };
+
+describe("App", () => {
+  it("renders all eleven panels, the data panels tagged Loading, never live, before the first read", () => {
+    render(<App load={() => new Promise(() => undefined)} />);
+    expect(panels()).toEqual(PANELS.map((id) => [id, FIXED[id] ?? "loading"]));
+  });
+
+  it("labels every panel once the model arrives, and links back to the landing", async () => {
+    render(<App load={async () => model} />);
+    await waitFor(() => expect(document.querySelector('[data-panel="source"]')?.getAttribute("data-source")).toBe("snapshot"));
+    expect(panels()).toEqual(PANELS.map((id) => [id, FIXED[id] ?? "snapshot"]));
+    expect(screen.getByText("contract-missing")).toBeTruthy();
+    expect(screen.getByText("Every fund, issuer and dollar here is a labelled testnet mock. Not audited.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
+  });
+
+  it("puts the run panel at #run, between Recent exits and the Reference run it offers when a run stops", () => {
+    let started = 0;
+    render(<App load={() => new Promise(() => undefined)} start={async () => void (started += 1)} />);
+    const band = document.getElementById("run");
+    expect(band?.tagName).toBe("SECTION");
+    expect(band?.querySelector('[data-panel="run"]')).not.toBeNull();
+    expect(band?.previousElementSibling?.querySelector('[data-panel="exits"]')).not.toBeNull();
+    expect(band?.nextElementSibling?.id).toBe("reference-run");
+    expect(screen.getByRole("link", { name: "Run the story" }).getAttribute("href")).toBe("#run");
+    expect(started).toBe(0);
+  });
+});
+```
+
+- [ ] **Step 4: Replace `web/test/ui/masthead.test.tsx`**
+
+```tsx
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseSnapshot } from "../../src/data/snapshot";
+import { composeModel, snapshotModel } from "../../src/data/view-model";
+import type { ExitWindowState } from "../../src/hooks/useExitWindow";
+import { APP_LEDE } from "../../src/run/copy";
+import { Masthead } from "../../src/ui/Masthead";
+import { SourceBanner } from "../../src/ui/SourceBanner";
+import fixture from "../fixtures/reference-run.json";
+
+afterEach(cleanup);
+
+const snapshot = parseSnapshot(fixture);
+const state = (over: Partial<ExitWindowState>): ExitWindowState => ({
+  model: undefined,
+  loading: true,
+  error: undefined,
+  lastUpdated: undefined,
+  refresh: () => undefined,
+  ...over,
+});
+
+describe("Masthead", () => {
+  it("titles the page over the hero picture, links back to the landing and refreshes on demand", () => {
+    const refresh = vi.fn();
+    const { container } = render(<Masthead onRefresh={refresh} />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Afterhours exit window");
+    expect(screen.getByRole("link", { name: "Afterhours" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/");
+    expect(container.querySelector(".hero.hero--compact .hero__art svg.art--hero")).not.toBeNull();
+    expect(screen.getByText("Testnet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables the button while a refresh runs and hides it when there is nothing to refresh", () => {
+    const { rerender } = render(<Masthead onRefresh={() => undefined} refreshing />);
+    expect((screen.getByRole("button", { name: "Refreshing…" }) as HTMLButtonElement).disabled).toBe(true);
+    rerender(<Masthead />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("says only the run panel sends transactions, and links to it on the page that has it", () => {
+    const { rerender } = render(<Masthead />);
+    expect(screen.getByText(APP_LEDE).className).toBe("hero__lede");
+    expect(screen.queryByRole("link", { name: "Run the story" })).toBeNull();
+    rerender(<Masthead runLink />);
+    expect(screen.getByRole("link", { name: "Run the story" }).getAttribute("href")).toBe("#run");
+  });
+});
+
+describe("SourceBanner", () => {
+  it("says Loading and shows nothing as live before the first read", () => {
+    render(<SourceBanner state={state({})} />);
+    const banner = screen.getByRole("region", { name: "Source" });
+    expect(banner.getAttribute("data-panel")).toBe("source");
+    expect(banner.getAttribute("data-source")).toBe("loading");
+    expect(screen.getByText("Loading")).toBeTruthy();
+    expect(screen.queryByText("Live")).toBeNull();
+  });
+
+  it("names the snapshot, its recorded time and ledger, and the fallback reason", () => {
+    const model = snapshotModel(snapshot, "rpc-unreachable");
+    render(<SourceBanner state={state({ model, loading: false, lastUpdated: new Date("2026-12-28T10:00:05Z") })} />);
+    expect(screen.getByRole("region", { name: "Source" }).getAttribute("data-source")).toBe("snapshot");
+    expect(screen.getByText("Snapshot")).toBeTruthy();
+    expect(screen.getByText("Recorded")).toBeTruthy();
+    expect(screen.getByText("reference run of 2026-12-27 10:00 UTC · ledger 1020")).toBeTruthy();
+    expect(screen.getByText("rpc-unreachable")).toBeTruthy();
+    expect(screen.getByText("10:00:05 UTC")).toBeTruthy();
+  });
+
+  it("shows the live ledger, no fallback, and a failed refresh without dropping the model", () => {
+    const model = composeModel(snapshot, {
+      ledger: 2_000,
+      now: 1_798_365_060,
+      desk: { params: snapshot.params, books: snapshot.finalState.desk, nav: snapshot.finalState.nav, deskAuthorized: true },
+      exits: { rows: [], expired: false },
+    });
+    render(<SourceBanner state={state({ model, loading: false, error: "boom" })} />);
+    expect(screen.getByText("Live")).toBeTruthy();
+    expect(screen.getByText("ledger 2000")).toBeTruthy();
+    expect(screen.getByText("None")).toBeTruthy();
+    expect(screen.getByText("Refreshes every 30 s · last refresh failed: boom")).toBeTruthy();
+  });
+});
+```
+
+- [ ] **Step 5: Replace `web/test/landing/top.test.tsx`**
+
+```tsx
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { parseSnapshot } from "../../src/data/snapshot";
+import { parseCircleRun } from "../../src/landing/circle-run";
+import { landingContent, MOCKS_LINE } from "../../src/landing/content";
+import { proofOf } from "../../src/landing/proof";
+import { Audiences, Control, HowItWorks, LANDING_NAV, LandingHero, Problem } from "../../src/landing/sections/Top";
+import circle from "../fixtures/circle-run.json";
+import story from "../fixtures/story-run.json";
+
+afterEach(cleanup);
+
+const content = landingContent(proofOf(parseSnapshot(story), parseCircleRun(circle)));
+
+describe("LandingHero", () => {
+  it("states the promise over the picture, with the mocks line, both actions in the header and the run pill under the lede", () => {
+    const { container } = render(<LandingHero content={content} />);
+    expect(container.querySelector("section")?.getAttribute("data-section")).toBe("hero");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(content.hero.promise);
+    expect(screen.getByText(content.hero.eyebrow).className).toBe("label");
+    expect(screen.getByText(content.hero.summary).className).toBe("hero__lede");
+    expect(screen.getByText(MOCKS_LINE)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Launch app" }).getAttribute("href")).toBe("/app/");
+    expect(screen.getByRole("link", { name: "View source" }).getAttribute("href")).toBe(content.hero.source.href);
+    const run = screen.getByRole("link", { name: "Run it in your browser" });
+    expect(run.getAttribute("href")).toBe("/app/#run");
+    expect(run.closest(".hero__actions")).not.toBeNull();
+    expect(run.className).toContain("pill--solid");
+    const nav = screen.getByRole("navigation", { name: "Sections" });
+    expect(within(nav).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(LANDING_NAV.map((link) => link.href));
+    expect(container.querySelector(".hero__art svg.art--hero")).not.toBeNull();
+  });
+});
+
+describe("Problem and How it works", () => {
+  it("contrasts the redemption window with the desk beside the plates picture", () => {
+    const { container } = render(<Problem content={content} />);
+    expect(screen.getByRole("heading", { level: 2, name: content.problem.title })).toBeTruthy();
+    expect(screen.getByText(content.problem.window).className).toBe("ticker__name");
+    expect(screen.getByText(content.problem.desk).className).toBe("ticker__name");
+    expect(container.querySelector(".split__art svg.art--plates")).not.toBeNull();
+  });
+
+  it("draws the three calls and gives each its tile and transaction link", () => {
+    render(<HowItWorks content={content} />);
+    expect(screen.getByRole("figure").getAttribute("aria-label")).toContain("Settle: settle(id)");
+    const tiles = screen.getAllByRole("article");
+    expect(tiles.map((tile) => tile.querySelector("code")?.textContent)).toEqual(content.how.steps.map((step) => step.call));
+    for (const step of content.how.steps) {
+      const link = screen.getByRole("link", { name: step.link.label });
+      expect(link.getAttribute("href")).toBe(step.link.href);
+      expect(link.getAttribute("target")).toBe("_blank");
+    }
+  });
+});
+
+describe("Audiences and Control", () => {
+  it("lists the four audiences with their calls", () => {
+    render(<Audiences content={content} />);
+    const tiles = screen.getAllByRole("article");
+    expect(tiles.map((tile) => tile.querySelector(".ticker__name")?.textContent)).toEqual(content.audiences.items.map((item) => item.who));
+    expect(tiles.map((tile) => tile.querySelector(".ticker__code")?.textContent)).toEqual(content.audiences.items.map((item) => item.call));
+  });
+
+  it("shows the issuer's four controls beside the bell, each with its evidence link", () => {
+    const { container } = render(<Control content={content} />);
+    expect(container.querySelector(".split__art svg.art--bell")).not.toBeNull();
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(content.control.items.map((item) => item.title));
+    for (const item of content.control.items) if (item.link !== undefined) expect(screen.getByRole("link", { name: item.link.label }).getAttribute("href")).toBe(item.link.href);
+  });
+});
+```
+
+- [ ] **Step 6: Replace `web/test/landing/landing.test.tsx`**
+
+```tsx
+// @vitest-environment jsdom
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { parseSnapshot } from "../../src/data/snapshot";
+import { parseCircleRun } from "../../src/landing/circle-run";
+import { landingContent, MOCKS_LINE } from "../../src/landing/content";
+import { Landing } from "../../src/landing/Landing";
+import { proofOf } from "../../src/landing/proof";
+import { LANDING_NAV } from "../../src/landing/sections/Top";
+import { routeHref } from "../../src/routes";
+import circle from "../fixtures/circle-run.json";
+import story from "../fixtures/story-run.json";
+import { evidenceDates, evidenceNumbers, hrefsIn, numbersIn } from "../support/provenance";
+
+afterEach(cleanup);
+
+const proof = proofOf(parseSnapshot(story), parseCircleRun(circle));
+const content = landingContent(proof);
+const SECTIONS = ["hero", "problem", "how", "audiences", "control", "proof", "scope", "risks", "neighbours", "closing", "footer"];
+
+/** Every text node on the page, one by one, so adjacent elements never merge into a false number. */
+function textNodes(root: Node): string[] {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const found: string[] = [];
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) if (node.textContent?.trim()) found.push(node.textContent);
+  return found;
+}
+
+describe("Landing", () => {
+  it("renders every section of spec section 8.2 in order, the promise as the page title", () => {
+    const { container } = render(<Landing content={content} />);
+    expect([...container.querySelectorAll("[data-section]")].map((el) => el.getAttribute("data-section"))).toEqual(SECTIONS);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(content.hero.promise);
+    for (const anchor of LANDING_NAV) expect(container.querySelector(anchor.href)).not.toBeNull();
+  });
+
+  it("shows the proof's figures, the Circle run and the mocks line on the hero and in the footer", () => {
+    render(<Landing content={content} />);
+    for (const figure of content.proof.figures) expect(screen.getByRole("heading", { level: 3, name: figure.value })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: content.proof.circle?.title ?? "" })).toBeTruthy();
+    expect(screen.getAllByText(MOCKS_LINE)).toHaveLength(2);
+    expect(screen.getByText(content.proof.label).className).toBe("label");
+    expect(screen.getAllByText(/^License: Apache-2\.0$/)).toHaveLength(1);
+  });
+
+  it("shows the LP profit's exact amounts as small detail under its two-decimal headline", () => {
+    render(<Landing content={content} />);
+    const lp = content.proof.figures.find((figure) => figure.label === "LP profit");
+    expect(lp?.detail).toBeDefined();
+    const tile = screen.getByRole("heading", { level: 3, name: lp?.value ?? "" }).closest("article");
+    expect(tile?.querySelector(".tile__detail")?.textContent).toBe(lp?.detail);
+    expect(document.querySelectorAll(".tile__detail")).toHaveLength(content.proof.figures.filter((figure) => figure.detail !== undefined).length);
+  });
+
+  it("adds no links: every href is the content's, a route, or an in-page anchor", () => {
+    const { container } = render(<Landing content={content} />);
+    const allowed = new Set([...hrefsIn(content), routeHref("landing"), routeHref("app"), ...LANDING_NAV.map((link) => link.href)]);
+    const links = [...container.querySelectorAll("a")];
+    expect(links.length).toBeGreaterThan(20);
+    for (const link of links) {
+      const href = link.getAttribute("href") ?? "";
+      expect(allowed.has(href), `${href} is not from the content`).toBe(true);
+      expect(link.getAttribute("target")).toBe(/^https?:/.test(href) ? "_blank" : null);
+    }
+    expect(screen.getAllByRole("link", { name: "Launch app" }).map((link) => link.getAttribute("href"))).toEqual(["/app/", "/app/"]);
+    expect(screen.getAllByRole("link", { name: "Run it in your browser" }).map((link) => link.getAttribute("href"))).toEqual(["/app/#run", "/app/#run"]);
+  });
+
+  it("adds no numbers: every figure on the page is read from the evidence", () => {
+    const { container } = render(<Landing content={content} />);
+    const allowed = evidenceNumbers(proof);
+    const dates = evidenceDates(proof);
+    for (const text of textNodes(container)) {
+      for (const n of numbersIn(text, dates)) expect(allowed.has(n), `"${n}" in "${text}" is not read from the evidence`).toBe(true);
+    }
+  });
+
+  it("uses only its own drawn imagery: no image files and no third-party marks", () => {
+    const { container } = render(<Landing content={content} />);
+    expect(container.querySelector("img, image, picture, video, iframe")).toBeNull();
+    for (const svg of container.querySelectorAll("svg")) expect(svg.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelectorAll("svg.art")).toHaveLength(3);
+  });
+
+  it("leaves the Circle run out when none is bundled", () => {
+    const { container } = render(<Landing content={landingContent(proofOf(parseSnapshot(story)))} />);
+    expect(container.textContent).not.toContain("Circle");
+  });
+
+  it("builds from the committed evidence by default", () => {
+    render(<Landing />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Dollar exits for tokenized-fund shares, any day, any hour.");
+    expect(screen.getByRole("heading", { level: 3, name: "SellerNotAuthorized" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "14.40" }).closest("article")?.querySelector(".tile__detail")?.textContent).toBe(
+      "Exact amounts: profit 14.3999999 TESTUSD, withdrawn 25,014.3999999 TESTUSD.",
+    );
+  });
+});
+```
+
+- [ ] **Step 7: Run them and watch them fail**
+
+Run: `npm --prefix web run test -- test/ui/run-panel.test.tsx test/ui/app.test.tsx test/ui/masthead.test.tsx test/landing/top.test.tsx test/landing/landing.test.tsx`
+Where: Windows, repo root
+Expected: FAIL: `run-panel.test.tsx` cannot resolve `../../src/ui/RunPanel`; the app, masthead, hero and landing tests find no run panel, no "Run the story" link, no `APP_LEDE` and no "Run it in your browser" pill
+
+- [ ] **Step 8: Replace `web/src/ui/Cell.tsx` (adds `RunSource`, `Band`'s `id` and the solid `PillButton`; every other cell renders as before)**
+
+```tsx
+import type { ReactNode } from "react";
+import type { PanelSource } from "../data/types";
+import { formatUtc, sourceLine, sourceTag } from "./format";
+import "./cell.css";
+
+export type Tone = "black" | "white" | "paper" | "ink";
+
+/** A full-bleed band; its tone sets the hairline, label, meta and status colours of every cell inside it. `id` makes it an in-page anchor (`#run`). */
+export function Band({ tone, label, id, children }: { tone: Tone; label: string; id?: string | undefined; children: ReactNode }) {
+  return (
+    <section className={`band band--${tone}`} id={id} aria-label={label}>
+      {children}
+    </section>
+  );
+}
+
+/** A panel that always shows the recorded reference run (spec section 8.3): tagged Snapshot, with no fallback reason. */
+export interface RecordSource {
+  kind: "record";
+  recordedAt: string;
+}
+
+/** The run panel's own label (spec section 8.6): its state as the tag, the run's label as the source line. */
+export interface RunSource {
+  kind: "run";
+  tag: "Ready" | "Live" | "Failed" | "Cancelled";
+  line: string;
+}
+
+interface CellProps {
+  /** Stable id (`data-panel`) used by the tests and the visual check. */
+  panel: string;
+  /** The panel's name, shown top left. */
+  name: string;
+  /** `undefined` until the first load finishes; `"static"` for content that never changes; a `RecordSource` for the recorded run; a `RunSource` for the run panel. */
+  source: PanelSource | RecordSource | RunSource | "static" | undefined;
+  /** An optional warning state (`data-state`), such as `stale` or `revoked`. */
+  state?: string | undefined;
+  className?: string | undefined;
+  children: ReactNode;
+}
+
+/** One ruled cell: the panel name top left, its source tag top right, then the source line and the body. */
+export function Cell({ panel, name, source, state, className, children }: CellProps) {
+  let tag: string;
+  let meta: string | undefined;
+  if (source === "static") tag = "Static";
+  else if (source?.kind === "record") {
+    tag = "Snapshot";
+    meta = `Snapshot · reference run of ${formatUtc(source.recordedAt)}`;
+  } else if (source?.kind === "run") {
+    tag = source.tag;
+    meta = source.line;
+  } else {
+    tag = sourceTag(source);
+    meta = source === undefined ? "Reading testnet…" : sourceLine(source);
+  }
+  return (
+    <article
+      className={className === undefined ? "cell" : `cell ${className}`}
+      data-panel={panel}
+      data-source={tag.toLowerCase()}
+      data-state={state}
+      aria-label={name}
+    >
+      <header className="cell__head">
+        <h2 className="cell__name">{name}</h2>
+        <span className="cell__tag">{tag}</span>
+      </header>
+      {meta === undefined ? null : <p className="cell__meta">{meta}</p>}
+      <div className="cell__body">{children}</div>
+    </article>
+  );
+}
+
+/** A headline figure with an optional small unit. */
+export function Figure({ value, unit }: { value: string; unit?: string | undefined }) {
+  return (
+    <p className="figure">
+      <span className="figure__value">{value}</span>
+      {unit === undefined ? null : <span className="figure__unit">{unit}</span>}
+    </p>
+  );
+}
+
+export function Facts({ children }: { children: ReactNode }) {
+  return <dl className="facts">{children}</dl>;
+}
+
+/** One ruled term/value row. */
+export function Fact({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div className="fact">
+      <dt>{term}</dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+/** An explorer link: always a new tab (spec section 8, user flows). */
+export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a className="link" href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
+/** The reference's pill button: outline, or solid (filled with the band's text colour) for the panel's main action. */
+export function PillButton({
+  onClick,
+  disabled = false,
+  variant = "outline",
+  children,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  variant?: "outline" | "solid";
+  children: ReactNode;
+}) {
+  return (
+    <button type="button" className={variant === "solid" ? "pill pill--solid" : "pill"} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+```
+
+- [ ] **Step 9: Create `web/src/ui/RunPanel.tsx`**
+
+```tsx
+import { amountFigure, exactAmount, lpFigures } from "../data/figures";
+import { type StartRun, startInBrowser, useStoryRun } from "../hooks/useStoryRun";
+import { fallbackOffer, RUN_ACTIONS, RUN_DISCLOSURE, RUN_LABEL, RUN_TITLE } from "../run/copy";
+import { downloadRecord } from "../run/download";
+import type { RunFailure } from "../run/failure";
+import type { RunState, RunStep, StepState } from "../run/machine";
+import type { RunSummary } from "../run/summary";
+import { EditorialTile, PillLink, Tiles } from "../site/blocks";
+import { Cell, PillButton, type RunSource } from "./Cell";
+import { formatUtc } from "./format";
+import { BeatRow, LpFacts } from "./ReferencePanel";
+import "./run.css";
+
+/** Each step's state as the step list words it. */
+export const STEP_TEXT: Record<StepState, string> = {
+  pending: "Pending",
+  running: "Running",
+  success: "Success",
+  "failed-as-expected": "Failed as expected",
+  failed: "Failed",
+};
+
+/** The panel's state as one word (`data-state`): the run states of spec section 8.6, with Cancel's two moments told apart. */
+export type PanelState = "idle" | "running" | "cancelling" | "done" | "failed" | "cancelled";
+
+export function panelState(state: RunState): PanelState {
+  if (state.status === "running") return state.cancelling ? "cancelling" : "running";
+  if (state.status === "failed") return state.failure.kind === "cancelled" ? "cancelled" : "failed";
+  return state.status;
+}
+
+/** The cell's tag: Ready before Run, Live while the run sends and once it passed, Failed or Cancelled after a stop. Never Live for a failed run. */
+function sourceOf(state: RunState): RunSource {
+  const tag = state.status === "idle" ? "Ready" : state.status === "failed" ? (state.failure.kind === "cancelled" ? "Cancelled" : "Failed") : "Live";
+  return { kind: "run", tag, line: RUN_LABEL };
+}
+
+/** The one-line account of the run under the actions, announced as it changes. */
+function statusLine(state: RunState): string {
+  if (state.status === "running") {
+    if (state.cancelling) return "Cancelling…";
+    const step = state.steps.find((row) => row.state === "running");
+    if (step === undefined) return "Loading the committed contract code…";
+    return `Running · ${step.number === undefined ? step.title : `${step.number} · ${step.title}`}`;
+  }
+  if (state.status === "done") return `${state.summary.transactions} transactions · recorded ${formatUtc(state.summary.recordedAt)}`;
+  return "";
+}
+
+/**
+ * One step row: its number (none for the setup), title and state on the left third, its transactions on the right as they confirm.
+ * In a run the visitor cancelled, the step Cancel interrupted reads Cancelled, in grey: the machine ends it failed, but nothing went wrong.
+ */
+function StepRow({ step, cancelled }: { step: RunStep; cancelled: boolean }) {
+  const stopped = cancelled && step.state === "failed";
+  return (
+    <li className="run__step" data-state={step.state}>
+      <div className="run__heading">
+        {step.number === undefined ? null : <span className="run__number">{step.number}</span>}
+        <h3 className="run__title">{step.title}</h3>
+        <span className={`status run__mark run__mark--${stopped ? "cancelled" : step.state}`}>{stopped ? "Cancelled" : STEP_TEXT[step.state]}</span>
+      </div>
+      {step.beats.length === 0 ? null : (
+        <ol className="ref__beats">
+          {step.beats.map((beat) => (
+            <BeatRow key={beat.txHash} beat={beat} />
+          ))}
+        </ol>
+      )}
+    </li>
+  );
+}
+
+/** A finished run's result, read only from its own record (`summaryOf`). */
+function Result({ summary }: { summary: RunSummary }) {
+  const payout = amountFigure(summary.exit.payout, "TESTUSD");
+  const unaffected = amountFigure(summary.unaffected.payout, "TESTUSD");
+  const lp = lpFigures(summary.lp);
+  return (
+    <div className="run__result">
+      <Tiles columns={2}>
+        <EditorialTile source="Holder A's exit" category={payout.unit} title={payout.value} link={{ label: "Exit transaction", href: summary.exit.url }}>
+          <p>
+            {exactAmount(summary.exit.shares)} shares at NAV {exactAmount(summary.exit.nav)} · ledger {summary.exit.ledger}
+          </p>
+          {payout.exact === undefined ? null : <p className="amount__exact">{payout.exact}</p>}
+        </EditorialTile>
+        <EditorialTile source="The frozen holder's exit" category="Refused" title={summary.refused.name} link={{ label: "Refused transaction", href: summary.refused.url }}>
+          <p className="status status--danger">
+            Failed on-chain · code {summary.refused.code} · ledger {summary.refused.ledger}
+          </p>
+        </EditorialTile>
+        <EditorialTile source="Holder C, unaffected" category={unaffected.unit} title={unaffected.value} link={{ label: "Exit transaction", href: summary.unaffected.url }}>
+          <p>
+            {exactAmount(summary.unaffected.shares)} shares · ledger {summary.unaffected.ledger}
+          </p>
+          {unaffected.exact === undefined ? null : <p className="amount__exact">{unaffected.exact}</p>}
+        </EditorialTile>
+        <EditorialTile source="The LP's result" category={lp.profit.unit} title={lp.profit.value} link={{ label: "Withdrawal transaction", href: summary.lp.url }}>
+          <LpFacts figures={lp} />
+        </EditorialTile>
+      </Tiles>
+      <p className="run__desk">
+        <PillLink href={summary.desk.url}>This run&apos;s desk contract</PillLink>
+      </p>
+    </div>
+  );
+}
+
+/** A stopped run: the reason, the offer of the recorded reference run (labelled as not this run), and the error's own words. */
+function Stopped({ failure }: { failure: RunFailure }) {
+  return (
+    <div className="run__failure" data-failure={failure.kind} role={failure.kind === "cancelled" ? "status" : "alert"}>
+      <p className="run__reason">{fallbackOffer(failure.reason)}</p>
+      {failure.detail === "" ? null : <p className="run__detail">{failure.detail}</p>}
+    </div>
+  );
+}
+
+/**
+ * The "Run the story" panel (spec section 8.6): runs the story's nine chapters live on Stellar testnet
+ * from this browser, only when the visitor presses Run. `start` is the engine (tests and the visual
+ * check pass their own); `reference` is the Reference run panel's anchor, offered when a run stops.
+ */
+export function RunPanel({ start = startInBrowser, reference }: { start?: StartRun; reference?: string | undefined }) {
+  const story = useStoryRun(start);
+  const { state } = story;
+  const line = statusLine(state);
+  const cancelled = state.status === "failed" && state.failure.kind === "cancelled";
+  return (
+    <Cell panel="run" name={RUN_TITLE} source={sourceOf(state)} state={panelState(state)} className="run">
+      <div className="run__intro">
+        <p className="run__disclosure">{RUN_DISCLOSURE}</p>
+        <div className="run__actions">
+          {state.status === "idle" ? (
+            <PillButton variant="solid" onClick={story.run}>
+              {RUN_ACTIONS.run}
+            </PillButton>
+          ) : null}
+          {state.status === "running" ? (
+            <PillButton onClick={story.cancel} disabled={!story.canCancel}>
+              {RUN_ACTIONS.cancel}
+            </PillButton>
+          ) : null}
+          {state.status === "done" ? (
+            <PillButton variant="solid" onClick={() => downloadRecord(state.record)}>
+              {RUN_ACTIONS.download}
+            </PillButton>
+          ) : null}
+          {state.status === "failed" && reference !== undefined ? (
+            <PillLink href={reference} variant="solid">
+              {RUN_ACTIONS.reference}
+            </PillLink>
+          ) : null}
+          {state.status === "done" || state.status === "failed" ? <PillButton onClick={story.run}>{RUN_ACTIONS.again}</PillButton> : null}
+        </div>
+        <p className="run__status" role="status">
+          {line}
+        </p>
+      </div>
+      {state.status === "failed" ? <Stopped failure={state.failure} /> : null}
+      {state.status === "done" ? <Result summary={state.summary} /> : null}
+      <ol className="run__steps">
+        {state.steps.map((step) => (
+          <StepRow key={step.step} step={step} cancelled={cancelled} />
+        ))}
+      </ol>
+    </Cell>
+  );
+}
+```
+
+- [ ] **Step 10: Create `web/src/ui/run.css`**
+
+```css
+/* Visual source: docs/design/frontend-reference.md (A8). The run on paper: a heading cell with the disclosure and pills, the result as editorial tiles, the steps as ruled rows. */
+.run__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.run__disclosure {
+  max-width: 720px;
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+}
+
+.run__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* The solid pill fills with the band's text colour, here as on the landing. */
+.run .pill.pill--solid {
+  border-color: var(--pill-hover-bg);
+  background: var(--pill-hover-bg);
+  color: var(--pill-hover-fg);
+}
+
+.run .pill.pill--solid:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.run__status {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--meta);
+  overflow-wrap: anywhere;
+}
+
+.run__status:empty {
+  display: none;
+}
+
+/* A stopped run is never styled as a success: a danger rule on the left, the reason in ink, the error in mono. */
+.run__failure {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 880px;
+  margin-top: var(--space-8);
+  padding: var(--space-4) 0 var(--space-4) var(--space-4);
+  border-left: 2px solid var(--danger);
+}
+
+.run__failure[data-failure="cancelled"] {
+  border-left-color: var(--meta);
+}
+
+.run__reason {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+.run__detail {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--meta);
+  overflow-wrap: anywhere;
+}
+
+.run__result {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.run__result .tiles {
+  border-bottom: 1px solid var(--rule);
+}
+
+.run__result .tile--editorial {
+  padding: var(--space-8);
+}
+
+.run__result .fact {
+  font-size: var(--text-small);
+}
+
+.run__desk {
+  margin-top: var(--space-4);
+}
+
+/* The steps: ruled rows like the Reference run's chapters, number, title and state left, transactions right. */
+.run__steps {
+  display: grid;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.run__step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 900px) {
+  .run__step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-16);
+  }
+}
+
+.run__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.run__number {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-variant-numeric: tabular-nums;
+  color: var(--tag);
+}
+
+.run__title {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-weight: var(--weight-regular);
+}
+
+.run__step[data-state="pending"] .run__number,
+.run__step[data-state="pending"] .run__title {
+  color: var(--meta);
+}
+
+.run__mark--pending {
+  color: var(--meta);
+}
+
+.run__mark--running {
+  color: var(--tag);
+}
+
+.run__mark--success {
+  color: var(--ok);
+}
+
+/* Holder B's refused exit: the failure the story requires, in bronze, never in the success green. */
+.run__mark--failed-as-expected {
+  color: var(--tag);
+}
+
+.run__mark--failed {
+  color: var(--danger);
+}
+
+.run__mark--cancelled {
+  color: var(--meta);
+}
+
+.run__mark--running::before {
+  animation: run-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes run-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run__mark--running::before {
+    animation: none;
+  }
+}
+```
+
+- [ ] **Step 11: Replace `web/src/App.tsx`**
+
+```tsx
+import { useMemo } from "react";
+import { liveLoader } from "./data/load";
+import { bundledReferenceRun } from "./data/reference-run";
+import { bundledSnapshot } from "./data/snapshot";
+import type { ExitWindowModel } from "./data/types";
+import { useExitWindow } from "./hooks/useExitWindow";
+import type { StartRun } from "./hooks/useStoryRun";
+import { RUN_ANCHOR } from "./routes";
+import { RUN_TITLE } from "./run/copy";
+import { Band, Cell } from "./ui/Cell";
+import { AuthorizationPanel, IdentityPanel } from "./ui/DeskPanels";
+import { Disclosure } from "./ui/Disclosure";
+import { ExitsPanel } from "./ui/ExitsPanel";
+import { CapacityPanel, NavPanel, ReservesPanel, ShareValuePanel } from "./ui/FigurePanels";
+import { Masthead } from "./ui/Masthead";
+import { ReferencePanel } from "./ui/ReferencePanel";
+import { RunPanel } from "./ui/RunPanel";
+import { SourceBanner } from "./ui/SourceBanner";
+
+type Load = () => Promise<ExitWindowModel>;
+
+/** The Reference run panel's anchor: a stopped run offers it. */
+const REFERENCE_ANCHOR = "reference-run";
+
+function defaultLoad(): Load | undefined {
+  const snapshot = bundledSnapshot();
+  return snapshot === undefined ? undefined : liveLoader(snapshot);
+}
+
+/**
+ * The exit window at `/app/` (mounted by `app-main.tsx`). `load` defaults to live testnet reads with the bundled reference run as the
+ * fallback; `start` to the browser run on testnet (spec section 8.6), which starts only when the visitor presses Run.
+ */
+export function App({ load, start }: { load?: Load; start?: StartRun }) {
+  const loader = useMemo(() => load ?? defaultLoad(), [load]);
+  return loader === undefined ? <NoReferenceRun /> : <ExitWindow load={loader} start={start} />;
+}
+
+function ExitWindow({ load, start }: { load: Load; start: StartRun | undefined }) {
+  const state = useExitWindow(load);
+  const run = useMemo(() => bundledReferenceRun(), []);
+  const { model } = state;
+  return (
+    <>
+      <Masthead onRefresh={state.refresh} refreshing={state.loading} runLink />
+      <main>
+        <Band tone="black" label="Status">
+          <SourceBanner state={state} />
+        </Band>
+        <Band tone="white" label="Desk">
+          <div className="grid grid--2">
+            <IdentityPanel model={model} />
+            <AuthorizationPanel model={model} />
+          </div>
+        </Band>
+        <Band tone="paper" label="Figures">
+          <div className="grid grid--3">
+            <NavPanel model={model} />
+            <ShareValuePanel model={model} />
+            <CapacityPanel model={model} />
+          </div>
+          <div className="grid">
+            <ReservesPanel model={model} />
+          </div>
+        </Band>
+        <Band tone="black" label="Exits">
+          <div className="grid">
+            <ExitsPanel model={model} />
+          </div>
+        </Band>
+        <Band tone="paper" label={RUN_TITLE} id={RUN_ANCHOR}>
+          <div className="grid">
+            <RunPanel start={start} reference={run === undefined ? undefined : `#${REFERENCE_ANCHOR}`} />
+          </div>
+        </Band>
+        {run === undefined ? null : (
+          <Band tone="white" label="Reference run" id={REFERENCE_ANCHOR}>
+            <div className="grid">
+              <ReferencePanel run={run} />
+            </div>
+          </Band>
+        )}
+      </main>
+      <Disclosure />
+    </>
+  );
+}
+
+/** Before the first recorded reference run there is nothing to fall back on, so the page says so instead of going blank. */
+function NoReferenceRun() {
+  return (
+    <>
+      <Masthead />
+      <main>
+        <Band tone="white" label="Status">
+          <div className="grid">
+            <Cell panel="source" name="Source" source="static">
+              <p className="figure">No reference run is bundled yet.</p>
+              <p className="note">
+                Record one with <code>npm run demo -- --record</code>, then rebuild this page.
+              </p>
+            </Cell>
+          </div>
+        </Band>
+      </main>
+      <Disclosure />
+    </>
+  );
+}
+```
+
+- [ ] **Step 12: Replace `web/src/ui/Masthead.tsx`**
+
+```tsx
+import { HeroArt } from "../art/Art";
+import { RUN_ANCHOR, routeHref } from "../routes";
+import { APP_LEDE, RUN_TITLE } from "../run/copy";
+import { Hero, SiteHeader } from "../site/blocks";
+import { PillButton } from "./Cell";
+import "./masthead.css";
+
+/**
+ * The exit window's header and hero, in the landing's system: the wordmark and "Home" link back to `/`,
+ * the Testnet tag and the Refresh pill. Without `onRefresh` (nothing to refresh) the button is hidden.
+ * `runLink` adds the header anchor to the "Run the story" panel (`#run`), on the page that has it.
+ */
+export function Masthead({
+  onRefresh,
+  refreshing = false,
+  runLink = false,
+}: {
+  onRefresh?: (() => void) | undefined;
+  refreshing?: boolean;
+  runLink?: boolean;
+}) {
+  const home = routeHref("landing");
+  const nav = runLink ? [{ label: "Home", href: home }, { label: RUN_TITLE, href: `#${RUN_ANCHOR}` }] : [{ label: "Home", href: home }];
+  return (
+    <div className="masthead">
+      <Hero
+        compact
+        art={<HeroArt />}
+        header={
+          <SiteHeader home={home} nav={nav}>
+            <span className="masthead__net">Testnet</span>
+            {onRefresh === undefined ? null : (
+              <PillButton onClick={onRefresh} disabled={refreshing}>
+                {refreshing ? "Refreshing…" : "Refresh"}
+              </PillButton>
+            )}
+          </SiteHeader>
+        }
+      >
+        <h1 className="hero__title">Afterhours exit window</h1>
+        <p className="hero__lede">{APP_LEDE}</p>
+      </Hero>
+    </div>
+  );
+}
+```
+
+- [ ] **Step 13: Replace `web/src/ui/Disclosure.tsx`**
+
+```tsx
+import { PAGE_NOTE } from "../run/copy";
+import { Cell } from "./Cell";
+import "./disclosure.css";
+
+/** The spec's mocks disclosure, verbatim (spec section 8). */
+export const MOCKS_DISCLOSURE = "Every fund, issuer and dollar here is a labelled testnet mock. Not audited.";
+
+/** The charcoal footer: the static mocks disclosure and the page note (what reads, and what the run sends) over the ghost wordmark. */
+export function Disclosure() {
+  return (
+    <footer className="disclosure band band--ink">
+      <Cell panel="disclosure" name="Mocks disclosure" source="static">
+        <p className="disclosure__text">{MOCKS_DISCLOSURE}</p>
+        <p className="disclosure__legal">{PAGE_NOTE}</p>
+      </Cell>
+      <p className="disclosure__ghost" aria-hidden="true">
+        Afterhours
+      </p>
+    </footer>
+  );
+}
+```
+
+- [ ] **Step 14: Replace `web/src/landing/sections/Top.tsx`**
+
+```tsx
+import { BellArt, HeroArt, PlatesArt } from "../../art/Art";
+import { CallsDiagram } from "../../art/CallsDiagram";
+import { routeHref } from "../../routes";
+import { Hero, Label, type NavLink, PillLink, Section, SiteHeader, Split, StepTile, TextBlock, TextLink, TickerTile, Tiles } from "../../site/blocks";
+import type { LandingContent } from "../content";
+import "./top.css";
+
+/**
+ * The landing's upper half (spec section 8.2): hero, the problem, how it works, who it is for, and control.
+ * Every word comes from `LandingContent`; the UI adds only section structure: the section labels (the spec's
+ * section names), the header's anchor labels and decorative imagery.
+ */
+
+type Props = { content: LandingContent };
+
+/** The header's in-page anchors (navigation labels, spec section 8.2 content rule 6). */
+export const LANDING_NAV: readonly NavLink[] = [
+  { label: "How it works", href: "#how" },
+  { label: "Who it is for", href: "#audiences" },
+  { label: "Control", href: "#control" },
+  { label: "Proof", href: "#proof" },
+  { label: "Scope", href: "#scope" },
+];
+
+/** A small round metal glyph for a ticker tile; `turn` sets where its lit half faces. Decorative. */
+export function Glyph({ turn }: { turn: number }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <circle cx="16" cy="16" r="15.5" fill="currentColor" opacity="0.12" />
+      <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M 5 16 A 11 11 0 0 0 27 16 Z" fill="currentColor" transform={`rotate(${turn} 16 16)`} />
+    </svg>
+  );
+}
+
+export function LandingHero({ content }: Props) {
+  const { hero } = content;
+  return (
+    <section className="landing-hero" data-section="hero" aria-label="Afterhours">
+      <Hero
+        art={<HeroArt />}
+        header={
+          <SiteHeader home={routeHref("landing")} nav={LANDING_NAV}>
+            <PillLink href={hero.source.href}>{hero.source.label}</PillLink>
+            <PillLink href={hero.launch.href} variant="solid">
+              {hero.launch.label}
+            </PillLink>
+          </SiteHeader>
+        }
+      >
+        <Label>{hero.eyebrow}</Label>
+        <h1 className="hero__title">{hero.promise}</h1>
+        <p className="hero__lede">{hero.summary}</p>
+        <div className="hero__actions">
+          <PillLink href={hero.run.href} variant="solid">
+            {hero.run.label}
+          </PillLink>
+        </div>
+        <p className="hero__small">{hero.mocks}</p>
+      </Hero>
+    </section>
+  );
+}
+
+export function Problem({ content }: Props) {
+  const { problem } = content;
+  return (
+    <Section id="problem" tone="white" label="The problem">
+      <Split label="The problem" title={problem.title} art={<PlatesArt />}>
+        <p>{problem.body}</p>
+      </Split>
+      <Tiles columns={2}>
+        <TickerTile glyph={<Glyph turn={180} />} name={problem.window} />
+        <TickerTile glyph={<Glyph turn={0} />} name={problem.desk} />
+      </Tiles>
+    </Section>
+  );
+}
+
+export function HowItWorks({ content }: Props) {
+  const { how } = content;
+  return (
+    <Section id="how" tone="black" label={how.title}>
+      <Split title={how.title} art={<CallsDiagram steps={how.steps} />}>
+        <p>{how.intro}</p>
+      </Split>
+      <Tiles columns={3}>
+        {how.steps.map((step) => (
+          <StepTile key={step.call} kicker={step.call} title={step.title}>
+            <p>{step.body}</p>
+            <p>
+              <TextLink href={step.link.href} className="link">
+                {step.link.label}
+              </TextLink>
+            </p>
+          </StepTile>
+        ))}
+      </Tiles>
+    </Section>
+  );
+}
+
+const TURNS = [0, 90, 180, 270];
+
+export function Audiences({ content }: Props) {
+  const { audiences } = content;
+  return (
+    <Section id="audiences" tone="black" label={audiences.title}>
+      <TextBlock title={audiences.title} />
+      <Tiles columns={2}>
+        {audiences.items.map((item, index) => (
+          <TickerTile key={item.who} glyph={<Glyph turn={TURNS[index % TURNS.length] ?? 0} />} name={item.who} ticker={item.call}>
+            <p>{item.body}</p>
+          </TickerTile>
+        ))}
+      </Tiles>
+    </Section>
+  );
+}
+
+export function Control({ content }: Props) {
+  const { control } = content;
+  return (
+    <Section id="control" tone="white" label={control.title}>
+      <Split label="Trust and control" title={control.title} art={<BellArt />}>
+        <p>{control.intro}</p>
+      </Split>
+      <Tiles columns={2}>
+        {control.items.map((item) => (
+          <StepTile key={item.title} title={item.title}>
+            <p>{item.body}</p>
+            {item.link === undefined ? null : (
+              <p>
+                <TextLink href={item.link.href} className="link">
+                  {item.link.label}
+                </TextLink>
+              </p>
+            )}
+          </StepTile>
+        ))}
+      </Tiles>
+    </Section>
+  );
+}
+```
+
+- [ ] **Step 15: Replace `web/src/landing/sections/top.css`**
+
+```css
+/* Visual source: docs/design/frontend-reference.md. The landing's upper bands: the hero's run pill under the lede, and the problem's ticker pair centred like the reference's asset cells. */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+#problem .tile--ticker {
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  text-align: center;
+}
+
+#problem .ticker {
+  justify-content: center;
+}
+```
+
+- [ ] **Step 16: Replace `web/src/landing/sections/Lower.tsx`**
+
+```tsx
+import type { ReactNode } from "react";
+import { EditorialTile, Ghost, Label, PillLink, Section, StepTile, TextBlock, TextLink, Tiles } from "../../site/blocks";
+import type { LandingContent } from "../content";
+import "./lower.css";
+
+/**
+ * The landing's lower half (spec section 8.2): the proof, honest scope and LP risks, the neighbours, the
+ * closing call to action and the footer. Every word comes from `LandingContent`.
+ */
+
+type Props = { content: LandingContent };
+
+/** The paper heading cell: an optional bronze label, a 40 px title, a paragraph and a row of pills. */
+function Lead({ label, title, children, pills }: { label?: string; title: string; children: ReactNode; pills: ReactNode }) {
+  return (
+    <div className="lead">
+      {label === undefined ? null : <Label>{label}</Label>}
+      <h2 className="lead__title">{title}</h2>
+      <div className="lead__body">{children}</div>
+      <div className="lead__pills">{pills}</div>
+    </div>
+  );
+}
+
+export function Proof({ content }: Props) {
+  const { proof } = content;
+  return (
+    <Section id="proof" tone="paper" label={proof.title}>
+      <Lead
+        label={proof.label}
+        title={proof.title}
+        pills={proof.links.map((link) => (
+          <PillLink key={link.href} href={link.href}>
+            {link.label}
+          </PillLink>
+        ))}
+      >
+        <p>{proof.intro}</p>
+      </Lead>
+      <Tiles columns={3}>
+        {proof.figures.map((figure) => (
+          <EditorialTile key={figure.label} source={figure.label} category={figure.unit} title={figure.value} link={figure.link}>
+            <p>{figure.note}</p>
+            {figure.detail === undefined ? null : <p className="tile__detail">{figure.detail}</p>}
+          </EditorialTile>
+        ))}
+        {proof.circle === undefined ? null : (
+          <EditorialTile title={proof.circle.title}>
+            <p>{proof.circle.body}</p>
+            <ul className="link-list">
+              {proof.circle.links.map((link) => (
+                <li key={link.href}>
+                  <TextLink href={link.href} className="link">
+                    {link.label}
+                  </TextLink>
+                </li>
+              ))}
+            </ul>
+          </EditorialTile>
+        )}
+      </Tiles>
+    </Section>
+  );
+}
+
+export function Scope({ content }: Props) {
+  const { scope } = content;
+  return (
+    <>
+      <Section id="scope" tone="white" label={scope.title}>
+        <TextBlock title={scope.title}>
+          <ul className="rows">
+            {scope.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </TextBlock>
+      </Section>
+      <Section id="risks" tone="black" label={scope.risksTitle}>
+        <TextBlock title={scope.risksTitle} />
+        <Tiles columns={3}>
+          {scope.risks.map((risk) => (
+            <StepTile key={risk.title} title={risk.title}>
+              <p>{risk.body}</p>
+            </StepTile>
+          ))}
+        </Tiles>
+      </Section>
+    </>
+  );
+}
+
+export function Neighbours({ content }: Props) {
+  const { neighbours } = content;
+  return (
+    <Section id="neighbours" tone="white" label={neighbours.title}>
+      <TextBlock title={neighbours.title}>
+        <p>{neighbours.intro}</p>
+      </TextBlock>
+      <Tiles columns={2}>
+        {neighbours.items.map((item) => (
+          <StepTile key={item.title} title={item.title}>
+            <p>{item.body}</p>
+          </StepTile>
+        ))}
+      </Tiles>
+      <p className="position">{neighbours.position}</p>
+    </Section>
+  );
+}
+
+export function Closing({ content }: Props) {
+  const { closing } = content;
+  return (
+    <Section id="closing" tone="paper" label={closing.title}>
+      <Lead
+        title={closing.title}
+        pills={
+          <>
+            <PillLink href={closing.launch.href} variant="solid">
+              {closing.launch.label}
+            </PillLink>
+            <PillLink href={closing.run.href}>{closing.run.label}</PillLink>
+            <PillLink href={closing.source.href}>{closing.source.label}</PillLink>
+          </>
+        }
+      >
+        <p>{closing.line}</p>
+      </Lead>
+    </Section>
+  );
+}
+
+export function LandingFooter({ content }: Props) {
+  const { footer } = content;
+  return (
+    <footer className="site-footer band band--ink" data-section="footer">
+      <div className="site-footer__top">
+        <nav className="site-footer__links" aria-label="Links">
+          <Label>Afterhours</Label>
+          <ul>
+            {footer.links.map((link) => (
+              <li key={link.href}>
+                <TextLink href={link.href}>{link.label}</TextLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="site-footer__statement">{footer.mocks}</p>
+      </div>
+      <p className="site-footer__legal">License: {footer.license}</p>
+      <Ghost />
+    </footer>
+  );
+}
+```
+
+- [ ] **Step 17: Run the gate (the copy test now runs its "once the run ships" case: no file in web/ says the page sends no transactions)**
+
+Run: `npm --prefix web run test -- test/ui/run-panel.test.tsx test/ui/app.test.tsx test/ui/cell.test.tsx test/ui/masthead.test.tsx test/run/copy.test.tsx test/landing/top.test.tsx test/landing/landing.test.tsx test/typecheck.test.ts`
+Where: Windows, repo root
+Expected: Test Files  8 passed (8)
+
+- [ ] **Step 18: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `feat(web-ui): Run the story panel at /app/#run, the page's words about transactions, and the landing's run actions`
+
+### Task 23: Visual check of /, /app/ and the run panel's five states at 1440 px and 390 px
+
+**Files:**
+- Modify: `web/scripts/visual-check.mjs`
+- Create: `web/test/visual/run-states.html`
+- Create: `web/test/visual/run-states.tsx`
+- Modify: `docs/design/build/landing-desktop.png`
+- Modify: `docs/design/build/landing-mobile.png`
+- Modify: `docs/design/build/exit-window-desktop.png`
+- Modify: `docs/design/build/exit-window-mobile.png`
+- Create: `docs/design/build/run-idle-desktop.png`
+- Create: `docs/design/build/run-idle-mobile.png`
+- Create: `docs/design/build/run-running-desktop.png`
+- Create: `docs/design/build/run-running-mobile.png`
+- Create: `docs/design/build/run-done-desktop.png`
+- Create: `docs/design/build/run-done-mobile.png`
+- Create: `docs/design/build/run-cancelled-desktop.png`
+- Create: `docs/design/build/run-cancelled-mobile.png`
+- Create: `docs/design/build/run-failed-desktop.png`
+- Create: `docs/design/build/run-failed-mobile.png`
+
+**Depends on:** Task 21, Task 22, frontend-run:6, demo:9, optionals:7
+**Effort:** medium
+**Provides:** `npm --prefix web run visual (docs/design/build/landing-{desktop,mobile}.png, docs/design/build/exit-window-{desktop,mobile}.png, docs/design/build/run-{idle,running,done,cancelled,failed}-{desktop,mobile}.png); web/test/visual/run-states.html (dev server only, never built)`
+**Requires:** `npm --prefix web run visual after frontend-ui:19 and :20 (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)`, `RunPanel({ start, reference }: { start?: StartRun; reference?: string | undefined }) in the exit window's band id="run"; STEP_TEXT: Record<StepState, string>; type PanelState; panelState(state: RunState): PanelState; interface RunSource { kind: "run"; tag; line }; Cell source: PanelSource | RecordSource | RunSource | "static" | undefined; Band({ tone, label, id, children }); PillButton({ onClick, disabled, variant, children }); App({ load, start }) with the run panel; Masthead({ onRefresh, refreshing, runLink }) with APP_LEDE; Disclosure() with PAGE_NOTE; LandingHero and Closing link to runHref() ("Run it in your browser"); web/test/support/run-events.ts: stepOf(id: string): number, recordedEvents(record: BrowserRun, until?: string): RunEvent[]`, `web/scripts/sync-wasm.mjs (npm predev and prebuild: copies wasm/*.wasm into web/public/wasm/, which git ignores, after checking wasm/SHA256SUMS; prints WASM SYNC OK); BUNDLED_SUMS: WasmSums; WASM_FILES; class WasmMismatch; wasmUrl(file: string, sha256: string, base?: string): string; type WasmFetch; loadWasm(fetchFn: WasmFetch, sums?: WasmSums, base?: string, signal?: AbortSignal): Promise<WasmFiles>`, `deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)`, `deployments/testnet-circle.json and docs/evidence/demo-run-circle.md`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+npm --prefix web run visual after frontend-ui:19 and :20 (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)
+RunPanel({ start, reference }: { start?: StartRun; reference?: string | undefined }) in the exit window's band id="run"; STEP_TEXT: Record<StepState, string>; type PanelState; panelState(state: RunState): PanelState; interface RunSource { kind: "run"; tag; line }; Cell source: PanelSource | RecordSource | RunSource | "static" | undefined; Band({ tone, label, id, children }); PillButton({ onClick, disabled, variant, children }); App({ load, start }) with the run panel; Masthead({ onRefresh, refreshing, runLink }) with APP_LEDE; Disclosure() with PAGE_NOTE; LandingHero and Closing link to runHref() ("Run it in your browser"); web/test/support/run-events.ts: stepOf(id: string): number, recordedEvents(record: BrowserRun, until?: string): RunEvent[]
+web/scripts/sync-wasm.mjs (npm predev and prebuild: copies wasm/*.wasm into web/public/wasm/, which git ignores, after checking wasm/SHA256SUMS; prints WASM SYNC OK); BUNDLED_SUMS: WasmSums; WASM_FILES; class WasmMismatch; wasmUrl(file: string, sha256: string, base?: string): string; type WasmFetch; loadWasm(fetchFn: WasmFetch, sums?: WasmSums, base?: string, signal?: AbortSignal): Promise<WasmFiles>
+deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)
+deployments/testnet-circle.json and docs/evidence/demo-run-circle.md
+```
+
+Spec section 8.6, group 2 (removed if W2 is cut): the visual check re-run with the run panel, at 1440 px and 390 px. Besides `/` and `/app/` (now eleven panels, the run panel tagged Ready), it captures the `#run` band in each of the panel's five states and checks each: the state, the tag, the failure kind, ten step rows, the transactions and the result tiles, and no sideways scroll.
+- **idle, cancelled, failed**: on the built `/app/` (`vite preview`, with the wasm `frontend-run:6` syncs into the build). Playwright holds every Friendbot request unanswered, presses Run, waits until the run asks Friendbot, and presses Cancel (cancelled). It then refuses Friendbot's connection and presses Run again: after Friendbot's own retries the run fails with the `network` reason (failed). Friendbot is the run's first network call after the wasm check, so no account is funded and nothing is signed or sent.
+- **running, done**: no offline gate can finish a testnet run, so `test/visual/run-states.html`, a page only the dev server serves (not a build input), mounts the real `RunPanel` with an engine that replays the committed must-have reference run (`deployments/testnet.json`, `demo:9`) as events through the panel's own hook and state machine: up to holder B's freeze (`?state=running`), or to the end (`?state=done`). It sends nothing. The screenshots are design captures of the panel's states, not evidence of a browser run; `frontend-run:13` records that.
+Screenshots are taken with reduced motion and with the mouse moved off the pills.
+
+- [ ] **Step 1: Create `web/test/visual/run-states.html`**
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Run the story panel states (visual check only)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./run-states.tsx"></script>
+  </body>
+</html>
+```
+
+- [ ] **Step 2: Create `web/test/visual/run-states.tsx`**
+
+```tsx
+import "@fontsource-variable/inter";
+import "@fontsource/roboto-mono/400.css";
+import "../../src/styles/tokens.css";
+import "../../src/styles/base.css";
+import reference from "../../../deployments/testnet.json";
+import transcript from "../../../docs/evidence/demo-run-testnet.md?raw";
+import type { StartRun } from "../../src/hooks/useStoryRun";
+import { mount } from "../../src/mount";
+import { RUN_TITLE } from "../../src/run/copy";
+import { RunCancelled } from "../../src/run/failure";
+import { browserRun } from "../../src/run/shared";
+import { Band } from "../../src/ui/Cell";
+import { RunPanel } from "../../src/ui/RunPanel";
+import { recordedEvents } from "../support/run-events";
+
+/**
+ * The visual check's page for the two run states no offline gate can reach on testnet: a run part-way
+ * through (`?state=running`: transactions confirmed, each with its link) and a run that passed
+ * (`?state=done`). Served by the dev server only; it is not a build input and never ships. Both replay
+ * the committed must-have reference run (`deployments/testnet.json`, recorded by `npm run demo -- --record`)
+ * through the panel's own hook and state machine. Nothing is sent: this engine only emits events.
+ */
+const record = browserRun(reference as unknown as Parameters<typeof browserRun>[0], transcript, `${location.origin}${location.pathname}`, navigator.userAgent);
+const until = new URLSearchParams(location.search).get("state") === "running" ? "freeze-b" : undefined;
+
+const start: StartRun = (emit, signal) => {
+  for (const event of recordedEvents(record, until)) emit(event);
+  if (until === undefined) return Promise.resolve();
+  return new Promise<void>((_, reject) => signal.addEventListener("abort", () => reject(new RunCancelled()), { once: true }));
+};
+
+mount(
+  <main>
+    <Band tone="paper" label={RUN_TITLE} id="run">
+      <div className="grid">
+        <RunPanel start={start} />
+      </div>
+    </Band>
+  </main>,
+);
+```
+
+- [ ] **Step 3: Replace `web/scripts/visual-check.mjs`**
+
+```js
+// Visual check for the frontend-ui plan. Serves web/dist with `vite preview` and opens both routes at 1440 px and 390 px:
+// the landing `/` (every section of spec section 8.2 present, its imagery drawn, header controls inside the viewport)
+// and the exit window `/app/` (after the first load ends: every panel present and labelled), then the "Run the story"
+// panel in each of its states (spec section 8.6). Idle, cancelled and failed run on the built page with Friendbot held or
+// refused, so the run stops before it can sign anything; running and done replay the committed reference run through the
+// panel's own hook on a dev-server page (`test/visual/run-states.html`), which sends nothing. Fails on horizontal
+// scrolling, and writes screenshots to docs/design/build/. Compare them with docs/design/ref/superstate-*.png.
+import { mkdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import { createServer, preview } from "vite";
+
+const web = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const out = resolve(web, "..", "docs", "design", "build");
+const SECTIONS = ["hero", "problem", "how", "audiences", "control", "proof", "scope", "risks", "neighbours", "closing", "footer"];
+const PANELS = ["source", "identity", "authorization", "nav", "share-value", "capacity", "reserves", "exits", "run", "reference-run", "disclosure"];
+const LABELS = ["live", "partial", "snapshot", "static"];
+const RUN_STATES = ["idle", "running", "done", "cancelled", "failed"];
+const FRIENDBOT = "https://friendbot.stellar.org/**";
+const VIEWPORTS = [
+  ["desktop", 1440, 900],
+  ["mobile", 390, 844],
+];
+
+/** Measures what every route must hold: no sideways scroll, header controls on screen, every picture drawn. */
+function measure() {
+  const right = Math.max(0, ...[...document.querySelectorAll(".site-header *")].map((el) => el.getBoundingClientRect().right));
+  return {
+    sections: [...document.querySelectorAll("[data-section]")].map((el) => el.getAttribute("data-section")),
+    panels: [...document.querySelectorAll("[data-panel]")].map((el) => [el.getAttribute("data-panel"), el.getAttribute("data-source")]),
+    art: [...document.querySelectorAll("svg.art")].map((el) => {
+      const box = el.getBoundingClientRect();
+      return [el.getAttribute("class"), Math.round(box.width), Math.round(box.height)];
+    }),
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    header: Math.ceil(right - window.innerWidth),
+  };
+}
+
+/** The run panel as the check sees it: its state, its tag, how it stopped, and what it shows. */
+function runPanel() {
+  const panel = document.querySelector('[data-panel="run"]');
+  return {
+    state: panel?.getAttribute("data-state"),
+    tag: panel?.getAttribute("data-source"),
+    failure: panel?.querySelector(".run__failure")?.getAttribute("data-failure") ?? null,
+    steps: panel?.querySelectorAll(".run__step").length ?? 0,
+    beats: panel?.querySelectorAll(".run__step .ref__beat").length ?? 0,
+    tiles: panel?.querySelectorAll(".run__result .tile").length ?? 0,
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+  };
+}
+
+mkdirSync(out, { recursive: true });
+const server = await preview({ root: web, logLevel: "silent", preview: { host: "127.0.0.1", port: 4317, strictPort: true } });
+const dev = await createServer({ root: web, logLevel: "silent", server: { host: "127.0.0.1", port: 4318, strictPort: true } });
+await dev.listen();
+const failures = [];
+const seen = new Set();
+let shots = 0;
+const browser = await chromium.launch();
+
+/** Checks the run panel against what its state must show, and screenshots the #run band. */
+async function shootRun(page, name, state, expected) {
+  await page.waitForSelector(`[data-panel="run"][data-state="${state}"]`, { timeout: 60_000 });
+  // The pill just pressed would otherwise be captured in its hover fill.
+  await page.mouse.move(0, 0);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const run = await page.evaluate(runPanel);
+  for (const [key, value] of Object.entries(expected)) {
+    const ok = typeof value === "function" ? value(run[key]) : run[key] === value;
+    if (!ok) failures.push(`run ${state} ${name}: ${key} is ${run[key]}`);
+  }
+  if (run.steps !== 10) failures.push(`run ${state} ${name}: ${run.steps} steps, expected 10`);
+  if (run.overflow > 0) failures.push(`run ${state} ${name}: the page scrolls ${run.overflow}px sideways`);
+  await page.locator("#run").screenshot({ path: join(out, `run-${state}-${name}.png`) });
+  seen.add(state);
+  shots += 1;
+}
+
+try {
+  const url = server.resolvedUrls?.local[0];
+  const devUrl = dev.resolvedUrls?.local[0];
+  if (url === undefined || devUrl === undefined) throw new Error("vite reported no local URL");
+  for (const [name, width, height] of VIEWPORTS) {
+    // Reduced motion holds the hero ring and the running mark still, so the screenshots are repeatable.
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" });
+
+    await page.goto(url, { waitUntil: "load" });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const landing = await page.evaluate(measure);
+    if (landing.sections.join(",") !== SECTIONS.join(",")) failures.push(`landing ${name}: sections are ${landing.sections.join(",")}`);
+    if (landing.art.length !== 3) failures.push(`landing ${name}: ${landing.art.length} pictures, expected 3`);
+    for (const [art, w, h] of landing.art) if (w < 100 || h < 100) failures.push(`landing ${name}: ${art} is drawn at ${w}x${h}`);
+    if (landing.overflow > 0) failures.push(`landing ${name}: the page scrolls ${landing.overflow}px sideways`);
+    if (landing.header > 0) failures.push(`landing ${name}: the header runs ${landing.header}px past the viewport`);
+    await page.screenshot({ path: join(out, `landing-${name}.png`), fullPage: true });
+    shots += 1;
+
+    await page.goto(new URL("app/", url).href, { waitUntil: "load" });
+    // The first load ends live, partial or on the snapshot; each RPC step times out after 8 s.
+    await page.waitForSelector('[data-panel="source"]:not([data-source="loading"])', { timeout: 45_000 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const app = await page.evaluate(measure);
+    const ids = app.panels.map(([id]) => id).join(",");
+    if (ids !== PANELS.join(",")) failures.push(`exit window ${name}: panels are ${ids}`);
+    for (const [id, label] of app.panels) {
+      const allowed = id === "run" ? ["ready"] : LABELS;
+      if (!allowed.includes(label ?? "")) failures.push(`exit window ${name}: ${id} is labelled ${label}`);
+    }
+    if (app.art.length < 1) failures.push(`exit window ${name}: the hero picture is missing`);
+    if (app.overflow > 0) failures.push(`exit window ${name}: the page scrolls ${app.overflow}px sideways`);
+    if (app.header > 0) failures.push(`exit window ${name}: the header runs ${app.header}px past the viewport`);
+    await page.screenshot({ path: join(out, `exit-window-${name}.png`), fullPage: true });
+    shots += 1;
+
+    // Idle, then a run whose Friendbot never answers, cancelled; then one whose Friendbot is refused. No account is ever funded.
+    await shootRun(page, name, "idle", { tag: "ready", beats: 0, tiles: 0 });
+    await page.route(FRIENDBOT, () => undefined);
+    const held = page.waitForRequest((request) => request.url().startsWith("https://friendbot.stellar.org/"), { timeout: 60_000 });
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await held;
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await shootRun(page, name, "cancelled", { tag: "cancelled", failure: "cancelled", tiles: 0 });
+    await page.unroute(FRIENDBOT);
+    await page.route(FRIENDBOT, (route) => route.abort("connectionrefused"));
+    await page.getByRole("button", { name: "Run again", exact: true }).click();
+    await shootRun(page, name, "failed", { tag: "failed", failure: "network", tiles: 0 });
+    await page.unroute(FRIENDBOT);
+
+    // Running and done: the committed reference run replayed through the panel on the dev server's check page.
+    for (const [state, expected] of [
+      ["running", { tag: "live", beats: (n) => n > 0, tiles: 0 }],
+      ["done", { tag: "live", beats: (n) => n > 0, tiles: 4 }],
+    ]) {
+      await page.goto(new URL(`test/visual/run-states.html?state=${state}`, devUrl).href, { waitUntil: "load" });
+      await page.getByRole("button", { name: "Run", exact: true }).click();
+      await shootRun(page, name, state, expected);
+    }
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  await dev.close();
+  await server.close();
+}
+for (const state of RUN_STATES) if (!seen.has(state)) failures.push(`run: the ${state} state was never shown`);
+if (failures.length > 0) {
+  console.error(`VISUAL CHECK FAIL\n${failures.join("\n")}`);
+  process.exit(1);
+}
+console.log(
+  `VISUAL CHECK PASS: ${shots} screenshots, ${SECTIONS.length} landing sections, ${PANELS.length} panels, ${RUN_STATES.length} run states, no horizontal overflow`,
+);
+```
+
+- [ ] **Step 4: Run the gate**
+
+Run: `Remove-Item Env:AFTERHOURS_WEB_BASE -ErrorAction SilentlyContinue; npm --prefix web run build; if ($?) { npm --prefix web run visual }`
+Where: Windows, repo root, PowerShell
+Expected: VISUAL CHECK PASS: 14 screenshots, 11 landing sections, 11 panels, 5 run states, no horizontal overflow
+
+- [ ] **Step 5: Look at the fourteen screenshots beside the reference (the executor reads them; nothing is restyled here)**
+
+Open `docs/design/build/landing-*.png`, `exit-window-*.png` and `run-{idle,running,done,cancelled,failed}-*.png` next to `docs/design/ref/superstate-landing-*.png`, and walk the Mapping tables in `docs/design/frontend-reference.md` (L1 to L11, A1 to A8). For the run panel check: idle shows the disclosure, one solid Run pill and ten Pending rows; running shows Cancel, the finished steps Success, the current one Running and its transactions with links; done shows the four result tiles (holder A's payout, `SellerNotAuthorized` in danger red, holder C, the LP's two-decimal profit with exact amounts) above the steps, step 4 Failed as expected in bronze; cancelled and failed show the reason, "it is not this run", the reference-run pill and Run again, with no result and no download; cancelled marks the interrupted step Cancelled in grey, failed marks it Failed in red. If any band or state deviates, report `RESULT: BLOCKED` with the deviation and the task that owns it; do not restyle in this task.
+
+- [ ] **Step 6: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `test(web-ui): visual check of /, /app/ and the run panel's five states at 1440 and 390 px`

@@ -3,6 +3,10 @@
 Step 1.5 (frontend-taste), **re-run 2026-12-22** (seat `claude-opus-5-5`, effort `high`). This file is the visual source for every
 `frontend-ui` task. The spec (section 8) fixes WHAT the two pages show; this file fixes HOW they look. Build to it exactly; do not restyle.
 
+**Second re-run 2026-12-22 (the run panel; seat `claude-opus-5-5`, effort `high`).** Spec section 8.6 adds "Run the story": the
+exit window runs the story live on testnet from the visitor's browser. Superstate stays the single reference (user decision). This pass
+adds mapping A8 (the run panel and its states), and updates L1, L6, L10, A1, A6 and A7 for the follow-ups (`frontend-ui:19` to `:23`).
+
 **Product in one line:** an LP-funded, issuer-authorized exit desk that buys tokenized-fund shares for dollars at a guarded NAV, any
 hour. A judge, a fund issuer, an LP and a lender read the landing; holders, LPs and the issuer read the exit window. The feeling both
 pages must give: **trust a desk that holds money while the market is closed**: calm, ruled, auditable, with every figure traceable.
@@ -64,37 +68,40 @@ so Superstate's "01–04" numbers become the bronze contract call of each step.
 
 | # | Our section (spec 8.2) | Superstate band borrowed | How it maps | Imagery (original, `web/src/art/`) |
 |---|---|---|---|---|
-| L1 | Hero | S1 dark hero | Header bar: original mark + "Afterhours" (link to `/`), anchors How it works · Who it is for · Control · Proof · Scope, outline pill **View source**, solid white pill **Launch app**. Centred: bronze eyebrow, H1 = `hero.promise` 60/60, lede = `hero.summary` 18/26, mocks line 14/20 `#d7d7d7` | `HeroArt`: dark rolls ruled by hairlines, running diagonally, a metallic ring resting above the headline, vignette and grain; the ring drifts slowly |
+| L1 | Hero | S1 dark hero | Header bar: original mark + "Afterhours" (link to `/`), anchors How it works · Who it is for · Control · Proof · Scope, outline pill **View source**, solid white pill **Launch app**. Centred: bronze eyebrow, H1 = `hero.promise` 60/60, lede = `hero.summary` 18/26, then one solid white pill **Run it in your browser** (`hero.run`, to `/app/#run`) 16 px above and below, then the mocks line 14/20 `#d7d7d7` | `HeroArt`: dark rolls ruled by hairlines, running diagonally, a metallic ring resting above the headline, vignette and grain; the ring drifts slowly |
 | L2 | The problem | S2 white split + S4 ticker pair | Split: label "The problem", H2 = `problem.title`, body = `problem.body` (`#767676`). Below it, the ticker pair contrasts `problem.window` and `problem.desk`, centred, each with an original round glyph | `PlatesArt`: a tall stack of brushed-metal plates on a warm grey ground, the top plate ruled into a grid |
 | L3 | How it works | S5 black split + S6 numbered cells | Black split: H2 = `how.title`, body = `how.intro`, image half = the diagram. Then 3 black cells (S6): bronze kicker = the call (`exit(seller, shares, min_out)` …) where Superstate has "01", title 24/30, body `#d7d7d7`, link to the step's reference-run transaction | `CallsDiagram`: three metal discs on a bronze rail with arrows, each with the step's name and call |
 | L4 | Who it is for | S7 black ticker rows + S3 text band (on black) | Title cell, then 2 × 2 black ticker tiles: glyph, `who`, the call as grey mono "ticker", then the body | original round glyphs (no logos) |
 | L5 | Trust and control | S8 white split + S6 cell structure on white | Split: label "Trust and control", H2 = `control.title`, body = `control.intro`. Then 2 × 2 white tiles: title 24/30, body, evidence link | `BellArt`: a dark bell seen from below, lit shoulder, flared rim, blue-grey mouth and clapper |
-| L6 | The proof | S9 paper heading + S10 editorial grid | Heading cell: bronze label = `proof.label` ("Stellar testnet · labelled mocks"), H2 40/48, intro, outline pills = `proof.links`. Grid 3 columns: each figure is an editorial tile (source = `figure.label`, bronze category = `figure.unit`, 30/36 headline = `figure.value`, note, "→" link). The Circle run fills the short last row (spans 2) | none |
+| L6 | The proof | S9 paper heading + S10 editorial grid | Heading cell: bronze label = `proof.label` ("Stellar testnet · labelled mocks"), H2 40/48, intro, outline pills = `proof.links`. Grid 3 columns: each figure is an editorial tile (source = `figure.label`, bronze category = `figure.unit`, 30/36 headline = `figure.value`, note, then `figure.detail` when present (the LP profit's exact amounts under its two-decimal headline) as 12/16 mono in the meta colour, "→" link). The Circle run fills the short last row (spans 2) | none |
 | L7 | Honest scope | S3 text band | Title 30/36, then the items as hairline-ruled rows | none |
 | L8 | LP risks | S6 black cells, 3 × 2 | Title cell, six black tiles (title + body) | none |
 | L9 | Neighbours | S3 text band + S4 pair (text only) | Title + intro, two tiles (Ballast, Firebreak: text only, no marks), then the position line as a full-width ruled row | none |
-| L10 | Closing call to action | S9 paper heading cell | H2 = `closing.title`, line, solid pill **Launch app**, outline pill **View source** | none |
+| L10 | Closing call to action | S9 paper heading cell | H2 = `closing.title`, line, solid pill **Launch app**, outline pills **Run it in your browser** (`closing.run`) and **View source** | none |
 | L11 | Footer | S11 charcoal footer | Label "Afterhours" over `footer.links` in two columns; right: `footer.mocks` as the 24 px statement; "License: Apache-2.0" as the legal line; ghost wordmark "Afterhours" | ghost wordmark |
 
 ## Mapping: Superstate → the exit window (`/app/`), same system
 
-Data, panels, states and labels are the spec's (section 8.3); only the look changes, plus the Reference run panel and the link home.
+Data, panels, states and labels are the spec's (sections 8.3 and 8.6); only the look changes, plus the Reference run panel, the Run the story
+panel and the link home. Band order: Status (black), Desk (white), Figures (paper), Exits (black), **Run the story (paper, `#run`)**,
+Reference run (white, `#reference-run`), footer (charcoal).
 
 | # | Exit window | Superstate band borrowed | How it maps |
 |---|---|---|---|
-| A1 | Header + hero | S1, compact (72 % height) | Same header: mark + "Afterhours" and a **Home** anchor, both linking to `/` (`routeHref("landing")`); bronze "Testnet" tag and the outline **Refresh** pill on the right. `HeroArt` behind the centred H1 "Afterhours exit window" and its lede |
+| A1 | Header + hero | S1, compact (72 % height) | Same header: mark + "Afterhours" and the anchors **Home** (to `/`, `routeHref("landing")`) and **Run the story** (`#run`); bronze "Testnet" tag and the outline **Refresh** pill on the right. `HeroArt` behind the centred H1 "Afterhours exit window" and its lede, `APP_LEDE` |
 | A2 | Source banner | S7 black ticker rows | 4 black cells on `#373737` rules (2 × 2 on mobile), unchanged |
 | A3 | Desk identity + Issuer authorization | S2 split cell | Identity is the text half (label pair, mono source line, 40 px title, ruled facts). Authorization is the image half: `RingArt` fills the black cell behind the state and note; deauthorized turns the cell `#a3341f` and drops the picture. Below 900 px the picture sits in the cell's flow, 200 px tall |
 | A4 | NAV, LP share value, Exit capacity, Reserves | S10 paper editorial grid | Unchanged structure: label pair, mono source line, 30 px figure, note |
 | A5 | Recent exits | S7 black rows | Unchanged ruled table |
-| A6 | Reference run (new) | S3 text band + S10 rows, on white | Label pair (tag **Snapshot**), mono line "Snapshot · reference run of <recordedAt>", 40 px summary (transactions and ledgers). Chapters as ruled rows: bronze "Step N" label and 24/30 title on the left third, the transactions on the right (label, status mark, mono ledger, tx link; the refused exit in danger red with its contract error). Ends with the LP's result as ruled facts |
-| A7 | Mocks disclosure | S11 charcoal footer | Unchanged: 24 px statement, legal line, ghost wordmark |
+| A6 | Reference run | S3 text band + S10 rows, on white | Label pair (tag **Snapshot**), mono line "Snapshot · reference run of <recordedAt>", 40 px summary "<n> transactions · ledgers <first> to <last>" (first and last transaction, setup included). Rows: "Before the story" (the setup, no number), then chapters 1 to 9 with the number in bronze 24/30 (the reference's S6 number style) over the 24/30 title on the left third, the transactions on the right (label, status mark, mono ledger, tx link; the refused exit in danger red with its contract error). Ends with the LP's result as ruled facts: two-decimal amounts, the exact amount under a rounded one as 12/16 mono meta, share value exact |
+| A7 | Mocks disclosure | S11 charcoal footer | Unchanged: 24 px statement (`MOCKS_DISCLOSURE`), legal line (now `PAGE_NOTE`: what reads, and what only Run sends), ghost wordmark |
+| A8 | Run the story (new, `#run`) | S9 paper heading cell + S10 editorial grid + the A6 rows, on paper | One ruled cell. Label pair: **Run the story** and a bronze tag **Ready** / **Live** / **Failed** / **Cancelled** (never Live for a failed run); mono line `RUN_LABEL` ("Stellar testnet · labelled mocks"); `RUN_DISCLOSURE` as the 24/30 statement (max 720 px); the pills (solid = filled with the band's text colour); a 14/20 mono status line. Then, by state: **idle**: solid **Run**, ten Pending rows. **running**: outline **Cancel**; rows fill in as the run reports: "Before the story" unnumbered, chapters 1 to 9 in bronze, each with a state mark (Pending grey, Running bronze with a slow pulse, still under reduced motion, Success green, Failed as expected bronze, Failed danger red) and its transactions as they confirm (A6's rows, with stellar.expert links). **done**: solid **Download the record**, outline **Run again**; above the rows a 2 × 2 editorial grid on 1 px rules (tile padding 32): holder A's exit (two-decimal payout, shares at NAV, ledger), the frozen holder's exit (`SellerNotAuthorized`, "Failed on-chain · code 4 · ledger", danger red), holder C unaffected, the LP's result (profit headline, A6's LP facts), each with its "→" transaction link; then an outline pill to the run's desk contract. **failed / cancelled**: no result, no download; a block with a 2 px danger rule on the left (meta grey when cancelled) holding `fallbackOffer(reason)` in 16/24 and the error in 14/20 mono; solid **Show the recorded reference run** (to `#reference-run`), outline **Run again**; the interrupted step Failed in red, or Cancelled in grey when the visitor cancelled. Mobile: rows stack, number and title over the transactions |
 
 ## Navigation pattern
 
 Landing: header bar over the hero with in-page anchors and two pills; anchors hide below 900 px and the mark stands alone (as
 Superstate's mobile header shows only its mark). Superstate's mobile hamburger is not reproduced: every section is one scroll away,
-and the two actions stay as pills. Exit window: the same header with **Home**, the Testnet tag and **Refresh**. No client router:
+and the two actions stay as pills. Exit window: the same header with **Home** and **Run the story** (in-page, `#run`), the Testnet tag and **Refresh**. No client router:
 each route is its own page (spec section 8.1).
 
 ## Typography
@@ -157,6 +164,8 @@ picture is decorative (`aria-hidden`) and fills its frame.
 
 - Pills, links, nav: colour and background over 0.15 s `cubic-bezier(0.4, 0, 0.2, 1)`; solid pills dim to 85 % on hover.
 - Hero ring: a 9 s ease-in-out drift of 14 px (the reference's hero is a looping video). Still under `prefers-reduced-motion`.
+- Run panel: the Running mark's square pulses (1.2 s); still under `prefers-reduced-motion`. Steps and transactions appear as the run
+  reports them, without animation.
 - Not reproduced: the reference's fade-in on scroll. Content must be visible without script and in static captures, and the visual
   check screenshots the full page.
 - Focus: 2 px outline in the band's bronze, offset 3 px.
@@ -182,6 +191,11 @@ picture is decorative (`aria-hidden`) and fills its frame.
 | Mobile hamburger menu | anchors hidden, pills kept | every section is one scroll away; no menu script |
 | Fade-in on scroll | none | content visible without script and in screenshots |
 | Footer legal `#767676` | `#8f8f8f` | WCAG AA on `#1f1f1f` |
+
+**Visual check (`frontend-ui:23`).** `npm --prefix web run visual` writes `docs/design/build/landing-*`, `exit-window-*` and
+`run-{idle,running,done,cancelled,failed}-{desktop,mobile}.png`. Idle, cancelled and failed are the built `/app/` with Friendbot held or
+refused, so no account is funded; running and done replay the committed reference run through the real panel on a dev-server-only page
+(`web/test/visual/run-states.html`). They are design captures of the panel's states, not evidence of a browser run.
 
 Never copied: Superstate's logo, name, renders, photos, video, fund names, partner logos or copy. Only structure, measurements and
 style are reproduced.
