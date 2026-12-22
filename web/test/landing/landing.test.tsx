@@ -34,11 +34,13 @@ describe("Landing", () => {
     for (const anchor of LANDING_NAV) expect(container.querySelector(anchor.href)).not.toBeNull();
   });
 
-  it("shows the proof's figures, the Circle run and the mocks line on the hero and in the footer", () => {
+  it("shows the proof's figures, the Circle run and the mocks line in the footer only", () => {
     render(<Landing content={content} />);
     for (const figure of content.proof.figures) expect(screen.getByRole("heading", { level: 3, name: figure.value })).toBeTruthy();
     expect(screen.getByRole("heading", { name: content.proof.circle?.title ?? "" })).toBeTruthy();
-    expect(screen.getAllByText(MOCKS_LINE)).toHaveLength(2);
+    const mocks = screen.getAllByText(MOCKS_LINE);
+    expect(mocks).toHaveLength(1);
+    expect(mocks[0]?.closest("[data-section]")?.getAttribute("data-section")).toBe("footer");
     expect(screen.getByText(content.proof.label).className).toBe("label");
     expect(screen.getAllByText(/^License: Apache-2\.0$/)).toHaveLength(1);
   });

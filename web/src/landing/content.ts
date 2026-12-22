@@ -50,7 +50,7 @@ export interface Figure {
 
 export interface LandingContent {
   /** `run` opens the "Run the story" panel on `/app/` (spec section 8.6). */
-  hero: { eyebrow: string; promise: string; summary: string; mocks: string; launch: Link; run: Link; source: Link };
+  hero: { eyebrow: string; promise: string; summary: string; launch: Link; run: Link; source: Link };
   problem: { title: string; body: string; window: string; desk: string };
   how: { title: string; intro: string; steps: Step[] };
   audiences: { title: string; items: Audience[] };
@@ -71,7 +71,7 @@ export interface LandingContent {
   footer: { links: Link[]; mocks: string; license: string };
 }
 
-/** The mocks line of the README's first screen (spec section 11.2), on the hero and in the footer. */
+/** The mocks line of the README's first screen (spec section 11.2), in the footer (spec section 8.2, content rule 4); the hero carries only its testnet label. */
 export const MOCKS_LINE =
   "Testnet demo. Every fund, issuer, transfer agent, NAV publisher and dollar here is a labelled mock (MOCKFUND, TESTUSD). Not audited, not production-ready.";
 
@@ -113,7 +113,6 @@ export function landingContent(proof: Proof, base: string = import.meta.env.BASE
       promise: "Dollar exits for tokenized-fund shares, any day, any hour.",
       summary:
         "Afterhours is an LP-funded, issuer-authorized exit desk. A holder sells fund shares to the desk for dollars at a guarded NAV in one transaction; the desk then refills itself through the issuer's own redemption rail.",
-      mocks: MOCKS_LINE,
       launch,
       run,
       source,

@@ -94,9 +94,17 @@ describe("landingContent", () => {
     expect(landingContent(proof, "/afterhours/").closing.run.href).toBe("/afterhours/app/#run");
   });
 
+  it("keeps the mocks line off the hero, under its testnet label, and in the footer, the proof and the scope", () => {
+    expect("mocks" in content.hero).toBe(false);
+    for (const text of stringsIn(content.hero)) expect(text).not.toMatch(/labelled mock|Not audited|production-ready/);
+    expect(content.hero.eyebrow).toBe("Stellar testnet · Soroban");
+    expect(content.footer.mocks).toBe(MOCKS_LINE);
+    expect(content.proof.label).toBe("Stellar testnet · labelled mocks");
+    expect(content.scope.items.some((item) => item.includes("labelled mock"))).toBe(true);
+  });
+
   it("makes no invented claims and labels the mocks", () => {
     for (const text of stringsIn(content)) for (const banned of BANNED) expect(banned.test(text), `"${text}" matches ${banned}`).toBe(false);
-    expect(content.hero.mocks).toBe(MOCKS_LINE);
     expect(content.footer.mocks).toBe(MOCKS_LINE);
     expect(MOCKS_LINE).toContain("labelled mock");
     expect(MOCKS_LINE).toContain("Not audited");

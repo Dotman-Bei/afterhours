@@ -51,7 +51,6 @@ export function LandingHero({ content }: Props) {
         <Label>{hero.eyebrow}</Label>
         <h1 className="hero__title">{hero.promise}</h1>
         <p className="hero__lede">{hero.summary}</p>
-        <p className="hero__small">{hero.mocks}</p>
       </Hero>
     </section>
   );

@@ -14,13 +14,14 @@ afterEach(cleanup);
 const content = landingContent(proofOf(parseSnapshot(story), parseCircleRun(circle)));
 
 describe("LandingHero", () => {
-  it("states the promise over the picture, with the mocks line and both actions in the header", () => {
+  it("states the promise over the picture under its testnet label, without the mocks line, with both actions in the header", () => {
     const { container } = render(<LandingHero content={content} />);
     expect(container.querySelector("section")?.getAttribute("data-section")).toBe("hero");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(content.hero.promise);
     expect(screen.getByText(content.hero.eyebrow).className).toBe("label");
     expect(screen.getByText(content.hero.summary).className).toBe("hero__lede");
-    expect(screen.getByText(MOCKS_LINE)).toBeTruthy();
+    expect(screen.queryByText(MOCKS_LINE)).toBeNull();
+    expect(container.querySelector(".hero__small")).toBeNull();
     expect(screen.getByRole("link", { name: "Launch app" }).getAttribute("href")).toBe("/app/");
     expect(screen.getByRole("link", { name: "View source" }).getAttribute("href")).toBe(content.hero.source.href);
     const nav = screen.getByRole("navigation", { name: "Sections" });
