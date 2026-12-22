@@ -7,6 +7,9 @@
 - **Amended:** 2026-12-22, second frontend scope amendment, seat `claude-opus-5-5` (tier `top`), effort `xhigh`: "Run the story" in the
   exit window (W2, section 8.6, plan `frontend-run`) and the guide's content fixes A1 to A3 (sections 8, 8.2 and 8.3); sections 2, 4, 7.1, 9,
   10, 13 and 14 updated to match.
+- **Amended:** 2026-12-22, user-directed landing amendment, seat `claude-opus-5-5` (tier `top`), effort `xhigh`: the landing's hero drops
+  the mocks line (section 8.2, content rule 4; `frontend-landing:5`) and its band fills the first screen (`frontend-ui:24`, a user override
+  recorded in `docs/design/frontend-reference.md`); sections 2, 10 and 13 updated to match.
 - **Inputs:** `docs/idea-forge/2026-12-21-afterhours-brief.md` (the brief), `docs/resources/2026-12-21-stellar-hacks-full-orbit/` (the pack),
   `docs/guide/2026-12-21-stellar-hacks-full-orbit-runsheet.md`, `docs/tollgate/2026-12-21-tollgate.md`, and source read on 2026-12-21:
   `soroban-sdk 30.0.0`, `soroban-sdk-macros 30.1.0`, `soroban-env-host 30.0.1` (built-in Stellar Asset Contract), `@stellar/stellar-sdk 17.4.0`
@@ -66,6 +69,12 @@ from the manifest, with every edge into them; no surviving task depends on one o
 
 If `frontend-run:11` (the landing's run action) or `frontend-run:12` (the run's page copy) has already landed, its commit is reverted, since
 both announce the run.
+
+The user-directed landing tasks of 2026-12-22 stay in every case. `frontend-landing:5` (the hero without the mocks line) depends on no run
+task. `frontend-ui:24` (the hero fills the first screen) drops its `frontend-ui:22` edge and applies unchanged; both were replayed without
+the run tasks. Reverting `frontend-run:11` after `frontend-landing:5` meets one shared line, the hero's type in
+`web/src/landing/content.ts`: the result has neither `mocks` nor `run` there. `frontend-ui:23` goes with the run tasks, so the cut's plan fix
+re-runs the visual check of `/` and `/app/` after `frontend-ui:24`.
 
 ## 3. Users, roles and trust (Market fit)
 
@@ -484,7 +493,7 @@ own. The landing is static: it has no loading or live state, and nothing on it i
 
 | Section | What it says | Where every fact comes from |
 |---|---|---|
-| Hero | The one-line promise ("Dollar exits for tokenized-fund shares, any day, any hour."), a one-paragraph summary, the mocks line, a "Launch app" action (`/app/`), a "Run it in your browser" action (`/app/#run`, W2) and a "View source" link (the repo) | README first screen and "What it does" |
+| Hero | The small label "Stellar testnet · Soroban", the one-line promise ("Dollar exits for tokenized-fund shares, any day, any hour."), a one-paragraph summary, a "Launch app" action (`/app/`), a "Run it in your browser" action (`/app/#run`, W2) and a "View source" link (the repo) | README first screen and "What it does" |
 | The problem | Redemption windows are business-day only: cut-off times and settlement the next business day. The shares are permissioned, so a holder cannot simply sell them on a thin market. The section contrasts "Issuer redemption window: next business day" with "Afterhours: one ledger" | README "What it does"; the brief |
 | How it works | Three steps: exit (`exit(seller, shares, min_out)`), refill through the issuer (`redeem_inventory(shares)`) and settle (`settle(id)`), each with a link to its reference-run transaction | README "How it works"; beats `exit-a`, `redeem-inventory` and `settle`; the fee and settle delay from `params` |
 | Who it is for | Holders (`exit`), LPs (`deposit` and `withdraw`), fund issuers and transfer agents (`set_authorized(desk, true)`), and lending protocols and liquidators (`redeem(from, shares, min_out)`, with the caveat that it was never run against Ballast) | README "Who it is for"; section 5 |
@@ -504,7 +513,9 @@ fixtures and on the committed evidence.
    from the real run's, so a number typed into the copy fails.
 3. Every link goes to one of three places: a stellar.expert testnet transaction or contract that the evidence names, the project repo (files on
    `main`, the `reference-musthave` tag), or one of the two routes, the run panel's anchor `/app/#run` included (W2).
-4. The proof is labelled testnet and mock, and the mocks line is on the hero and in the footer.
+4. The proof is labelled testnet and mock ("Stellar testnet · labelled mocks"), the mocks line is in the footer, and the honest scope keeps its
+   testnet and mock items. The hero carries its testnet label ("Stellar testnet · Soroban") and not the mocks line (user decision,
+   2026-12-22; `frontend-landing:5`). The exit window's masthead lede and the run panel's copy (section 8.6) are unchanged.
 5. No banned claims: partner, customer, testimonial, "trusted by", "backed by", "audited by", "security audit", claims to be first, guarantee,
    risk-free, insured, mainnet-ready, "live on mainnet".
 6. `web/src/landing/content.ts` is the only source of the landing's copy. Changing the words means changing that module and its tests; the UI
@@ -784,6 +795,11 @@ shared run sequence, the browser record) depend on done `client`, `demo` and `op
 points (10); Task 11 (the landing's run action) on Task 4 and `frontend-landing:1` and `:4`; Task 12 (A2 copy) on Tasks 7 and 10 and the
 done `frontend-ui:8` and `:16`; the human gate, Task 13, on Tasks 3, 6, 9 and 10.
 
+**The landing hero (user-directed, 2026-12-22):** `frontend-landing:5` (the hero without the mocks line) depends on done landing and UI tasks
+only. The hero's three edits run in one line: `frontend-landing:5` → `frontend-ui:22` (the run pill; its replacements of the hero files keep
+the line off) → `frontend-ui:24` (the band fills the first screen) → `frontend-ui:23` (the visual check), so the final screenshots show the
+final hero.
+
 **Effort and model tier policy:** the desk's `exit` path is `xhigh` (tier `top`); desk math, NAV guard, deposit/withdraw,
 redeem/settle/overdue, both property-test suites and optional #5 are `high`, tier `top` (security-sensitive); the browser run's engine
 (`frontend-run:9`, which holds the throwaway keys) is `high`, tier `top`; `nav-feed` is `medium`, tier `top`;
@@ -909,6 +925,8 @@ and stops on a FAIL.
 | 31 | Amounts (A1) | Two-decimal headline, rounded half up, only for amounts with more than two decimals, and the exact amount as detail text; whole amounts, counts and the LP share value unchanged | guide addendum A1, 2026-12-22 |
 | 32 | Reference run labels (A3) | Headline range from the first to the last transaction ledger; the setup "Before the story", unnumbered; chapters 1 to 9 | guide addendum A3, 2026-12-22 |
 | 33 | Page copy (A2) | The panels are read-only views; only the run panel sends transactions, and only on Run. The words change in the task that ships the panel, held both ways by `copy.test.tsx` | guide addendum A2, 2026-12-22; architect (mechanism) |
+| 34 | Landing hero and the mocks line | The hero keeps its "Stellar testnet · Soroban" label and drops the mocks line; the footer, the proof and the honest scope keep the mock labelling | user, 2026-12-22 |
+| 35 | Landing hero height | The black hero band fills the first screen at 1440 px and 390 px (`max(--hero-h, 100svh)`), headline centred, ring above it; a user override of the reference's measured 701 px, recorded in `docs/design/frontend-reference.md` | user, 2026-12-22 |
 
 ## 14. Risks
 

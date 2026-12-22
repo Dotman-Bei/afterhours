@@ -9,6 +9,7 @@
 
 **Amended 2026-12-22 (Step 1.5 re-run, frontend-taste seat `claude-opus-5-5`, effort `high`).** The user rejected the built exit window against Superstate and, overriding the history rule, kept Superstate as the single reference for this build (recorded in `docs/design/frontend-reference.md`). Tasks 1 to 9 are done and stay done; the re-skin and the landing UI land as new Tasks 10 to 18 (spec section 8.5): Task 10 re-measured tokens, Tasks 11 and 12 the original imagery (plates, ring, bell, ruled rolls, the three-call diagram), Task 13 the shared blocks, Tasks 14 and 15 the landing, Tasks 16 and 17 the exit window's re-skin and its Reference run panel, Task 18 the visual check of `/` and `/app/`. They run after `frontend-data:7` and `frontend-landing:1` to `:4`. `frontend-ui:2`'s exported signatures do not change. Before this amendment was committed, Tasks 10 to 18 were replayed from their text on a scratch worktree holding `frontend-data:7` and `frontend-landing:1` to `:4` (themselves replayed from their plans): every failing step failed, every gate passed, and every worktree held only declared files.
 **Amended 2026-12-22 (Step 1.5 second re-run, the run panel; frontend-taste seat `claude-opus-5-5`, effort `high`).** Spec section 8.6 adds "Run the story" (W2, the `frontend-run` plan) and lists the Step 1.5 tasks it needs, in two groups. Tasks 1 to 18 are done and stay done; the follow-ups land as new Tasks 19 to 23, still to `docs/design/frontend-reference.md` (mapping A8 added). Group 1, kept if W2 is cut (none of them depends on group 2): Task 19 (`frontend-ui:17`'s Reference run panel: the first-to-last ledger range, "Before the story" unnumbered, chapters 1 to 9, two-decimal LP figures), Task 20 (`frontend-ui:15`'s LP profit tile shows its exact amounts) and Task 21 (the visual check re-run on `/` and `/app/`). Group 2, removed with W2: Task 22 (the run panel at `/app/#run` on `useStoryRun`, in its four run states, with the edits `web/test/run/copy.test.tsx` ties to it: the masthead lede `APP_LEDE` (`frontend-ui:4`, `:16`), the footer's `PAGE_NOTE` (`frontend-ui:8`), and the landing hero's and closing's run actions (`frontend-ui:14`, `:15`)) and Task 23 (the visual check of `/`, `/app/` and the run panel's five states). Before this amendment was committed, Tasks 19 to 23 were replayed from their text on a scratch worktree holding `frontend-run:1` to `:12` (themselves replayed from their plan): every failing step failed, every gate passed, and every worktree held only declared files.
+**Amended 2026-12-22 (architect, user-directed; seat `claude-opus-5-5`, effort `xhigh`).** Two user decisions for the landing. (1) The hero drops the mocks line; the footer, the proof and the honest scope keep the mock labelling (`frontend-landing:5`, kept if W2 is cut). Task 22, still pending, now depends on `frontend-landing:5`, and its replacements of `Top.tsx`, `top.test.tsx` and `landing.test.tsx` render and expect the hero without the line. (2) The landing's hero band fills the first screen, with the ring above the centred headline: new Task 24, recorded as a user override in `docs/design/frontend-reference.md`. Task 24 depends on Task 22, and Task 23 now depends on Task 24, so the final screenshots show the final hero. If W2 is cut, Task 24 stays and drops its Task 22 edge. Before this amendment was committed, `frontend-run:12`, `frontend-landing:5`, Task 22, Task 24 and Task 23 were replayed in that order on a scratch worktree of `main`, and `frontend-landing:5` then Task 24 on a second one without the run tasks: every failing step failed, every gate passed, and every worktree held only declared files.
 **Review mode:** checkpoint tasks: none. Every task in this plan is autonomous.
 **Human-gated tasks (`human_gate: true` in the manifest):** none. Task 9 depends on the `demo:9` human gate because it screenshots the page with the recorded reference run bundled; Task 18 also on `optionals:7`, whose Circle run the landing shows.
 **Where gates run:** Windows, repo root. `npm --prefix web run test` gates run in PowerShell or Git Bash; the gates of Tasks 9, 18, 21 and 23 are PowerShell.
@@ -6541,7 +6542,7 @@ Message: `test(web-ui): visual re-check of / and /app/ after the content follow-
 - Test: `web/test/landing/top.test.tsx`
 - Test: `web/test/landing/landing.test.tsx`
 
-**Depends on:** Task 8, Task 13, Task 14, Task 15, Task 16, Task 17, Task 19, Task 20, frontend-run:4, frontend-run:5, frontend-run:7, frontend-run:8, frontend-run:10, frontend-run:11, frontend-run:12
+**Depends on:** Task 8, Task 13, Task 14, Task 15, Task 16, Task 17, Task 19, Task 20, frontend-run:4, frontend-run:5, frontend-run:7, frontend-run:8, frontend-run:10, frontend-run:11, frontend-run:12, frontend-landing:5
 **Effort:** high
 **Provides:** `RunPanel({ start, reference }: { start?: StartRun; reference?: string | undefined }) in the exit window's band id="run"; STEP_TEXT: Record<StepState, string>; type PanelState; panelState(state: RunState): PanelState; interface RunSource { kind: "run"; tag; line }; Cell source: PanelSource | RecordSource | RunSource | "static" | undefined; Band({ tone, label, id, children }); PillButton({ onClick, disabled, variant, children }); App({ load, start }) with the run panel; Masthead({ onRefresh, refreshing, runLink }) with APP_LEDE; Disclosure() with PAGE_NOTE; LandingHero and Closing link to runHref() ("Run it in your browser"); web/test/support/run-events.ts: stepOf(id: string): number, recordedEvents(record: BrowserRun, until?: string): RunEvent[]`
 **Requires:** `App({ load }: { load?: () => Promise<ExitWindowModel> }); Disclosure(); MOCKS_DISCLOSURE`, `SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink`, `LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })`, `Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })`, `Masthead({ onRefresh, refreshing }) in the shared header and hero, linking home through routeHref("landing"); AuthorizationPanel({ model }) over RingArt`, `ReferencePanel({ run }: { run: ReferenceRun }); interface RecordSource { kind: "record"; recordedAt }; Cell source: PanelSource | RecordSource | "static" | undefined; App({ load }) with the Reference run panel`, `ReferencePanel({ run }: { run: ReferenceRun }) headed "<transactions> transactions · ledgers <firstLedger> to <lastLedger>", the setup as SETUP_LABEL unnumbered and the chapters numbered 1 to 9; BeatRow({ beat }: { beat: Beat }); Amount({ figure }: { figure: AmountFigure }); LpFacts({ figures }: { figures: LpFigures })`, `Proof({ content }) renders each figure's detail (figure.detail) as small text, .tile__detail, under its note`, `headlineAmount(base: bigint): string; exactAmount(base: bigint): string; interface AmountFigure { value; unit; exact }; amountFigure(base: bigint, unit: string): AmountFigure; interface LpFigures; lpFigures(lp: LpResult, unit?: string): LpFigures; ReferenceRun.firstLedger and ReferenceRun.lastLedger (first and last transaction ledgers); Chapter.number and CHAPTERS[].number (1 to 9); SETUP_LABEL = "Before the story"; landing Figure.detail (the exact amounts behind the LP profit headline)`, `web/src/run/shared.ts re-exports the root package's runDemo, evidenceOf, LIVE_STEPS, demoContext, loadConfig, browserRun, checkBrowserRun, BROWSER_RUN_FILE, parseWasmSums, wasmHashHex, SubmitFailed, SimulationFailed, TxFailed and their types, on one @stellar/stellar-sdk (resolve.dedupe in vite.config.ts and vitest.config.ts, paths in tsconfig.json); web/test/support/fake-run.ts: fakeNetwork(desk?), fakeRecord(), FAKE_SUMS, FAKE_WASM, fetchOk, CHROME, FakeRpc, ModelDesk`, `type FailureKind = "wasm" | "friendbot" | "network" | "rejected" | "story" | "evidence" | "cancelled"; interface RunFailure { kind; reason; detail }; FAILURE_TEXT: Record<FailureKind, string>; class RunCancelled; class RunTimeout; class EvidenceFailed; failureOf(error: unknown, aborted: boolean): RunFailure; interface RunSummary { recordedAt; transactions; exit; refused; unaffected; lp; desk }; summaryOf(record: BrowserRun): RunSummary; recordFile(record: BrowserRun): { name; type; text }`, `type StepState = "pending" | "running" | "success" | "failed-as-expected" | "failed"; interface RunBeat extends Beat { url; expected }; interface RunStep { step; number; title; state; beats }; type RunState (idle | running { cancelling } | done { record; summary } | failed { failure }); type RunEvent (start | chapter | beat | cancel | done | failed | reset); STEPS; freshSteps(): RunStep[]; IDLE: RunState; isExpectedRefusal(beat: Beat): boolean; reduce(state: RunState, event: RunEvent): RunState; canRun(state: RunState): boolean; canCancel(state: RunState): boolean`, `type StartRun = (emit, signal) => Promise<void>; startInBrowser: StartRun; interface StoryRun { state; run; cancel; canRun; canCancel }; useStoryRun(start?: StartRun): StoryRun; downloadRecord(record: BrowserRun, doc?: DocumentLike, urls?: UrlLike): void; CONSOLE_INTRO; consoleLine(event: RunEvent): string | undefined; runFromConsole(options?: ConsoleOptions): Promise<RunState> (on the dev server: (await import("/src/run/console.ts")).runFromConsole())`, `RUN_ANCHOR = "run"; runHref(base?: string): string (the exit window with #run); LandingContent.hero.run and LandingContent.closing.run: { label: "Run it in your browser", href: runHref(base) }`, `APP_LEDE; PAGE_NOTE; RUN_TITLE; RUN_DISCLOSURE; RUN_LABEL; RUN_ACTIONS { run; cancel; again; download; reference }; fallbackOffer(reason: string): string; web/test/run/copy.test.tsx: once a page component uses useStoryRun, no file in web/ says the page sends no transactions and Masthead and Disclosure render APP_LEDE and PAGE_NOTE`
@@ -6953,13 +6954,14 @@ afterEach(cleanup);
 const content = landingContent(proofOf(parseSnapshot(story), parseCircleRun(circle)));
 
 describe("LandingHero", () => {
-  it("states the promise over the picture, with the mocks line, both actions in the header and the run pill under the lede", () => {
+  it("states the promise over the picture under its testnet label, without the mocks line, with both actions in the header and the run pill under the lede", () => {
     const { container } = render(<LandingHero content={content} />);
     expect(container.querySelector("section")?.getAttribute("data-section")).toBe("hero");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(content.hero.promise);
     expect(screen.getByText(content.hero.eyebrow).className).toBe("label");
     expect(screen.getByText(content.hero.summary).className).toBe("hero__lede");
-    expect(screen.getByText(MOCKS_LINE)).toBeTruthy();
+    expect(screen.queryByText(MOCKS_LINE)).toBeNull();
+    expect(container.querySelector(".hero__small")).toBeNull();
     expect(screen.getByRole("link", { name: "Launch app" }).getAttribute("href")).toBe("/app/");
     expect(screen.getByRole("link", { name: "View source" }).getAttribute("href")).toBe(content.hero.source.href);
     const run = screen.getByRole("link", { name: "Run it in your browser" });
@@ -7050,11 +7052,13 @@ describe("Landing", () => {
     for (const anchor of LANDING_NAV) expect(container.querySelector(anchor.href)).not.toBeNull();
   });
 
-  it("shows the proof's figures, the Circle run and the mocks line on the hero and in the footer", () => {
+  it("shows the proof's figures, the Circle run and the mocks line in the footer only", () => {
     render(<Landing content={content} />);
     for (const figure of content.proof.figures) expect(screen.getByRole("heading", { level: 3, name: figure.value })).toBeTruthy();
     expect(screen.getByRole("heading", { name: content.proof.circle?.title ?? "" })).toBeTruthy();
-    expect(screen.getAllByText(MOCKS_LINE)).toHaveLength(2);
+    const mocks = screen.getAllByText(MOCKS_LINE);
+    expect(mocks).toHaveLength(1);
+    expect(mocks[0]?.closest("[data-section]")?.getAttribute("data-section")).toBe("footer");
     expect(screen.getByText(content.proof.label).className).toBe("label");
     expect(screen.getAllByText(/^License: Apache-2\.0$/)).toHaveLength(1);
   });
@@ -7863,7 +7867,6 @@ export function LandingHero({ content }: Props) {
             {hero.run.label}
           </PillLink>
         </div>
-        <p className="hero__small">{hero.mocks}</p>
       </Hero>
     </section>
   );
@@ -8167,7 +8170,7 @@ Message: `feat(web-ui): Run the story panel at /app/#run, the page's words about
 - Create: `docs/design/build/run-failed-desktop.png`
 - Create: `docs/design/build/run-failed-mobile.png`
 
-**Depends on:** Task 21, Task 22, frontend-run:6, demo:9, optionals:7
+**Depends on:** Task 21, Task 22, Task 24, frontend-run:6, demo:9, optionals:7
 **Effort:** medium
 **Provides:** `npm --prefix web run visual (docs/design/build/landing-{desktop,mobile}.png, docs/design/build/exit-window-{desktop,mobile}.png, docs/design/build/run-{idle,running,done,cancelled,failed}-{desktop,mobile}.png); web/test/visual/run-states.html (dev server only, never built)`
 **Requires:** `npm --prefix web run visual after frontend-ui:19 and :20 (docs/design/build/landing-desktop.png, docs/design/build/landing-mobile.png, docs/design/build/exit-window-desktop.png, docs/design/build/exit-window-mobile.png)`, `RunPanel({ start, reference }: { start?: StartRun; reference?: string | undefined }) in the exit window's band id="run"; STEP_TEXT: Record<StepState, string>; type PanelState; panelState(state: RunState): PanelState; interface RunSource { kind: "run"; tag; line }; Cell source: PanelSource | RecordSource | RunSource | "static" | undefined; Band({ tone, label, id, children }); PillButton({ onClick, disabled, variant, children }); App({ load, start }) with the run panel; Masthead({ onRefresh, refreshing, runLink }) with APP_LEDE; Disclosure() with PAGE_NOTE; LandingHero and Closing link to runHref() ("Run it in your browser"); web/test/support/run-events.ts: stepOf(id: string): number, recordedEvents(record: BrowserRun, until?: string): RunEvent[]`, `web/scripts/sync-wasm.mjs (npm predev and prebuild: copies wasm/*.wasm into web/public/wasm/, which git ignores, after checking wasm/SHA256SUMS; prints WASM SYNC OK); BUNDLED_SUMS: WasmSums; WASM_FILES; class WasmMismatch; wasmUrl(file: string, sha256: string, base?: string): string; type WasmFetch; loadWasm(fetchFn: WasmFetch, sums?: WasmSums, base?: string, signal?: AbortSignal): Promise<WasmFiles>`, `deployments/testnet.json and docs/evidence/demo-run-testnet.md (must-have reference run, tag reference-musthave)`, `deployments/testnet-circle.json and docs/evidence/demo-run-circle.md`
@@ -8431,3 +8434,146 @@ Open `docs/design/build/landing-*.png`, `exit-window-*.png` and `run-{idle,runni
 
 The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
 Message: `test(web-ui): visual check of /, /app/ and the run panel's five states at 1440 and 390 px`
+
+### Task 24: Landing hero fills the first screen, with the ring above the centred headline
+
+**Files:**
+- Modify: `web/src/landing/sections/top.css`
+- Test: `web/test/landing/hero-height.test.ts`
+
+**Depends on:** Task 11, Task 13, Task 14, Task 22, frontend-landing:5
+**Effort:** low
+**Provides:** `.landing-hero .hero { min-height: max(var(--hero-h), 100svh) } (100vh fallback): the landing's hero fills the first screen at 1440 px and 390 px, never shorter than --hero-h; below 900 px .landing-hero .art--hero keeps the picture's 1440 / 700 proportions at the band's height and centres the ring above the headline; the exit window's hero is unchanged`
+**Requires:** `HeroArt({ className }); PlatesArt({ className }); BellArt({ className }); RingArt({ className }); web/src/art/art.css (.art, .art__float)`, `SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink`, `LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })`, `LandingContent.hero has no mocks field and LandingHero renders no mocks line: MOCKS_LINE is footer.mocks only; the hero keeps its label hero.eyebrow "Stellar testnet · Soroban", and the proof ("Stellar testnet · labelled mocks") and the honest scope keep their mock wording (spec section 8.2, content rule 4)`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+HeroArt({ className }); PlatesArt({ className }); BellArt({ className }); RingArt({ className }); web/src/art/art.css (.art, .art__float)
+SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink
+LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })
+LandingContent.hero has no mocks field and LandingHero renders no mocks line: MOCKS_LINE is footer.mocks only; the hero keeps its label hero.eyebrow "Stellar testnet · Soroban", and the proof ("Stellar testnet · labelled mocks") and the honest scope keep their mock wording (spec section 8.2, content rule 4)
+```
+
+Why (user override, 2026-12-22; `docs/design/frontend-reference.md`, deviations): the user asked for the landing's black hero band to fill the viewport at 1440 px and 390 px, with the headline centred and the ring picture above it, instead of the reference's measured 701 px. `Hero` (`web/src/site/blocks.tsx`) already centres its content in the space under the header; `LandingHero` wraps it in `section.landing-hero`, so a rule scoped to `.landing-hero` changes the landing only. The exit window's compact hero keeps `calc(var(--hero-h) * 0.72)`. `min-height` becomes the larger of `--hero-h` (700 px, 520 px below 900 px) and the small viewport height, so the band never shrinks below today's height and the content can still grow it. `100vh` comes first as the fallback for browsers without `svh`. `HeroArt` is a 1440 × 700 picture drawn with `preserveAspectRatio="xMidYMin slice"`, its ring at x 900. On a 390 × 844 screen a full-height band scales the picture by 844 / 700, and the slice's centred crop then puts the ring past the right edge. So below 900 px the picture keeps its own proportions at the band's height (`aspect-ratio: 1440 / 700`) and moves left by 900 / 1440 = 62.5 % of its width from the centre line, which puts the ring on the centre line, above the headline. Above 900 px the picture keeps the slice crop, which already shows the ring above the headline. The rules go after `#problem .ticker`, the last rule of `top.css` both before and after `frontend-ui:22`. If W2 is cut, this task stays: it drops its `frontend-ui:22` edge and applies unchanged (spec section 2). jsdom lays nothing out, so the test reads the stylesheet and ties the shift to the picture's own numbers; `frontend-ui:23` screenshots the result at 1440 × 900 and 390 × 844.
+
+- [ ] **Step 1: Create `web/test/landing/hero-height.test.ts`**
+
+```ts
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+/**
+ * The landing's hero fills the first screen (user override of the reference's measured 701 px, 2026-12-22,
+ * docs/design/frontend-reference.md). jsdom lays nothing out, so this reads the stylesheet `Top.tsx` imports
+ * and ties the picture's shift to `HeroArt`'s own numbers; the visual check screenshots the band in a browser.
+ */
+const css = readFileSync("src/landing/sections/top.css", "utf8").replace(/\r\n/g, "\n");
+const art = readFileSync("src/art/Art.tsx", "utf8").replace(/\r\n/g, "\n");
+
+/** The declarations of the first rule with exactly this selector in `source`, in order. */
+function declarations(source: string, selector: string): string[] {
+  const at = source.indexOf(`${selector} {`);
+  if (at < 0) return [];
+  const open = source.indexOf("{", at);
+  return source
+    .slice(open + 1, source.indexOf("}", open))
+    .split(";")
+    .map((declaration) => declaration.trim())
+    .filter(Boolean);
+}
+
+/** `HeroArt`'s viewBox size and its ring's centre, read from the component. */
+function heroArt(): { width: number; height: number; ringX: number } {
+  const hero = art.slice(art.indexOf("export function HeroArt"), art.indexOf("export function PlatesArt"));
+  const view = /viewBox="0 0 (\d+) (\d+)"/.exec(hero);
+  const ring = /<Ring id=\{id\} cx=\{(\d+)\}/.exec(hero);
+  if (view === null || ring === null) throw new Error("HeroArt has no viewBox or no ring");
+  return { width: Number(view[1]), height: Number(view[2]), ringX: Number(ring[1]) };
+}
+
+describe("the landing's hero band", () => {
+  it("fills the first screen: at least the small viewport's height, never shorter than --hero-h, with a 100vh fallback first", () => {
+    expect(declarations(css, ".landing-hero .hero")).toEqual(["min-height: max(var(--hero-h), 100vh)", "min-height: max(var(--hero-h), 100svh)"]);
+  });
+
+  it("keeps the ring above the centred headline below 900 px: the picture keeps its proportions and puts the ring on the centre line", () => {
+    const media = css.indexOf("@media (max-width: 899px) {");
+    expect(media).toBeGreaterThan(-1);
+    const { width, height, ringX } = heroArt();
+    expect((ringX / width) * 100).toBe(62.5);
+    expect(declarations(css.slice(media), ".landing-hero .art--hero")).toEqual([
+      "position: absolute",
+      "top: 0",
+      "left: 50%",
+      "width: auto",
+      "height: 100%",
+      `aspect-ratio: ${width} / ${height}`,
+      `transform: translateX(-${(ringX / width) * 100}%)`,
+    ]);
+  });
+
+  it("changes only the landing: every hero rule in this stylesheet is scoped to .landing-hero", () => {
+    const selectors = [...css.matchAll(/^\s*([^\s@/{}][^{\n]*?)\s*\{/gm)].map((match) => match[1] ?? "");
+    const hero = selectors.filter((selector) => /\.hero\b|\.art--hero\b/.test(selector));
+    expect(hero.length).toBe(2);
+    for (const selector of hero) expect(selector.startsWith(".landing-hero ")).toBe(true);
+  });
+});
+```
+
+- [ ] **Step 2: Run it and watch it fail**
+
+Run: `npm --prefix web run test -- test/landing/hero-height.test.ts`
+Where: Windows, repo root (PowerShell or Git Bash)
+Expected: FAIL: `top.css` has no `.landing-hero .hero` rule and no narrow-screen rule for the picture
+
+- [ ] **Step 3: Edit `web/src/landing/sections/top.css` (append the hero rules after the last rule)**
+
+Replace:
+
+```css
+#problem .ticker {
+  justify-content: center;
+}
+```
+
+With:
+
+```css
+#problem .ticker {
+  justify-content: center;
+}
+
+/* The landing's hero fills the first screen (user override, docs/design/frontend-reference.md): never shorter than --hero-h, else the small viewport's height; 100vh is the fallback where svh is unknown. The exit window's compact hero is unchanged. */
+.landing-hero .hero {
+  min-height: max(var(--hero-h), 100vh);
+  min-height: max(var(--hero-h), 100svh);
+}
+
+/* Below 900 px the full-height band would crop the ring out of the picture: the picture keeps its 1440 / 700 proportions at the band's height and moves so the ring (x 900 of 1440) sits on the centre line, above the headline. */
+@media (max-width: 899px) {
+  .landing-hero .art--hero {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1440 / 700;
+    transform: translateX(-62.5%);
+  }
+}
+```
+
+- [ ] **Step 4: Run the gate**
+
+Run: `npm --prefix web run test -- test/landing/hero-height.test.ts test/landing/top.test.tsx test/landing/landing.test.tsx test/typecheck.test.ts`
+Where: Windows, repo root (PowerShell or Git Bash)
+Expected: Test Files  4 passed (4)
+
+- [ ] **Step 5: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `feat(web-ui): the landing hero fills the first screen, with the ring above the centred headline`

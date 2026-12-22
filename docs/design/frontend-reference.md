@@ -68,7 +68,7 @@ so Superstate's "01–04" numbers become the bronze contract call of each step.
 
 | # | Our section (spec 8.2) | Superstate band borrowed | How it maps | Imagery (original, `web/src/art/`) |
 |---|---|---|---|---|
-| L1 | Hero | S1 dark hero | Header bar: original mark + "Afterhours" (link to `/`), anchors How it works · Who it is for · Control · Proof · Scope, outline pill **View source**, solid white pill **Launch app**. Centred: bronze eyebrow, H1 = `hero.promise` 60/60, lede = `hero.summary` 18/26, then one solid white pill **Run it in your browser** (`hero.run`, to `/app/#run`) 16 px above and below, then the mocks line 14/20 `#d7d7d7` | `HeroArt`: dark rolls ruled by hairlines, running diagonally, a metallic ring resting above the headline, vignette and grain; the ring drifts slowly |
+| L1 | Hero | S1 dark hero | Header bar: original mark + "Afterhours" (link to `/`), anchors How it works · Who it is for · Control · Proof · Scope, outline pill **View source**, solid white pill **Launch app**. Centred: bronze eyebrow, H1 = `hero.promise` 60/60, lede = `hero.summary` 18/26, then one solid white pill **Run it in your browser** (`hero.run`, to `/app/#run`) 16 px above and below. No mocks line on the hero (user decision, 2026-12-22): it stays in the footer, and the proof keeps its "Stellar testnet · labelled mocks" label. The band fills the first screen (user override, see the deviations) | `HeroArt`: dark rolls ruled by hairlines, running diagonally, a metallic ring resting above the headline, vignette and grain; the ring drifts slowly |
 | L2 | The problem | S2 white split + S4 ticker pair | Split: label "The problem", H2 = `problem.title`, body = `problem.body` (`#767676`). Below it, the ticker pair contrasts `problem.window` and `problem.desk`, centred, each with an original round glyph | `PlatesArt`: a tall stack of brushed-metal plates on a warm grey ground, the top plate ruled into a grid |
 | L3 | How it works | S5 black split + S6 numbered cells | Black split: H2 = `how.title`, body = `how.intro`, image half = the diagram. Then 3 black cells (S6): bronze kicker = the call (`exit(seller, shares, min_out)` …) where Superstate has "01", title 24/30, body `#d7d7d7`, link to the step's reference-run transaction | `CallsDiagram`: three metal discs on a bronze rail with arrows, each with the step's name and call |
 | L4 | Who it is for | S7 black ticker rows + S3 text band (on black) | Title cell, then 2 × 2 black ticker tiles: glyph, `who`, the call as grey mono "ticker", then the body | original round glyphs (no logos) |
@@ -147,7 +147,8 @@ self-hosted through Fontsource: **Inter** (`@fontsource-variable/inter` 5.3.2) a
   80 80 64. Ticker tiles: 48 px block.
 - Label → title 32 px; title → pill 32 px; kicker → title 24 px; title → body 8 px.
 - Header 88 px (56 + 16 above and below); hero `--hero-h` 700 px (mobile 520: our promise and summary are longer than the
-  reference's); picture halves `--art-h` 475 px (mobile 256 px, on top of the text).
+  reference's); the landing's hero is at least the viewport's height (user override, deviations below). Picture halves `--art-h`
+  475 px (mobile 256 px, on top of the text).
 - Pills: 1 px currentColor, radius 9999 px, 8 × 16 px, 14/20; solid pills fill with the band's text colour.
 - Tiles: 2 or 3 columns from 900 px; a short last row widens to fill the grid.
 
@@ -191,6 +192,7 @@ picture is decorative (`aria-hidden`) and fills its frame.
 | Mobile hamburger menu | anchors hidden, pills kept | every section is one scroll away; no menu script |
 | Fade-in on scroll | none | content visible without script and in screenshots |
 | Footer legal `#767676` | `#8f8f8f` | WCAG AA on `#1f1f1f` |
+| Hero band 701 px tall (mobile 393), as measured (S1) | the landing's hero fills the first screen: `min-height: max(var(--hero-h), 100svh)` (`100vh` fallback), headline centred, ring above it; below 900 px the picture keeps its 1440 / 700 proportions and centres the ring (`frontend-ui:24`). The exit window's compact hero is unchanged | **user override, 2026-12-22**: the user's explicit visual instruction for the landing at 1440 and 390 px |
 
 **Visual check (`frontend-ui:23`).** `npm --prefix web run visual` writes `docs/design/build/landing-*`, `exit-window-*` and
 `run-{idle,running,done,cancelled,failed}-{desktop,mobile}.png`. Idle, cancelled and failed are the built `/app/` with Friendbot held or

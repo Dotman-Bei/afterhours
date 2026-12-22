@@ -6,6 +6,7 @@
 **Source spec:** docs/superpowers/specs/2026-12-21-afterhours-design.md
 
 **Written:** 2026-12-22 by the architect's frontend scope amendment (spec section 8, amended). Before this plan was committed, it and `frontend-data` Task 7 were replayed from their text on a fresh worktree of `9169a38`, in the order Task 1, `frontend-data:7`, Task 2, Task 3, Task 4: every failing step failed, every gate passed, every worktree held only declared files, and the full web suite then passed (22 files, 84 tests).
+**Amended 2026-12-22 (architect, user-directed; seat `claude-opus-5-5`, effort `xhigh`).** Task 5: the landing's hero drops the mocks line, which stays in the footer; the proof and the honest scope keep their mock labelling (spec section 8.2, content rule 4). It depends on no run task, so it stays if W2 is cut. `frontend-ui:22` runs after it. Before it was committed, Task 5 was replayed from its text on scratch worktrees of `main`, with and without the run tasks after it: the failing step failed and the gate passed.
 **Review mode:** checkpoint tasks: none. Every task in this plan is autonomous.
 **Human-gated tasks (`human_gate: true` in the manifest):** none. Tasks 2 to 4 read the committed evidence of the `optionals:4` and `optionals:7` human gates; nothing here touches the network.
 **Where gates run:** Windows, repo root. Task 1's gate is PowerShell because Git Bash rewrites `/afterhours/` into a Windows path; the other gates run in PowerShell or Git Bash.
@@ -1207,3 +1208,181 @@ Expected: Test Files  2 passed (2)
 
 The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
 Message: `feat(web-landing): landing copy with evidence-only numbers and links, enforced by tests`
+
+### Task 5: Landing hero without the mocks line: the footer, the proof and the scope keep the mock labelling
+
+**Files:**
+- Modify: `web/src/landing/content.ts`
+- Modify: `web/src/landing/sections/Top.tsx`
+- Test: `web/test/landing/content.test.ts`
+- Test: `web/test/landing/top.test.tsx`
+- Test: `web/test/landing/landing.test.tsx`
+
+**Depends on:** Task 4, frontend-ui:14, frontend-ui:15, frontend-ui:20
+**Effort:** low
+**Provides:** `LandingContent.hero has no mocks field and LandingHero renders no mocks line: MOCKS_LINE is footer.mocks only; the hero keeps its label hero.eyebrow "Stellar testnet · Soroban", and the proof ("Stellar testnet · labelled mocks") and the honest scope keep their mock wording (spec section 8.2, content rule 4)`
+**Requires:** `landingContent(proof: Proof, base?: string): LandingContent; bundledLandingContent(base?: string): LandingContent | undefined; MOCKS_LINE; amount(base: bigint): string; span(seconds: number): string; REPO_URL; repoFile(path: string): string; repoTag(tag: string): string`, `LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })`, `Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })`
+
+Upstream interfaces this task uses (provided by the tasks it depends on):
+
+```text
+landingContent(proof: Proof, base?: string): LandingContent; bundledLandingContent(base?: string): LandingContent | undefined; MOCKS_LINE; amount(base: bigint): string; span(seconds: number): string; REPO_URL; repoFile(path: string): string; repoTag(tag: string): string
+LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })
+Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })
+```
+
+Why (spec section 8.2, content rule 4; user decision, 2026-12-22): the landing's hero drops the mocks line ("Testnet demo. Every fund, issuer, transfer agent, NAV publisher and dollar here is a labelled mock (MOCKFUND, TESTUSD). Not audited, not production-ready."). The hero keeps its small label "Stellar testnet · Soroban". The same line stays in the footer, the proof keeps its label "Stellar testnet · labelled mocks", and the honest scope keeps its testnet and mock items. The exit window's masthead lede and the run panel's copy (`web/src/run/copy.ts`) do not change. This task does not depend on the run feature, so it stays if W2 is cut (spec section 2). `frontend-ui:22`, which replaces `Top.tsx` and both React test files, runs after this task and keeps the hero without the line.
+
+- [ ] **Step 1: Edit `web/test/landing/content.test.ts` (the hero has no mocks line; the footer, the proof and the scope keep the mock wording)**
+
+Replace:
+
+```ts
+  it("makes no invented claims and labels the mocks", () => {
+    for (const text of stringsIn(content)) for (const banned of BANNED) expect(banned.test(text), `"${text}" matches ${banned}`).toBe(false);
+    expect(content.hero.mocks).toBe(MOCKS_LINE);
+    expect(content.footer.mocks).toBe(MOCKS_LINE);
+```
+
+With:
+
+```ts
+  it("keeps the mocks line off the hero, under its testnet label, and in the footer, the proof and the scope", () => {
+    expect("mocks" in content.hero).toBe(false);
+    for (const text of stringsIn(content.hero)) expect(text).not.toMatch(/labelled mock|Not audited|production-ready/);
+    expect(content.hero.eyebrow).toBe("Stellar testnet · Soroban");
+    expect(content.footer.mocks).toBe(MOCKS_LINE);
+    expect(content.proof.label).toBe("Stellar testnet · labelled mocks");
+    expect(content.scope.items.some((item) => item.includes("labelled mock"))).toBe(true);
+  });
+
+  it("makes no invented claims and labels the mocks", () => {
+    for (const text of stringsIn(content)) for (const banned of BANNED) expect(banned.test(text), `"${text}" matches ${banned}`).toBe(false);
+    expect(content.footer.mocks).toBe(MOCKS_LINE);
+```
+
+- [ ] **Step 2: Edit `web/test/landing/top.test.tsx` (the hero renders no mocks line)**
+
+Replace:
+
+```tsx
+  it("states the promise over the picture, with the mocks line and both actions in the header", () => {
+```
+
+With:
+
+```tsx
+  it("states the promise over the picture under its testnet label, without the mocks line, with both actions in the header", () => {
+```
+
+Replace:
+
+```tsx
+    expect(screen.getByText(MOCKS_LINE)).toBeTruthy();
+```
+
+With:
+
+```tsx
+    expect(screen.queryByText(MOCKS_LINE)).toBeNull();
+    expect(container.querySelector(".hero__small")).toBeNull();
+```
+
+- [ ] **Step 3: Edit `web/test/landing/landing.test.tsx` (the mocks line appears once, in the footer)**
+
+Replace:
+
+```tsx
+  it("shows the proof's figures, the Circle run and the mocks line on the hero and in the footer", () => {
+```
+
+With:
+
+```tsx
+  it("shows the proof's figures, the Circle run and the mocks line in the footer only", () => {
+```
+
+Replace:
+
+```tsx
+    expect(screen.getAllByText(MOCKS_LINE)).toHaveLength(2);
+```
+
+With:
+
+```tsx
+    const mocks = screen.getAllByText(MOCKS_LINE);
+    expect(mocks).toHaveLength(1);
+    expect(mocks[0]?.closest("[data-section]")?.getAttribute("data-section")).toBe("footer");
+```
+
+- [ ] **Step 4: Run them and watch them fail**
+
+Run: `npm --prefix web run test -- test/landing/content.test.ts test/landing/top.test.tsx test/landing/landing.test.tsx`
+Where: Windows, repo root (PowerShell or Git Bash)
+Expected: FAIL: the hero still carries `mocks` and renders the mocks line, so the content, hero and landing tests each fail one case
+
+- [ ] **Step 5: Edit `web/src/landing/content.ts` (the hero loses its `mocks` field; the footer keeps it)**
+
+Replace:
+
+```ts
+  hero: { eyebrow: string; promise: string; summary: string; mocks: string; launch: Link; run: Link; source: Link };
+```
+
+With:
+
+```ts
+  hero: { eyebrow: string; promise: string; summary: string; launch: Link; run: Link; source: Link };
+```
+
+Replace:
+
+```ts
+/** The mocks line of the README's first screen (spec section 11.2), on the hero and in the footer. */
+```
+
+With:
+
+```ts
+/** The mocks line of the README's first screen (spec section 11.2), in the footer (spec section 8.2, content rule 4); the hero carries only its testnet label. */
+```
+
+Replace:
+
+```ts
+      mocks: MOCKS_LINE,
+      launch,
+```
+
+With:
+
+```ts
+      launch,
+```
+
+- [ ] **Step 6: Edit `web/src/landing/sections/Top.tsx` (the hero renders no mocks line)**
+
+Replace:
+
+```tsx
+        <p className="hero__lede">{hero.summary}</p>
+        <p className="hero__small">{hero.mocks}</p>
+```
+
+With:
+
+```tsx
+        <p className="hero__lede">{hero.summary}</p>
+```
+
+- [ ] **Step 7: Run the gate**
+
+Run: `npm --prefix web run test -- test/landing/content.test.ts test/landing/top.test.tsx test/landing/landing.test.tsx test/typecheck.test.ts`
+Where: Windows, repo root (PowerShell or Git Bash)
+Expected: Test Files  4 passed (4)
+
+- [ ] **Step 8: Commit (orchestrator-performed; no agent runs this)**
+
+The orchestrator re-runs the gate, scope-checks the worktree against `Files:`, and commits exactly those paths with this message.
+Message: `feat(web-landing): the hero drops the mocks line; the footer, the proof and the scope keep the mock labelling`

@@ -3239,7 +3239,8 @@
         "frontend-run:8",
         "frontend-run:10",
         "frontend-run:11",
-        "frontend-run:12"
+        "frontend-run:12",
+        "frontend-landing:5"
       ],
       "effort": "high",
       "files": {
@@ -3302,6 +3303,7 @@
       "depends_on": [
         "frontend-ui:21",
         "frontend-ui:22",
+        "frontend-ui:24",
         "frontend-run:6",
         "demo:9",
         "optionals:7"
@@ -3346,6 +3348,87 @@
         "expect": "VISUAL CHECK PASS: 14 screenshots, 11 landing sections, 11 panels, 5 run states, no horizontal overflow"
       },
       "commit": "test(web-ui): visual check of /, /app/ and the run panel's five states at 1440 and 390 px",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-landing:5",
+      "subsystem": "frontend-landing",
+      "title": "Landing hero without the mocks line: the footer, the proof and the scope keep the mock labelling",
+      "plan": "docs/superpowers/plans/2026-12-22-frontend-landing.md",
+      "depends_on": [
+        "frontend-landing:4",
+        "frontend-ui:14",
+        "frontend-ui:15",
+        "frontend-ui:20"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [],
+        "modify": [
+          "web/src/landing/content.ts",
+          "web/src/landing/sections/Top.tsx"
+        ],
+        "test": [
+          "web/test/landing/content.test.ts",
+          "web/test/landing/top.test.tsx",
+          "web/test/landing/landing.test.tsx"
+        ]
+      },
+      "provides": [
+        "LandingContent.hero has no mocks field and LandingHero renders no mocks line: MOCKS_LINE is footer.mocks only; the hero keeps its label hero.eyebrow \"Stellar testnet · Soroban\", and the proof (\"Stellar testnet · labelled mocks\") and the honest scope keep their mock wording (spec section 8.2, content rule 4)"
+      ],
+      "requires": [
+        "landingContent(proof: Proof, base?: string): LandingContent; bundledLandingContent(base?: string): LandingContent | undefined; MOCKS_LINE; amount(base: bigint): string; span(seconds: number): string; REPO_URL; repoFile(path: string): string; repoTag(tag: string): string",
+        "LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })",
+        "Landing({ content }: { content?: LandingContent | undefined }); Proof({ content }); Scope({ content }); Neighbours({ content }); Closing({ content }); LandingFooter({ content })"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/content.test.ts test/landing/top.test.tsx test/landing/landing.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  4 passed (4)"
+      },
+      "commit": "feat(web-landing): the hero drops the mocks line; the footer, the proof and the scope keep the mock labelling",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:24",
+      "subsystem": "frontend-ui",
+      "title": "Landing hero fills the first screen, with the ring above the centred headline",
+      "plan": "docs/superpowers/plans/2026-12-21-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:11",
+        "frontend-ui:13",
+        "frontend-ui:14",
+        "frontend-ui:22",
+        "frontend-landing:5"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [],
+        "modify": [
+          "web/src/landing/sections/top.css"
+        ],
+        "test": [
+          "web/test/landing/hero-height.test.ts"
+        ]
+      },
+      "provides": [
+        ".landing-hero .hero { min-height: max(var(--hero-h), 100svh) } (100vh fallback): the landing's hero fills the first screen at 1440 px and 390 px, never shorter than --hero-h; below 900 px .landing-hero .art--hero keeps the picture's 1440 / 700 proportions at the band's height and centres the ring above the headline; the exit window's hero is unchanged"
+      ],
+      "requires": [
+        "HeroArt({ className }); PlatesArt({ className }); BellArt({ className }); RingArt({ className }); web/src/art/art.css (.art, .art__float)",
+        "SiteHeader({ home, nav, children }); Hero({ art, header, children, compact }); Section({ id, tone, label, children }); Split({ label, title, art, children }); TextBlock({ title, children }); Tiles({ columns, children }); StepTile({ kicker, title, children }); TickerTile({ glyph, name, ticker, children }); EditorialTile({ source, category, title, children, link }); PillLink({ href, variant, children }); TextLink({ href, className, children }); Label({ children }); Ghost(); interface NavLink",
+        "LandingHero({ content }); Problem({ content }); HowItWorks({ content }); Audiences({ content }); Control({ content }); LANDING_NAV; Glyph({ turn })",
+        "LandingContent.hero has no mocks field and LandingHero renders no mocks line: MOCKS_LINE is footer.mocks only; the hero keeps its label hero.eyebrow \"Stellar testnet · Soroban\", and the proof (\"Stellar testnet · labelled mocks\") and the honest scope keep their mock wording (spec section 8.2, content rule 4)"
+      ],
+      "gate": {
+        "run": "npm --prefix web run test -- test/landing/hero-height.test.ts test/landing/top.test.tsx test/landing/landing.test.tsx test/typecheck.test.ts",
+        "expect": "Test Files  4 passed (4)"
+      },
+      "commit": "feat(web-ui): the landing hero fills the first screen, with the ring above the centred headline",
       "human_gate": false,
       "allow_empty": false,
       "status": "pending"
