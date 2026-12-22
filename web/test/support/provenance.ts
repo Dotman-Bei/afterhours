@@ -1,5 +1,6 @@
 import type { Snapshot } from "../../src/data/types";
 import type { CircleRun } from "../../src/landing/circle-run";
+import { headlineAmount } from "../../src/data/figures";
 import { amount, span } from "../../src/landing/content";
 import type { Proof } from "../../src/landing/proof";
 import { formatUnits, formatUtc } from "../../src/ui/format";
@@ -46,6 +47,7 @@ export function evidenceNumbers(proof: Proof): Set<string> {
     String(refused.code), String(refused.ledger),
     amount(unaffected.shares), amount(unaffected.payout),
     amount(lp.deposited), amount(lp.withdrawn), amount(lp.profit), amount(lp.shareValueBefore), amount(lp.shareValueAfter),
+    headlineAmount(lp.withdrawn), headlineAmount(lp.profit),
     String(proof.transactions), String(proof.deployedLedger), String(proof.finalLedger),
     String(params.feeBps), String(params.maxNavChangeBps), leading(span(params.maxNavAge)), leading(span(params.maxSettleDelay)),
     ...(circle === undefined ? [] : [amount(circle.exit.shares), amount(circle.exit.payout), String(circle.exit.ledger), String(circle.transactions)]),

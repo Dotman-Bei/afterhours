@@ -1,4 +1,5 @@
 import { routeHref } from "../routes";
+import { amountFigure, exactAmount } from "../data/figures";
 import { explorerUrl, formatDuration, formatUnits, formatUtc } from "../ui/format";
 import { REPO_URL, repoFile, repoTag } from "./links";
 import { bundledProof, type Proof } from "./proof";
@@ -42,6 +43,8 @@ export interface Figure {
   value: string;
   unit: string;
   note: string;
+  /** Small detail text under the figure: the exact recorded amounts behind a rounded headline (spec section 8.2). */
+  detail?: string;
   link: Link;
 }
 
@@ -94,6 +97,8 @@ export function landingContent(proof: Proof, base: string = import.meta.env.BASE
   const { params, exit, refused, unaffected, lp, circle } = proof;
   const fee = `${params.feeBps} bps`;
   const recorded = formatUtc(proof.recordedAt);
+  const profit = amountFigure(lp.profit, "TESTUSD");
+  const withdrawn = amountFigure(lp.withdrawn, "TESTUSD");
   const launch: Link = { label: "Launch app", href: routeHref("app", base) };
   const source: Link = { label: "View source", href: REPO_URL };
   const transcript: Link = { label: "Reference run transcript", href: repoFile("docs/evidence/demo-run-testnet.md") };
@@ -212,9 +217,12 @@ export function landingContent(proof: Proof, base: string = import.meta.env.BASE
         },
         {
           label: "LP profit",
-          value: amount(lp.profit),
+          value: profit.value,
           unit: "TESTUSD",
-          note: `The LP deposited ${amount(lp.deposited)} TESTUSD and, after the issuer settled, withdrew ${amount(lp.withdrawn)} TESTUSD: the exit fees plus one simulated day of NAV accrual. LP share value ${amount(lp.shareValueBefore)} → ${amount(lp.shareValueAfter)} TESTUSD.`,
+          note: `The LP deposited ${amount(lp.deposited)} TESTUSD and, after the issuer settled, withdrew ${withdrawn.value} TESTUSD: the exit fees plus one simulated day of NAV accrual. LP share value ${amount(lp.shareValueBefore)} → ${amount(lp.shareValueAfter)} TESTUSD.`,
+          ...(profit.exact === undefined && withdrawn.exact === undefined
+            ? {}
+            : { detail: `Exact amounts: profit ${exactAmount(lp.profit)} TESTUSD, withdrawn ${exactAmount(lp.withdrawn)} TESTUSD.` }),
           link: { label: "Withdrawal transaction", href: tx(proof.withdraw.txHash) },
         },
         {

@@ -60,7 +60,9 @@ describe("landingContent", () => {
     expect(exit?.note).toContain("Holder A sold 12,345 MOCKFUND at NAV 1.0000000, less the 25 bps fee, and was paid in ledger 1012.");
     expect(refused).toMatchObject({ value: "SellerNotAuthorized", unit: "code 4" });
     expect(refused?.note).toContain("Holder C, not frozen, then sold 2,000 MOCKFUND for 1,995 TESTUSD.");
-    expect(profit).toMatchObject({ value: "34.5678901", unit: "TESTUSD" });
+    expect(profit).toMatchObject({ value: "34.57", unit: "TESTUSD", detail: "Exact amounts: profit 34.5678901 TESTUSD, withdrawn 30,034.5678901 TESTUSD." });
+    expect(profit?.note).toContain("withdrew 30,034.57 TESTUSD");
+    expect(exit?.detail).toBeUndefined();
     expect(profit?.note).toContain("LP share value 1 → 1.0011522 TESTUSD.");
     expect(count).toMatchObject({ value: "20", unit: "transactions" });
     expect(content.proof.circle?.body).toContain("a holder sold 7 MOCKFUND for 6.9825 USDC in ledger 2008, in a 9-transaction run");

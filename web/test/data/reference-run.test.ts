@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bundledReferenceRun, CHAPTERS, referenceRun } from "../../src/data/reference-run";
+import { bundledReferenceRun, CHAPTERS, referenceRun, SETUP_LABEL } from "../../src/data/reference-run";
 import { parseSnapshot } from "../../src/data/snapshot";
 import story from "../fixtures/story-run.json";
 
@@ -47,6 +47,17 @@ describe("referenceRun", () => {
     expect(run).toMatchObject({ recordedAt: "2026-12-27T09:42:00.000Z", deployedLedger: 1009, finalLedger: 1019 });
   });
 
+  it("spans the ledgers of its first and last transactions, setup included, not the deployment", () => {
+    expect(run).toMatchObject({ firstLedger: 1000, lastLedger: 1019 });
+    expect(run.firstLedger).toBe(Math.min(...run.setup.map((beat) => beat.ledger)));
+  });
+
+  it("numbers the nine chapters 1 to 9, after the unnumbered setup", () => {
+    expect(run.chapters.map((chapter) => chapter.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(CHAPTERS.map((chapter) => chapter.step - chapter.number)).toEqual(Array(9).fill(1));
+    expect(SETUP_LABEL).toBe("Before the story");
+  });
+
   it("keeps a run without the optional upload beats", () => {
     const withoutUploads = parseSnapshot({ ...story, beats: story.beats.filter((beat) => !beat.id.startsWith("upload-")) });
     expect(referenceRun(withoutUploads).chapters[0]?.beats.map((beat) => beat.id)).toEqual(["deploy-nav-feed", "nav-initial", "deploy-desk", "authorize-desk"]);
@@ -70,5 +81,8 @@ describe("bundledReferenceRun", () => {
     expect(committed.setup.length + inChapters).toBe(committed.transactions);
     const refused = committed.chapters.find((chapter) => chapter.id === "freeze")?.beats.find((beat) => beat.status === "FAILED");
     expect(refused?.contractError?.name).toBe("SellerNotAuthorized");
+    const ledgers = [...committed.setup, ...committed.chapters.flatMap((chapter) => chapter.beats)].map((beat) => beat.ledger);
+    expect([committed.firstLedger, committed.lastLedger]).toEqual([Math.min(...ledgers), Math.max(...ledgers)]);
+    expect(committed.firstLedger).toBeLessThan(committed.deployedLedger);
   });
 });
