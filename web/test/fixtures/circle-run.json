@@ -1,0 +1,34 @@
+{
+  "schema": "afterhours.circle-run/v1",
+  "network": "testnet",
+  "recordedAt": "2026-12-27T11:01:00.000Z",
+  "wasm": {
+    "desk": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "navFeed": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "contracts": {
+    "desk": "CAEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQSCIJBEEQTD2L",
+    "navFeed": "CAFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUCQKBIFAUTSM",
+    "fundSac": "CAFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQWCYLBMFQX4KO",
+    "dollarSac": "CAGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAYDAMBQGAZTCD"
+  },
+  "lp": "GAGQ2DINBUGQ2DINBUGQ2DINBUGQ2DINBUGQ2DINBUGQ2DINBUGQ3Y7Y",
+  "beats": [
+    { "id": "issuer-flags", "label": "Issuer sets AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (mock fund issuer)", "status": "SUCCESS", "txHash": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1", "ledger": 2000, "closedAt": "2026-12-27T11:00:00.000Z" },
+    { "id": "fund-sac", "label": "Stellar Asset Contract for MOCKFUND", "status": "SUCCESS", "txHash": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2", "ledger": 2001, "closedAt": "2026-12-27T11:00:05.000Z" },
+    { "id": "holder-funded", "label": "Holder trusts MOCKFUND and Circle USDC, is authorized, and receives MOCKFUND", "status": "SUCCESS", "txHash": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3", "ledger": 2002, "closedAt": "2026-12-27T11:00:10.000Z" },
+    { "id": "deploy-nav-feed", "label": "Deploy the NAV feed (issuer-pushed, SEP-40-shaped subset, 7 decimals)", "status": "SUCCESS", "txHash": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4", "ledger": 2003, "closedAt": "2026-12-27T11:00:15.000Z" },
+    { "id": "nav-initial", "label": "Issuer publishes NAV 1.0000000", "status": "SUCCESS", "txHash": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5", "ledger": 2004, "closedAt": "2026-12-27T11:00:20.000Z" },
+    { "id": "deploy-desk", "label": "Deploy the desk", "status": "SUCCESS", "txHash": "c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6", "ledger": 2005, "closedAt": "2026-12-27T11:00:25.000Z" },
+    { "id": "authorize-desk", "label": "Issuer authorizes the desk as a holder: set_authorized(desk, true)", "status": "SUCCESS", "txHash": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7", "ledger": 2006, "closedAt": "2026-12-27T11:00:30.000Z" },
+    { "id": "lp-deposit", "label": "Burner LP deposits Circle USDC", "status": "SUCCESS", "txHash": "c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8", "ledger": 2007, "closedAt": "2026-12-27T11:00:35.000Z" },
+    { "id": "exit", "label": "Holder sells 7 MOCKFUND for 6.9825 Circle USDC", "status": "SUCCESS", "txHash": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9", "ledger": 2008, "closedAt": "2026-12-27T11:00:40.000Z" }
+  ],
+  "exit": {
+    "seller": "GAHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4DQOBYHA4IX7",
+    "shares": "70000000",
+    "payout": "69825000",
+    "nav": "10000000",
+    "txHash": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9"
+  }
+}
