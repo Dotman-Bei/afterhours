@@ -3593,7 +3593,7 @@
       "commit": "docs: README installs the web app with npm --prefix web ci",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
