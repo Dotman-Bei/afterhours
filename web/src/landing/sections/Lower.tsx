@@ -120,6 +120,7 @@ export function Closing({ content }: Props) {
             <PillLink href={closing.launch.href} variant="solid">
               {closing.launch.label}
             </PillLink>
+            <PillLink href={closing.run.href}>{closing.run.label}</PillLink>
             <PillLink href={closing.source.href}>{closing.source.label}</PillLink>
           </>
         }

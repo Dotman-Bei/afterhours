@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseSnapshot } from "../../src/data/snapshot";
 import { composeModel, snapshotModel } from "../../src/data/view-model";
 import type { ExitWindowState } from "../../src/hooks/useExitWindow";
+import { APP_LEDE } from "../../src/run/copy";
 import { Masthead } from "../../src/ui/Masthead";
 import { SourceBanner } from "../../src/ui/SourceBanner";
 import fixture from "../fixtures/reference-run.json";
@@ -38,6 +39,14 @@ describe("Masthead", () => {
     expect((screen.getByRole("button", { name: "Refreshing…" }) as HTMLButtonElement).disabled).toBe(true);
     rerender(<Masthead />);
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("says only the run panel sends transactions, and links to it on the page that has it", () => {
+    const { rerender } = render(<Masthead />);
+    expect(screen.getByText(APP_LEDE).className).toBe("hero__lede");
+    expect(screen.queryByRole("link", { name: "Run the story" })).toBeNull();
+    rerender(<Masthead runLink />);
+    expect(screen.getByRole("link", { name: "Run the story" }).getAttribute("href")).toBe("#run");
   });
 });
 

@@ -51,6 +51,11 @@ export function LandingHero({ content }: Props) {
         <Label>{hero.eyebrow}</Label>
         <h1 className="hero__title">{hero.promise}</h1>
         <p className="hero__lede">{hero.summary}</p>
+        <div className="hero__actions">
+          <PillLink href={hero.run.href} variant="solid">
+            {hero.run.label}
+          </PillLink>
+        </div>
       </Hero>
     </section>
   );

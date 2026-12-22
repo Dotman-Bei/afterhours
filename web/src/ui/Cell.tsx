@@ -5,10 +5,10 @@ import "./cell.css";
 
 export type Tone = "black" | "white" | "paper" | "ink";
 
-/** A full-bleed band; its tone sets the hairline, label, meta and status colours of every cell inside it. */
-export function Band({ tone, label, children }: { tone: Tone; label: string; children: ReactNode }) {
+/** A full-bleed band; its tone sets the hairline, label, meta and status colours of every cell inside it. `id` makes it an in-page anchor (`#run`). */
+export function Band({ tone, label, id, children }: { tone: Tone; label: string; id?: string | undefined; children: ReactNode }) {
   return (
-    <section className={`band band--${tone}`} aria-label={label}>
+    <section className={`band band--${tone}`} id={id} aria-label={label}>
       {children}
     </section>
   );
@@ -20,13 +20,20 @@ export interface RecordSource {
   recordedAt: string;
 }
 
+/** The run panel's own label (spec section 8.6): its state as the tag, the run's label as the source line. */
+export interface RunSource {
+  kind: "run";
+  tag: "Ready" | "Live" | "Failed" | "Cancelled";
+  line: string;
+}
+
 interface CellProps {
   /** Stable id (`data-panel`) used by the tests and the visual check. */
   panel: string;
   /** The panel's name, shown top left. */
   name: string;
-  /** `undefined` until the first load finishes; `"static"` for content that never changes; a `RecordSource` for the recorded run. */
-  source: PanelSource | RecordSource | "static" | undefined;
+  /** `undefined` until the first load finishes; `"static"` for content that never changes; a `RecordSource` for the recorded run; a `RunSource` for the run panel. */
+  source: PanelSource | RecordSource | RunSource | "static" | undefined;
   /** An optional warning state (`data-state`), such as `stale` or `revoked`. */
   state?: string | undefined;
   className?: string | undefined;
@@ -41,6 +48,9 @@ export function Cell({ panel, name, source, state, className, children }: CellPr
   else if (source?.kind === "record") {
     tag = "Snapshot";
     meta = `Snapshot · reference run of ${formatUtc(source.recordedAt)}`;
+  } else if (source?.kind === "run") {
+    tag = source.tag;
+    meta = source.line;
   } else {
     tag = sourceTag(source);
     meta = source === undefined ? "Reading testnet…" : sourceLine(source);
@@ -96,10 +106,20 @@ export function ExternalLink({ href, children }: { href: string; children: React
   );
 }
 
-/** The reference's outline pill button. */
-export function PillButton({ onClick, disabled = false, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
+/** The reference's pill button: outline, or solid (filled with the band's text colour) for the panel's main action. */
+export function PillButton({
+  onClick,
+  disabled = false,
+  variant = "outline",
+  children,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  variant?: "outline" | "solid";
+  children: ReactNode;
+}) {
   return (
-    <button type="button" className="pill" onClick={onClick} disabled={disabled}>
+    <button type="button" className={variant === "solid" ? "pill pill--solid" : "pill"} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );

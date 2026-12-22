@@ -65,6 +65,7 @@ describe("Landing", () => {
       expect(link.getAttribute("target")).toBe(/^https?:/.test(href) ? "_blank" : null);
     }
     expect(screen.getAllByRole("link", { name: "Launch app" }).map((link) => link.getAttribute("href"))).toEqual(["/app/", "/app/"]);
+    expect(screen.getAllByRole("link", { name: "Run it in your browser" }).map((link) => link.getAttribute("href"))).toEqual(["/app/#run", "/app/#run"]);
   });
 
   it("adds no numbers: every figure on the page is read from the evidence", () => {

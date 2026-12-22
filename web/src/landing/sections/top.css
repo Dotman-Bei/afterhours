@@ -1,4 +1,12 @@
-/* Visual source: docs/design/frontend-reference.md. The landing's upper bands: the problem's ticker pair is centred like the reference's asset cells. */
+/* Visual source: docs/design/frontend-reference.md. The landing's upper bands: the hero's run pill under the lede, and the problem's ticker pair centred like the reference's asset cells. */
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
 #problem .tile--ticker {
   align-items: center;
   justify-content: center;

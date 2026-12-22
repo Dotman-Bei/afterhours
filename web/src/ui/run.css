@@ -1,0 +1,181 @@
+/* Visual source: docs/design/frontend-reference.md (A8). The run on paper: a heading cell with the disclosure and pills, the result as editorial tiles, the steps as ruled rows. */
+.run__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.run__disclosure {
+  max-width: 720px;
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+}
+
+.run__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* The solid pill fills with the band's text colour, here as on the landing. */
+.run .pill.pill--solid {
+  border-color: var(--pill-hover-bg);
+  background: var(--pill-hover-bg);
+  color: var(--pill-hover-fg);
+}
+
+.run .pill.pill--solid:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.run__status {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--meta);
+  overflow-wrap: anywhere;
+}
+
+.run__status:empty {
+  display: none;
+}
+
+/* A stopped run is never styled as a success: a danger rule on the left, the reason in ink, the error in mono. */
+.run__failure {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 880px;
+  margin-top: var(--space-8);
+  padding: var(--space-4) 0 var(--space-4) var(--space-4);
+  border-left: 2px solid var(--danger);
+}
+
+.run__failure[data-failure="cancelled"] {
+  border-left-color: var(--meta);
+}
+
+.run__reason {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+.run__detail {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--meta);
+  overflow-wrap: anywhere;
+}
+
+.run__result {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.run__result .tiles {
+  border-bottom: 1px solid var(--rule);
+}
+
+.run__result .tile--editorial {
+  padding: var(--space-8);
+}
+
+.run__result .fact {
+  font-size: var(--text-small);
+}
+
+.run__desk {
+  margin-top: var(--space-4);
+}
+
+/* The steps: ruled rows like the Reference run's chapters, number, title and state left, transactions right. */
+.run__steps {
+  display: grid;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.run__step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 900px) {
+  .run__step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-16);
+  }
+}
+
+.run__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.run__number {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-variant-numeric: tabular-nums;
+  color: var(--tag);
+}
+
+.run__title {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-weight: var(--weight-regular);
+}
+
+.run__step[data-state="pending"] .run__number,
+.run__step[data-state="pending"] .run__title {
+  color: var(--meta);
+}
+
+.run__mark--pending {
+  color: var(--meta);
+}
+
+.run__mark--running {
+  color: var(--tag);
+}
+
+.run__mark--success {
+  color: var(--ok);
+}
+
+/* Holder B's refused exit: the failure the story requires, in bronze, never in the success green. */
+.run__mark--failed-as-expected {
+  color: var(--tag);
+}
+
+.run__mark--failed {
+  color: var(--danger);
+}
+
+.run__mark--cancelled {
+  color: var(--meta);
+}
+
+.run__mark--running::before {
+  animation: run-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes run-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run__mark--running::before {
+    animation: none;
+  }
+}
