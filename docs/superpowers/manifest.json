@@ -2068,7 +2068,7 @@
       "commit": "feat(web): landing at / and exit window at /app/ as static pages under AFTERHOURS_WEB_BASE",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-landing:2",

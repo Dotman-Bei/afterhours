@@ -60,3 +60,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | optionals:7 | ff793fe | human | human | - | human-run (secret); gate EVIDENCE OK (circle): 9 transactions; desk wasm 5a8b8c8c; no secret keys in outputs |
 | optionals:8 | d50762f | standard | claude-sonnet-5-5 | high | README gate PASS re-run in PowerShell; 4 insertions only; recordedAt, dollarSac, desk, exit tx cross-checked vs deployments/testnet-circle.json |
 | frontend-data:7 | 195bf46 | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run: 7 passed, 28 tests; 6/6 files verbatim; executor skipped red-first step (code verbatim, accepted) |
+| frontend-landing:1 | 494d369 | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run in PowerShell: 3 passed, 5 tests, ROUTES OK under /afterhours/; 10/10 verbatim; red-first observed; full suite 19 files, 70 tests |
