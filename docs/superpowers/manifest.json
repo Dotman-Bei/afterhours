@@ -2222,7 +2222,7 @@
       "commit": "style(web-ui): re-measured tokens for the landing and the exit window",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:11",
