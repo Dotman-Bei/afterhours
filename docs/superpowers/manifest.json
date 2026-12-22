@@ -3466,7 +3466,7 @@
       "commit": "docs: README gains Try it in your browser, the run panel and its recorded browser run",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:11",
