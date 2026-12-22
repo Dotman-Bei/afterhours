@@ -1,0 +1,7 @@
+# Render and capture output stay out of git (demo-studio repo hygiene)
+render/
+capture/
+tts/
+qc/
+remotion/node_modules/
+remotion/out/

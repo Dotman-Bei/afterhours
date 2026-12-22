@@ -1,0 +1,18 @@
+{
+  "name": "afterhours-demo-video",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Remotion project for the Afterhours demo video (code only; renders and captures are git-ignored)",
+  "scripts": {
+    "stills": "node scripts/render-stills.mjs"
+  },
+  "dependencies": {
+    "@remotion/captions": "4.0.487",
+    "@remotion/cli": "4.0.487",
+    "@remotion/media": "4.0.487",
+    "mediabunny": "latest",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.487"
+  }
+}

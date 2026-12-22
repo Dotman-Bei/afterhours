@@ -123,3 +123,4 @@ Order: title card (inside S1's first ~3 s) → S1 → S2 → S3 → S4 → S5 �
 | date | event | by |
 |---|---|---|
 | 2026-12-22 | scripted | demo-studio |
+| 2026-12-22 | approved (whole call sheet, D1 repo URL as text only, D2 live-run hashes never shown as evidence) | user |

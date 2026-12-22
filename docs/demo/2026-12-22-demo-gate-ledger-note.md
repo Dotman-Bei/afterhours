@@ -38,3 +38,4 @@ Verdict for 2.5: **CLEAR** for a browser-only capture with Kokoro narration. One
 ## Status
 
 - 2026-12-22: script written (`docs/demo/2026-12-22-demo-script.md`), awaiting approval.
+- 2026-12-22: call sheet approved by the user, with D1 (repo URL as text only, no QR) and D2 (live-run hashes never shown as evidence). Remotion 4.0.487 project added under `docs/demo/remotion/`; storyboard stills rendered to `docs/demo/storyboard/` (title, S1-S9, outro, contact sheet), awaiting the user's approval. Layout change from the stills pass: footage is shown at 1792x1008 inside a 72 px label strip so the lower-thirds never cover the app's header, and captions are balanced so no single word wraps alone.

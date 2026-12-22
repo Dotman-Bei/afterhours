@@ -1,0 +1,38 @@
+{
+ "S1": [
+  15,
+  "It's three in the morning on a Sunday. You hold tokenized fund shares, and you need dollars now. The issuer's redemption window opens next business day. Afterhours is the exit desk that never closes."
+ ],
+ "S2": [
+  16,
+  "Liquidity providers fund the desk with dollars. A holder sells fund shares at a guarded NAV, minus a ten basis point fee, in one transaction. And the issuer stays in control: the desk can only hold shares because the issuer authorized it."
+ ],
+ "S3": [
+  10,
+  "Let's run the whole story live on Stellar testnet. A fresh mock issuer, a fresh desk, no wallet. This part is sped up."
+ ],
+ "S4": [
+  18,
+  "Holder A sells ten thousand fund shares. The desk pays nine thousand nine hundred and ninety dollars of TESTUSD, in a single ledger. The issuer's own window says next business day. Here is that transaction on the block explorer."
+ ],
+ "S5": [
+  17,
+  "Now the issuer freezes holder B, who had already signed an exit for ten thousand shares. That pre-signed exit fails on-chain with SellerNotAuthorized, error code four. Holder C's exit, a moment later, still clears. The issuer's controls hold, even against a signed order."
+ ],
+ "S6": [
+  22,
+  "The desk then refills through the issuer's own redemption rail, and the issuer settles in dollars. The LP put in twenty-five thousand TESTUSD, and took out twenty-five thousand and fourteen dollars forty. A profit of fourteen dollars forty, from exit fees and one simulated day of NAV accrual."
+ ],
+ "S7": [
+  12,
+  "It also works with Circle's real testnet USDC. Here a holder sells five fund shares and receives four point nine nine five USDC, after the same ten basis point fee, in one transaction."
+ ],
+ "S8": [
+  30,
+  "The desk refuses, with typed errors, when it isn't authorized, when the seller is frozen, when the NAV is stale or jumps too far, when cash is short, or when the minimum out isn't met. Everything here is a labelled mock: the fund, the issuer, the transfer agent and the dollar. Testnet only. Not audited, and not production ready. And you can run it yourself with one command."
+ ],
+ "S9": [
+  10,
+  "Afterhours. An LP-funded, issuer-authorized exit desk for tokenized funds on Stellar. Any day, any hour. Built for Stellar Hacks: Full Orbit."
+ ]
+}
