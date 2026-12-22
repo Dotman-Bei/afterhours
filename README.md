@@ -31,7 +31,9 @@ Reference run with the final wasm, recorded 2026-12-21T23:11:08.358Z (full trans
 
 Second run, against Circle's testnet USDC, recorded 2026-12-21T23:26:46.326Z: the same desk wasm with Circle USDC ([CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA)) as the dollar. A burner LP deposits 10 USDC and a holder sells 5 MOCKFUND in [75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d](https://stellar.expert/explorer/testnet/tx/75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d); desk [CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ](https://stellar.expert/explorer/testnet/contract/CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ). Transcript: [docs/evidence/demo-run-circle.md](docs/evidence/demo-run-circle.md).
 
-Live (GitHub Pages, testnet only): the landing page at https://dotman-bei.github.io/afterhours/ and the exit window at https://dotman-bei.github.io/afterhours/app/ with its Run the story panel at https://dotman-bei.github.io/afterhours/app/#run.
+Live (testnet only): the landing page at https://afterhours.suitz.xyz/ and the exit window at https://afterhours.suitz.xyz/app/ with its Run the story panel at https://afterhours.suitz.xyz/app/#run.
+
+Mirror: the same app, built from the same source, is also on GitHub Pages at https://dotman-bei.github.io/afterhours/.
 
 ## Try it in your browser
 

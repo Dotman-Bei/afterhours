@@ -27,7 +27,9 @@ the exit half.
 https://github.com/Dotman-Bei/afterhours
 
 **Live link:**
-https://dotman-bei.github.io/afterhours/ (GitHub Pages, testnet only: the landing page; the exit window at https://dotman-bei.github.io/afterhours/app/ and its Run the story panel at https://dotman-bei.github.io/afterhours/app/#run)
+https://afterhours.suitz.xyz/ (testnet only: the landing page; the exit window at https://afterhours.suitz.xyz/app/ and its Run the story panel at https://afterhours.suitz.xyz/app/#run)
+
+Mirror: the same app, built from the same source, is also on GitHub Pages at https://dotman-bei.github.io/afterhours/.
 
 **Demo video:** https://youtu.be/6ONSp-v8d18
 
