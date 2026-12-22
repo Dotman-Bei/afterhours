@@ -184,7 +184,7 @@ npm run typecheck
 Web app (in `web/`, Node 22.22.2 or newer):
 
 ```bash
-npm --prefix web install
+npm --prefix web ci
 npm --prefix web test            # offline unit tests; no test touches the network
 npm --prefix web run typecheck
 npm --prefix web run build       # checks the wasm against wasm/SHA256SUMS, writes web/dist/
@@ -223,7 +223,7 @@ The optional Circle USDC run is `npm run demo:circle -- --record`. It reads `AFT
 The landing page and the exit window are a Vite and React app in `web/`. It needs Node 22.22.2 or newer and no keys:
 
 ```bash
-npm --prefix web install
+npm --prefix web ci
 npm --prefix web run dev
 ```
 
