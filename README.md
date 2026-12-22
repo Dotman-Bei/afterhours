@@ -124,6 +124,24 @@ Every sale and every refill reads the feed and refuses when the price is missing
 
 The desk asks the fund's Stellar Asset Contract `authorized(address)` for itself and for the seller on every sale. Anything but `true`, including a holder with no trustline, refuses with `DeskNotAuthorized` (code 3) or `SellerNotAuthorized` (code 4). The SAC/SDK behaviour this relies on was probed on testnet before anything was built: [docs/probe/sac-probe.md](docs/probe/sac-probe.md).
 
+### Repository layout
+
+| Path | What it holds |
+|---|---|
+| `contracts/` | The Soroban contracts (`desk`, `nav-feed`, `sep40`) with their unit, integration and property tests |
+| `wasm/` | The committed release wasm and `SHA256SUMS` |
+| `src/chain/`, `src/desk/` | The TypeScript client: RPC, deploys, Friendbot and the typed desk client |
+| `src/demo/` | The demo story that `npm run demo` and the browser both run, the run records and their offline verifiers |
+| `src/probe/` | The testnet probe of the SAC behaviour the design relies on |
+| `test/` | Offline unit tests of the client and the demo |
+| `web/` | The web app (Vite and React): two static pages |
+| `web/src/landing/` | The landing page at `/` |
+| `web/src/ui/`, `web/src/data/`, `web/src/hooks/` | The exit window at `/app/`: read-only panels on the reference desk, and the Run the story panel |
+| `web/src/run/` | The in-browser run: the committed wasm checked against `wasm/SHA256SUMS`, cancel and failure handling, the downloadable record |
+| `web/test/` | The web app's offline unit tests and its screenshot check |
+| `deployments/` | The recorded reference runs (`testnet.json`, `testnet-circle.json`) |
+| `docs/evidence/` | Transcripts and records of the testnet runs, re-checked offline by the `evidence:*:verify` scripts |
+
 ## Security notes
 
 The contracts are immutable (no upgrade entry point) and unaudited. Testnet only.
@@ -160,9 +178,18 @@ npm test            # offline unit tests; no test touches the network
 npm run typecheck
 ```
 
+Web app (in `web/`, Node 22.22.2 or newer):
+
+```bash
+npm --prefix web install
+npm --prefix web test            # offline unit tests; no test touches the network
+npm --prefix web run typecheck
+npm --prefix web run build       # checks the wasm against wasm/SHA256SUMS, writes web/dist/
+```
+
 ## Deploy
 
-`npm run demo` is the deployment: it uploads the committed wasm when its hash is not on the ledger, deploys the NAV feed and the desk with constructor arguments, reads `params()` and `config()` back and stops on any mismatch, and has the issuer authorize the desk. `npm run demo -- --record` also writes `deployments/testnet.json` and `docs/evidence/demo-run-testnet.md` after checking them, and `npm run evidence:verify` re-checks the committed evidence offline.
+`npm run demo` is the deployment: it uploads the committed wasm when its hash is not on the ledger, deploys the NAV feed and the desk with constructor arguments, reads `params()` and `config()` back and stops on any mismatch, and has the issuer authorize the desk. `npm run demo -- --record` also writes `deployments/testnet.json` and `docs/evidence/demo-run-testnet.md` after checking them, and `npm run evidence:verify` re-checks the committed evidence offline. The record of the in-browser run, `docs/evidence/browser-run-testnet.json`, is re-checked offline by `npm run evidence:browser:verify`.
 
 ## Who it is for
 
@@ -187,6 +214,23 @@ Environment variables (all optional; no secrets are needed):
 The one command that starts the demo: `npm run demo`.
 
 The optional Circle USDC run is `npm run demo:circle -- --record`. It reads `AFTERHOURS_CIRCLE_LP_SECRET`, the secret key of a testnet burner account you seeded from Circle's faucet. Set it in your shell for that one command; never commit it or paste it into a file in the repo.
+
+### The web app
+
+The landing page and the exit window are a Vite and React app in `web/`. It needs Node 22.22.2 or newer and no keys:
+
+```bash
+npm --prefix web install
+npm --prefix web run dev
+```
+
+Open the address Vite prints (`http://localhost:5173/` by default):
+
+- `/` is the landing page.
+- `/app/` is the exit window: read-only views of the reference desk on testnet.
+- `/app/#run` is the Run the story panel, which sends testnet transactions only when you press Run (see [Try it in your browser](#try-it-in-your-browser)).
+
+`npm --prefix web run build` writes the two static pages to `web/dist/`. Set `AFTERHOURS_WEB_BASE` (for example `/afterhours/`) at build time to serve them under a sub-path, such as a GitHub Pages project site.
 
 ## Roadmap
 
