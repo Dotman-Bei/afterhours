@@ -3563,7 +3563,7 @@
       "commit": "docs: submission draft names the landing page, the exit window and the in-browser run",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
