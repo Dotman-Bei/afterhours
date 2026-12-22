@@ -1,4 +1,4 @@
-/* Visual source: docs/design/frontend-reference.md. The recorded run as ruled chapter rows on white: step and title left, transactions right. */
+/* Visual source: docs/design/frontend-reference.md. The recorded run as ruled chapter rows on white: number and title left, transactions right. */
 .ref__summary {
   font-size: var(--text-title);
   line-height: var(--lh-title);
@@ -34,12 +34,11 @@
   gap: var(--space-2);
 }
 
-.ref__step {
-  font-size: var(--text-label);
-  line-height: var(--lh-label);
-  font-weight: var(--weight-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+/* The chapter number, set as the reference sets the numbers of its numbered cells: 24/30 in bronze. */
+.ref__number {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-variant-numeric: tabular-nums;
   color: var(--tag);
 }
 
@@ -88,4 +87,17 @@
   gap: var(--space-4);
   max-width: 560px;
   margin-top: var(--space-8);
+}
+
+/* A rounded dollar headline keeps the exact recorded amount under it as small mono detail. */
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.amount__exact {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--meta);
 }
