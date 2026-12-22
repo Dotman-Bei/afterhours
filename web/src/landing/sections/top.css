@@ -17,3 +17,22 @@
 #problem .ticker {
   justify-content: center;
 }
+
+/* The landing's hero fills the first screen (user override, docs/design/frontend-reference.md): never shorter than --hero-h, else the small viewport's height; 100vh is the fallback where svh is unknown. The exit window's compact hero is unchanged. */
+.landing-hero .hero {
+  min-height: max(var(--hero-h), 100vh);
+  min-height: max(var(--hero-h), 100svh);
+}
+
+/* Below 900 px the full-height band would crop the ring out of the picture: the picture keeps its 1440 / 700 proportions at the band's height and moves so the ring (x 900 of 1440) sits on the centre line, above the headline. */
+@media (max-width: 899px) {
+  .landing-hero .art--hero {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1440 / 700;
+    transform: translateX(-62.5%);
+  }
+}
