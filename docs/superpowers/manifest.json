@@ -3530,7 +3530,7 @@
       "commit": "docs: README LP risks add the NAV pause, no minimum redemption size and the redeem() allowance",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:13",
