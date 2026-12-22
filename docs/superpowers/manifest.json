@@ -2750,7 +2750,7 @@
       "commit": "fix(web-data): two-decimal LP figures with exact detail, transaction ledger range, chapters numbered 1 to 9",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:5",
