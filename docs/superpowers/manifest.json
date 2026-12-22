@@ -1343,7 +1343,7 @@
       "commit": "feat(web-data): reference run beats, LP result and the story's nine chapters",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:1",
