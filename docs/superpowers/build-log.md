@@ -67,3 +67,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | frontend-ui:10 | 8735b1c | fast | claude-haiku-5-5 | low | executor-low, in place; gate re-run: 2 passed, 4 tests; 2/2 verbatim; red-first observed; tokens match frontend-reference.md; full suite 22 files, 84 tests |
 | frontend-ui:11 | 98162bc | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run: 2 passed, 4 tests; 3/3 verbatim; red-first observed; inline SVG only (url(#id) refs), no image files or hotlinks |
 | frontend-ui:12 | 0ae4ea7 | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run: 2 passed, 3 tests; 3/3 verbatim; red-first observed |
+| frontend-ui:13 | fd7dd70 | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run: 2 passed, 7 tests; 3/3 verbatim; red-first observed |
