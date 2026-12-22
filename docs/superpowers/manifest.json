@@ -2629,7 +2629,7 @@
       "commit": "refactor(demo): browser-safe chain and demo modules, file access in src/demo/files.ts",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:2",
