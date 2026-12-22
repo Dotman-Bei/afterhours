@@ -63,3 +63,4 @@ Routing: per-spawn `model` + `effort` on `general-purpose` (the `.claude/agents/
 | frontend-landing:1 | 494d369 | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run in PowerShell: 3 passed, 5 tests, ROUTES OK under /afterhours/; 10/10 verbatim; red-first observed; full suite 19 files, 70 tests |
 | frontend-landing:2 | 007a01d | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run: 2 passed, 4 tests; 3/3 verbatim; red-first observed |
 | frontend-landing:3 | 7b6c825 | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run: 2 passed, 5 tests; 2/2 verbatim; red-first observed |
+| frontend-landing:4 | d73e5d1 | standard | claude-sonnet-5-5 | high | executor-high, in place; gate re-run: 2 passed, 8 tests (provenance rules on fixtures + committed evidence); 4/4 verbatim; red-first observed |

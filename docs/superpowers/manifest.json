@@ -2186,7 +2186,7 @@
       "commit": "feat(web-landing): landing copy with evidence-only numbers and links, enforced by tests",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:10",
