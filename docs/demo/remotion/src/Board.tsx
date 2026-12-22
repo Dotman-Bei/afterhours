@@ -117,7 +117,7 @@ export const Board: React.FC<{ sceneId: string }> = ({ sceneId }) => {
   );
 };
 
-export const TitleCard: React.FC = () => (
+export const TitleCard: React.FC<{ hideCaption?: boolean }> = ({ hideCaption }) => (
   <AbsoluteFill style={{ background: COLORS.bg, fontFamily: FONT, color: COLORS.ink, alignItems: "center", justifyContent: "center" }}>
     <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: 8, color: COLORS.gold, marginBottom: 36 }}>STELLAR TESTNET · SOROBAN</div>
     <div style={{ fontSize: 156, fontWeight: 700, letterSpacing: -3 }}>Afterhours</div>
@@ -127,21 +127,20 @@ export const TitleCard: React.FC = () => (
     <div style={{ fontFamily: MONO, fontSize: 28, color: COLORS.dim, marginTop: 70 }}>
       Stellar testnet · labelled mocks (MOCKFUND, TESTUSD) · not audited
     </div>
-    <Caption text="It's three in the morning on a Sunday." />
+    {hideCaption ? null : <Caption text="It's three in the morning on a Sunday." />}
   </AbsoluteFill>
 );
 
-export const OutroCard: React.FC = () => (
+export const OutroCard: React.FC<{ hideCaption?: boolean }> = ({ hideCaption }) => (
   <AbsoluteFill style={{ background: COLORS.bg, fontFamily: FONT, color: COLORS.ink, alignItems: "center", justifyContent: "center" }}>
     <div style={{ fontSize: 132, fontWeight: 700, letterSpacing: -3 }}>Afterhours</div>
     <div style={{ fontSize: 44, color: "#cfccc5", marginTop: 22, maxWidth: 1500, textAlign: "center", lineHeight: 1.28 }}>
       An LP-funded, issuer-authorized exit desk for tokenized funds on Stellar.
     </div>
-    <div style={{ fontSize: 40, color: COLORS.gold, marginTop: 56 }}>Built for Stellar Hacks: Full Orbit</div>
     <div style={{ fontFamily: MONO, fontSize: 34, color: COLORS.ink, marginTop: 34 }}>github.com/Dotman-Bei/afterhours</div>
     <div style={{ fontFamily: MONO, fontSize: 26, color: COLORS.dim, marginTop: 56 }}>
       Testnet · labelled mocks · not audited, not production-ready
     </div>
-    <Caption text="Any day, any hour. Built for Stellar Hacks: Full Orbit." />
+    {hideCaption ? null : <Caption text="Any day, any hour. Built for Stellar Hacks: Full Orbit." />}
   </AbsoluteFill>
 );

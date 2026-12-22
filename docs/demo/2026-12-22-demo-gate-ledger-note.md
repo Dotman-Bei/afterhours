@@ -32,10 +32,13 @@ Verdict for 2.5: **CLEAR** for a browser-only capture with Kokoro narration. One
 
 | date | consent | by | result |
 |---|---|---|---|
-| 2026-12-22 | foreground do-not-disturb recording session | user | pending (asked after the script and stills are approved) |
+| 2026-12-22 | foreground do-not-disturb recording session | user | granted after the stills were approved (focus assist on, sensitive apps closed); recording ran in a Playwright Chromium, page-only capture |
 | 2026-12-22 | upload | user | not applicable: UPLOAD is manual; the studio never uploads |
 
 ## Status
 
 - 2026-12-22: script written (`docs/demo/2026-12-22-demo-script.md`), awaiting approval.
 - 2026-12-22: call sheet approved by the user, with D1 (repo URL as text only, no QR) and D2 (live-run hashes never shown as evidence). Remotion 4.0.487 project added under `docs/demo/remotion/`; storyboard stills rendered to `docs/demo/storyboard/` (title, S1-S9, outro, contact sheet), awaiting the user's approval. Layout change from the stills pass: footage is shown at 1792x1008 inside a 72 px label strip so the lower-thirds never cover the app's header, and captions are balanced so no single word wraps alone.
+- 2026-12-22: storyboard stills approved; outro card's duplicate event line removed at the user's request. Recording consent granted. 9/9 scenes captured.
+- Take history (failures kept in `docs/demo/capture/`, git-ignored): run take 1 failed (headless Chromium is rejected by the app's own user-agent guard; switched to a headed Chromium, no UA spoofing); take 2 passed but the window stopped painting when occluded (fixed with occlusion-disable launch args); take 3 hit a genuine testnet RPC error ("preflight queue full; retry later"), shown honestly by the panel as a failure; take 4 passed every gate (18 transactions). Explorer shots S4x/S5x take 3, S7x take 2, S9 take 2 (earlier takes were too short or had no content-ready marker).
+- 2026-12-22: assembled and QC passed (see script section 6). Final file: `docs/demo/render/afterhours-demo.mp4`, 1920x1080, 30 fps, 2:23, -14.3 LUFS. Nothing uploaded or published; awaiting the user's watch and manual unlisted upload.
