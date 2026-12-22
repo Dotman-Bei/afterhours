@@ -1,0 +1,11 @@
+/* Visual source: docs/design/frontend-reference.md. The landing's upper bands: the problem's ticker pair is centred like the reference's asset cells. */
+#problem .tile--ticker {
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  text-align: center;
+}
+
+#problem .ticker {
+  justify-content: center;
+}
