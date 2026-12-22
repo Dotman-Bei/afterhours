@@ -1,0 +1,244 @@
+{
+  "schema": "afterhours.browser-run/v1",
+  "runner": {
+    "page": "http://127.0.0.1:5180/app/",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+  },
+  "run": {
+    "schema": "afterhours.reference-run/v1",
+    "network": "testnet",
+    "networkPassphrase": "Test SDF Network ; September 2015",
+    "rpcUrl": "https://soroban-testnet.stellar.org",
+    "recordedAt": "2026-12-22T14:57:04.244Z",
+    "deployedLedger": 6385543,
+    "finalLedger": 6385553,
+    "wasm": {
+      "desk": "5a8b8c8c0f5159b01abcf2aebfefd8b454903642ca2ab6cfbf3e16d91a0e1689",
+      "navFeed": "0b232a2920957604ec8c7b33495516fbc28c603bea94bbc94761485ad8a0e42a"
+    },
+    "contracts": {
+      "desk": "CBIQYKQOSLV2OAR6OIUDRCDWX6XL43T4HSF64UL3D6LEYA5UWUB7O7YY",
+      "navFeed": "CBC4IBCIMSV3ZOHVYDWRAWEN2FD3L2EPXNW62AN53Z5M6J6MMKV4KM2H",
+      "fundSac": "CAZTCVF2SJG2ZLOOWB5YKWXYCB57Y7CJW3X6NP6WTMS5K2WUBEI7BCEF",
+      "dollarSac": "CDJ4GZLMN5W67XJCS2J6RKUM67W47VUTNS2F65HSVU62RD5NAWARWDTF"
+    },
+    "assets": {
+      "fund": {
+        "code": "MOCKFUND",
+        "issuer": "GBIR6VHDNYAFDCAXZCELSBNTHI6D5BZYAWY4FTVZ5HRH7FNS7W5U4S2X"
+      },
+      "dollar": {
+        "code": "TESTUSD",
+        "issuer": "GA7C2MUO3DSUUVARI5M6S7KZ5G5NTDW5RZFVKNTRDUO7CUCGL2GN2RWY"
+      }
+    },
+    "accounts": {
+      "operator": "GAPNPGXHG23UKGN4HV4FN5CIEJHYFAOICGPGDIJ765X4EHXKN62VA264",
+      "issuer": "GBIR6VHDNYAFDCAXZCELSBNTHI6D5BZYAWY4FTVZ5HRH7FNS7W5U4S2X",
+      "dollarIssuer": "GA7C2MUO3DSUUVARI5M6S7KZ5G5NTDW5RZFVKNTRDUO7CUCGL2GN2RWY",
+      "lp": "GASGRVJVNNAJKECUTWW6ICW2XCUD4XIL63SONSX6RQ3NDRC6XZRIG3VV",
+      "holderA": "GCXNXD56OGAQ25ZHYHCIFGWBJ3RCZ3Y57YLVKY2WEXUHR4GHIZLMVBT2",
+      "holderB": "GCR5PC3KXQBZTCERGQPK4FG7ZU4YPACYLMGHROFJLW4C7ZVXWQ5XIQNT",
+      "holderC": "GBG5PV6DXYUO3ZIIITS524ZJ2JXZZ2ZSNUQBSICU4ZZES7QZEQXQJBSA"
+    },
+    "params": {
+      "feeBps": 10,
+      "maxNavAge": 345600,
+      "maxNavChangeBps": 100,
+      "maxSettleDelay": 604800
+    },
+    "paramsRoundTrip": true,
+    "beats": [
+      {
+        "id": "issuer-flags",
+        "label": "Issuer sets AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (mock fund issuer)",
+        "status": "SUCCESS",
+        "txHash": "babc5fc80631c64156c94fe2ade380ea7fd107a42dc9f39176e41d64fed2353d",
+        "ledger": 6385536,
+        "closedAt": "2026-12-22T14:55:37.000Z"
+      },
+      {
+        "id": "fund-sac",
+        "label": "Stellar Asset Contract for MOCKFUND",
+        "status": "SUCCESS",
+        "txHash": "985ed8ea8e9810e616adafc126b7b33d45d2065f63ee308a4846981404b49695",
+        "ledger": 6385537,
+        "closedAt": "2026-12-22T14:55:42.000Z"
+      },
+      {
+        "id": "dollar-sac",
+        "label": "Stellar Asset Contract for TESTUSD",
+        "status": "SUCCESS",
+        "txHash": "d0a715d8b32e0614752c23c4234da74b1414fe6a83462a6e7fa3300e2c28ba49",
+        "ledger": 6385538,
+        "closedAt": "2026-12-22T14:55:47.000Z"
+      },
+      {
+        "id": "holders-funded",
+        "label": "Holders A, B, C trust, are authorized for, and receive MOCKFUND (10,000 / 10,000 / 2,000)",
+        "status": "SUCCESS",
+        "txHash": "ca9354c3ccc8c4a2bf3d2b1f3651dc43aa90a8aa4cd4e9baf737c330621c7acf",
+        "ledger": 6385539,
+        "closedAt": "2026-12-22T14:55:52.000Z"
+      },
+      {
+        "id": "dollars-funded",
+        "label": "LP receives 25,000 TESTUSD; the issuer receives 20,000 TESTUSD to settle with",
+        "status": "SUCCESS",
+        "txHash": "2e5df9dc3fa13eb11ca38561f2e6e8a36919a047d9f1a6c12fb1692c4f542493",
+        "ledger": 6385540,
+        "closedAt": "2026-12-22T14:55:57.000Z"
+      },
+      {
+        "id": "deploy-nav-feed",
+        "label": "Deploy the NAV feed (issuer-pushed, SEP-40-shaped subset, 7 decimals)",
+        "status": "SUCCESS",
+        "txHash": "5bf636f1743cdc7b1eb872b0c7ee8a7774585cd9feebe81098cd660e571637f8",
+        "ledger": 6385541,
+        "closedAt": "2026-12-22T14:56:02.000Z"
+      },
+      {
+        "id": "nav-initial",
+        "label": "Issuer publishes NAV 1.0000000",
+        "status": "SUCCESS",
+        "txHash": "99f05717947bd0628275caf20385d06c730d114c42e0bfd00f9ae9c3f7fbb914",
+        "ledger": 6385542,
+        "closedAt": "2026-12-22T14:56:07.000Z"
+      },
+      {
+        "id": "deploy-desk",
+        "label": "Deploy the desk (fee 10 bps, max NAV age 4 days, max move 100 bps, settle delay 7 days)",
+        "status": "SUCCESS",
+        "txHash": "cd2639aafa9a389252940c941486a48a562c6dedad4ffdbf6005c9a6555e3460",
+        "ledger": 6385543,
+        "closedAt": "2026-12-22T14:56:12.000Z"
+      },
+      {
+        "id": "authorize-desk",
+        "label": "Issuer authorizes the desk as a holder: set_authorized(desk, true)",
+        "status": "SUCCESS",
+        "txHash": "f0f6c81efad9bc69cdabf5f6f4d893d0a23486e5ba4509ca0cf51bf294c54f6b",
+        "ledger": 6385544,
+        "closedAt": "2026-12-22T14:56:17.000Z"
+      },
+      {
+        "id": "lp-deposit",
+        "label": "LP deposits 25000 TESTUSD and receives 25000 LP shares",
+        "status": "SUCCESS",
+        "txHash": "14c503747ca194c3d3a458468e59a43ad7a558ba43c95e6d632f7cc8b19a208e",
+        "ledger": 6385545,
+        "closedAt": "2026-12-22T14:56:22.000Z"
+      },
+      {
+        "id": "exit-a",
+        "label": "Holder A sells 10000 MOCKFUND and receives 9990 TESTUSD",
+        "status": "SUCCESS",
+        "txHash": "a19cd6850842648e901a190f0357081dc93f1e0e17717ad96d215af4a15641ec",
+        "ledger": 6385546,
+        "closedAt": "2026-12-22T14:56:27.000Z"
+      },
+      {
+        "id": "freeze-b",
+        "label": "Issuer freezes holder B (setTrustLineFlags authorized: false)",
+        "status": "SUCCESS",
+        "txHash": "7b1649ce80e45bdc7cd594fcb3252618e59dd7d8896d1d04a2e0c5087241b946",
+        "ledger": 6385547,
+        "closedAt": "2026-12-22T14:56:32.000Z"
+      },
+      {
+        "id": "exit-b-refused",
+        "label": "Holder B's pre-signed exit fails on-chain: SellerNotAuthorized",
+        "status": "FAILED",
+        "txHash": "1ddc597759ed6d5f60f26887eb69b233ab97ab9799167ff100234dfc4aea6c4b",
+        "ledger": 6385548,
+        "closedAt": "2026-12-22T14:56:37.000Z",
+        "contractError": {
+          "code": 4,
+          "name": "SellerNotAuthorized",
+          "source": "tx-diagnostics"
+        }
+      },
+      {
+        "id": "exit-c",
+        "label": "Holder C sells 2000 MOCKFUND and receives 1998 TESTUSD",
+        "status": "SUCCESS",
+        "txHash": "73e6de3427e6ff5f6b5b947173f7315330d3c6b3ae9b36d0549ad4d46a1aea41",
+        "ledger": 6385549,
+        "closedAt": "2026-12-22T14:56:42.000Z"
+      },
+      {
+        "id": "nav-next-day",
+        "label": "Issuer publishes NAV 1.0002 (simulated next business day)",
+        "status": "SUCCESS",
+        "txHash": "0386c68f4e4372c44f6be77d665826ccef44396a0e05fe9d771694b6efa5a786",
+        "ledger": 6385550,
+        "closedAt": "2026-12-22T14:56:47.000Z"
+      },
+      {
+        "id": "redeem-inventory",
+        "label": "redeem_inventory(12000) burns the shares at the issuer and books 12002.4 TESTUSD due (id 1)",
+        "status": "SUCCESS",
+        "txHash": "932441205974cf4ebb113d5626c59052e7c857a993039e54ecea95edbb139bf9",
+        "ledger": 6385551,
+        "closedAt": "2026-12-22T14:56:52.000Z"
+      },
+      {
+        "id": "settle",
+        "label": "Issuer settles redemption 1: 12002.4 TESTUSD",
+        "status": "SUCCESS",
+        "txHash": "366a076775fc4ff6a7330093df629f328dc279ceae9fb4e0368f536b7adee217",
+        "ledger": 6385552,
+        "closedAt": "2026-12-22T14:56:57.000Z"
+      },
+      {
+        "id": "lp-withdraw",
+        "label": "LP withdraws 25000 LP shares for 25014.3999999 TESTUSD",
+        "status": "SUCCESS",
+        "txHash": "169af56668cfa412d4a975ad7b78e89c7e32d5d31f82822f14e69d73bf273b1d",
+        "ledger": 6385553,
+        "closedAt": "2026-12-22T14:57:02.000Z"
+      }
+    ],
+    "exits": [
+      {
+        "seller": "GCXNXD56OGAQ25ZHYHCIFGWBJ3RCZ3Y57YLVKY2WEXUHR4GHIZLMVBT2",
+        "shares": "100000000000",
+        "payout": "99900000000",
+        "nav": "10000000",
+        "txHash": "a19cd6850842648e901a190f0357081dc93f1e0e17717ad96d215af4a15641ec",
+        "ledger": 6385546,
+        "closedAt": "2026-12-22T14:56:27.000Z"
+      },
+      {
+        "seller": "GBG5PV6DXYUO3ZIIITS524ZJ2JXZZ2ZSNUQBSICU4ZZES7QZEQXQJBSA",
+        "shares": "20000000000",
+        "payout": "19980000000",
+        "nav": "10000000",
+        "txHash": "73e6de3427e6ff5f6b5b947173f7315330d3c6b3ae9b36d0549ad4d46a1aea41",
+        "ledger": 6385549,
+        "closedAt": "2026-12-22T14:56:42.000Z"
+      }
+    ],
+    "finalState": {
+      "cash": "1",
+      "inventory": "0",
+      "receivables": "0",
+      "overdue": "0",
+      "lpSupply": "0",
+      "totalAssets": "1",
+      "nav": {
+        "price": "10002000",
+        "timestamp": 1797951407
+      },
+      "deskAuthorized": true
+    },
+    "lpResult": {
+      "deposited": "250000000000",
+      "withdrawn": "250143999999",
+      "profit": "143999999",
+      "shareValueBefore": "10000000",
+      "shareValueAfter": "10005760"
+    }
+  },
+  "transcript": "# Afterhours reference run (testnet)\n\n> Testnet only. Every fund, issuer, transfer agent, NAV publisher and dollar here is a labelled mock (MOCKFUND, TESTUSD). Not audited, not production-ready.\n\nRecorded 2026-12-22T14:57:04.244Z against https://soroban-testnet.stellar.org, ledgers 6385543 to 6385553.\n\n## Contracts\n\n| Contract | ID |\n|---|---|\n| desk | [CBIQYKQOSLV2OAR6OIUDRCDWX6XL43T4HSF64UL3D6LEYA5UWUB7O7YY](https://stellar.expert/explorer/testnet/contract/CBIQYKQOSLV2OAR6OIUDRCDWX6XL43T4HSF64UL3D6LEYA5UWUB7O7YY) |\n| navFeed | [CBC4IBCIMSV3ZOHVYDWRAWEN2FD3L2EPXNW62AN53Z5M6J6MMKV4KM2H](https://stellar.expert/explorer/testnet/contract/CBC4IBCIMSV3ZOHVYDWRAWEN2FD3L2EPXNW62AN53Z5M6J6MMKV4KM2H) |\n| fundSac | [CAZTCVF2SJG2ZLOOWB5YKWXYCB57Y7CJW3X6NP6WTMS5K2WUBEI7BCEF](https://stellar.expert/explorer/testnet/contract/CAZTCVF2SJG2ZLOOWB5YKWXYCB57Y7CJW3X6NP6WTMS5K2WUBEI7BCEF) |\n| dollarSac | [CDJ4GZLMN5W67XJCS2J6RKUM67W47VUTNS2F65HSVU62RD5NAWARWDTF](https://stellar.expert/explorer/testnet/contract/CDJ4GZLMN5W67XJCS2J6RKUM67W47VUTNS2F65HSVU62RD5NAWARWDTF) |\n\n## Transactions\n\n| # | Beat | Result | Ledger | Transaction |\n|---|---|---|---|---|\n| 1 | Issuer sets AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (mock fund issuer) | SUCCESS | 6385536 | [babc5fc80631c64156c94fe2ade380ea7fd107a42dc9f39176e41d64fed2353d](https://stellar.expert/explorer/testnet/tx/babc5fc80631c64156c94fe2ade380ea7fd107a42dc9f39176e41d64fed2353d) |\n| 2 | Stellar Asset Contract for MOCKFUND | SUCCESS | 6385537 | [985ed8ea8e9810e616adafc126b7b33d45d2065f63ee308a4846981404b49695](https://stellar.expert/explorer/testnet/tx/985ed8ea8e9810e616adafc126b7b33d45d2065f63ee308a4846981404b49695) |\n| 3 | Stellar Asset Contract for TESTUSD | SUCCESS | 6385538 | [d0a715d8b32e0614752c23c4234da74b1414fe6a83462a6e7fa3300e2c28ba49](https://stellar.expert/explorer/testnet/tx/d0a715d8b32e0614752c23c4234da74b1414fe6a83462a6e7fa3300e2c28ba49) |\n| 4 | Holders A, B, C trust, are authorized for, and receive MOCKFUND (10,000 / 10,000 / 2,000) | SUCCESS | 6385539 | [ca9354c3ccc8c4a2bf3d2b1f3651dc43aa90a8aa4cd4e9baf737c330621c7acf](https://stellar.expert/explorer/testnet/tx/ca9354c3ccc8c4a2bf3d2b1f3651dc43aa90a8aa4cd4e9baf737c330621c7acf) |\n| 5 | LP receives 25,000 TESTUSD; the issuer receives 20,000 TESTUSD to settle with | SUCCESS | 6385540 | [2e5df9dc3fa13eb11ca38561f2e6e8a36919a047d9f1a6c12fb1692c4f542493](https://stellar.expert/explorer/testnet/tx/2e5df9dc3fa13eb11ca38561f2e6e8a36919a047d9f1a6c12fb1692c4f542493) |\n| 6 | Deploy the NAV feed (issuer-pushed, SEP-40-shaped subset, 7 decimals) | SUCCESS | 6385541 | [5bf636f1743cdc7b1eb872b0c7ee8a7774585cd9feebe81098cd660e571637f8](https://stellar.expert/explorer/testnet/tx/5bf636f1743cdc7b1eb872b0c7ee8a7774585cd9feebe81098cd660e571637f8) |\n| 7 | Issuer publishes NAV 1.0000000 | SUCCESS | 6385542 | [99f05717947bd0628275caf20385d06c730d114c42e0bfd00f9ae9c3f7fbb914](https://stellar.expert/explorer/testnet/tx/99f05717947bd0628275caf20385d06c730d114c42e0bfd00f9ae9c3f7fbb914) |\n| 8 | Deploy the desk (fee 10 bps, max NAV age 4 days, max move 100 bps, settle delay 7 days) | SUCCESS | 6385543 | [cd2639aafa9a389252940c941486a48a562c6dedad4ffdbf6005c9a6555e3460](https://stellar.expert/explorer/testnet/tx/cd2639aafa9a389252940c941486a48a562c6dedad4ffdbf6005c9a6555e3460) |\n| 9 | Issuer authorizes the desk as a holder: set_authorized(desk, true) | SUCCESS | 6385544 | [f0f6c81efad9bc69cdabf5f6f4d893d0a23486e5ba4509ca0cf51bf294c54f6b](https://stellar.expert/explorer/testnet/tx/f0f6c81efad9bc69cdabf5f6f4d893d0a23486e5ba4509ca0cf51bf294c54f6b) |\n| 10 | LP deposits 25000 TESTUSD and receives 25000 LP shares | SUCCESS | 6385545 | [14c503747ca194c3d3a458468e59a43ad7a558ba43c95e6d632f7cc8b19a208e](https://stellar.expert/explorer/testnet/tx/14c503747ca194c3d3a458468e59a43ad7a558ba43c95e6d632f7cc8b19a208e) |\n| 11 | Holder A sells 10000 MOCKFUND and receives 9990 TESTUSD | SUCCESS | 6385546 | [a19cd6850842648e901a190f0357081dc93f1e0e17717ad96d215af4a15641ec](https://stellar.expert/explorer/testnet/tx/a19cd6850842648e901a190f0357081dc93f1e0e17717ad96d215af4a15641ec) |\n| 12 | Issuer freezes holder B (setTrustLineFlags authorized: false) | SUCCESS | 6385547 | [7b1649ce80e45bdc7cd594fcb3252618e59dd7d8896d1d04a2e0c5087241b946](https://stellar.expert/explorer/testnet/tx/7b1649ce80e45bdc7cd594fcb3252618e59dd7d8896d1d04a2e0c5087241b946) |\n| 13 | Holder B's pre-signed exit fails on-chain: SellerNotAuthorized | FAILED: SellerNotAuthorized (#4, tx-diagnostics) | 6385548 | [1ddc597759ed6d5f60f26887eb69b233ab97ab9799167ff100234dfc4aea6c4b](https://stellar.expert/explorer/testnet/tx/1ddc597759ed6d5f60f26887eb69b233ab97ab9799167ff100234dfc4aea6c4b) |\n| 14 | Holder C sells 2000 MOCKFUND and receives 1998 TESTUSD | SUCCESS | 6385549 | [73e6de3427e6ff5f6b5b947173f7315330d3c6b3ae9b36d0549ad4d46a1aea41](https://stellar.expert/explorer/testnet/tx/73e6de3427e6ff5f6b5b947173f7315330d3c6b3ae9b36d0549ad4d46a1aea41) |\n| 15 | Issuer publishes NAV 1.0002 (simulated next business day) | SUCCESS | 6385550 | [0386c68f4e4372c44f6be77d665826ccef44396a0e05fe9d771694b6efa5a786](https://stellar.expert/explorer/testnet/tx/0386c68f4e4372c44f6be77d665826ccef44396a0e05fe9d771694b6efa5a786) |\n| 16 | redeem_inventory(12000) burns the shares at the issuer and books 12002.4 TESTUSD due (id 1) | SUCCESS | 6385551 | [932441205974cf4ebb113d5626c59052e7c857a993039e54ecea95edbb139bf9](https://stellar.expert/explorer/testnet/tx/932441205974cf4ebb113d5626c59052e7c857a993039e54ecea95edbb139bf9) |\n| 17 | Issuer settles redemption 1: 12002.4 TESTUSD | SUCCESS | 6385552 | [366a076775fc4ff6a7330093df629f328dc279ceae9fb4e0368f536b7adee217](https://stellar.expert/explorer/testnet/tx/366a076775fc4ff6a7330093df629f328dc279ceae9fb4e0368f536b7adee217) |\n| 18 | LP withdraws 25000 LP shares for 25014.3999999 TESTUSD | SUCCESS | 6385553 | [169af56668cfa412d4a975ad7b78e89c7e32d5d31f82822f14e69d73bf273b1d](https://stellar.expert/explorer/testnet/tx/169af56668cfa412d4a975ad7b78e89c7e32d5d31f82822f14e69d73bf273b1d) |\n\n## LP result\n\n- Deposited 25000 TESTUSD, withdrew 25014.3999999 TESTUSD.\n- Profit 14.3999999 TESTUSD (exit fees plus one simulated day of NAV accrual).\n- LP share value 1 -> 1.000576 TESTUSD.\n\nIssuer redemption window: next business day. Afterhours: 1 ledger.\n\n## Console output\n\n```text\nAFTERHOURS: Testnet only. Every fund, issuer, transfer agent, NAV publisher and dollar here is a labelled mock (MOCKFUND, TESTUSD). Not audited, not production-ready.\n\n1. Setup (mocks)\n  funded operator GAPNPGXHG23UKGN4HV4FN5CIEJHYFAOICGPGDIJ765X4EHXKN62VA264\n  funded issuer GBIR6VHDNYAFDCAXZCELSBNTHI6D5BZYAWY4FTVZ5HRH7FNS7W5U4S2X\n  funded dollarIssuer GA7C2MUO3DSUUVARI5M6S7KZ5G5NTDW5RZFVKNTRDUO7CUCGL2GN2RWY\n  funded lp GASGRVJVNNAJKECUTWW6ICW2XCUD4XIL63SONSX6RQ3NDRC6XZRIG3VV\n  funded holderA GCXNXD56OGAQ25ZHYHCIFGWBJ3RCZ3Y57YLVKY2WEXUHR4GHIZLMVBT2\n  funded holderB GCR5PC3KXQBZTCERGQPK4FG7ZU4YPACYLMGHROFJLW4C7ZVXWQ5XIQNT\n  funded holderC GBG5PV6DXYUO3ZIIITS524ZJ2JXZZ2ZSNUQBSICU4ZZES7QZEQXQJBSA\n  ok     Issuer sets AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (mock fund issuer)\n         https://stellar.expert/explorer/testnet/tx/babc5fc80631c64156c94fe2ade380ea7fd107a42dc9f39176e41d64fed2353d\n  ok     Stellar Asset Contract for MOCKFUND\n         https://stellar.expert/explorer/testnet/tx/985ed8ea8e9810e616adafc126b7b33d45d2065f63ee308a4846981404b49695\n  ok     Stellar Asset Contract for TESTUSD\n         https://stellar.expert/explorer/testnet/tx/d0a715d8b32e0614752c23c4234da74b1414fe6a83462a6e7fa3300e2c28ba49\n  ok     Holders A, B, C trust, are authorized for, and receive MOCKFUND (10,000 / 10,000 / 2,000)\n         https://stellar.expert/explorer/testnet/tx/ca9354c3ccc8c4a2bf3d2b1f3651dc43aa90a8aa4cd4e9baf737c330621c7acf\n  ok     LP receives 25,000 TESTUSD; the issuer receives 20,000 TESTUSD to settle with\n         https://stellar.expert/explorer/testnet/tx/2e5df9dc3fa13eb11ca38561f2e6e8a36919a047d9f1a6c12fb1692c4f542493\n\n2. Deploy from the committed wasm\n  ok     Deploy the NAV feed (issuer-pushed, SEP-40-shaped subset, 7 decimals)\n         https://stellar.expert/explorer/testnet/tx/5bf636f1743cdc7b1eb872b0c7ee8a7774585cd9feebe81098cd660e571637f8\n  ok     Issuer publishes NAV 1.0000000\n         https://stellar.expert/explorer/testnet/tx/99f05717947bd0628275caf20385d06c730d114c42e0bfd00f9ae9c3f7fbb914\n  ok     Deploy the desk (fee 10 bps, max NAV age 4 days, max move 100 bps, settle delay 7 days)\n         https://stellar.expert/explorer/testnet/tx/cd2639aafa9a389252940c941486a48a562c6dedad4ffdbf6005c9a6555e3460\n  ok     params() and config() read back exactly as sent\n  ok     Issuer authorizes the desk as a holder: set_authorized(desk, true)\n         https://stellar.expert/explorer/testnet/tx/f0f6c81efad9bc69cdabf5f6f4d893d0a23486e5ba4509ca0cf51bf294c54f6b\n\n3. The LP funds the desk\n  ok     LP deposits 25000 TESTUSD and receives 25000 LP shares\n         https://stellar.expert/explorer/testnet/tx/14c503747ca194c3d3a458468e59a43ad7a558ba43c95e6d632f7cc8b19a208e\n\n4. Holder A exits, any day, any hour\n  ok     Holder A sells 10000 MOCKFUND and receives 9990 TESTUSD\n         https://stellar.expert/explorer/testnet/tx/a19cd6850842648e901a190f0357081dc93f1e0e17717ad96d215af4a15641ec\n         Issuer redemption window: next business day\n         Afterhours: 1 ledger (ledger 6385546)\n\n5. The issuer freezes holder B after B signed an exit\n         Holder B signed an exit of 10,000 MOCKFUND while still authorized\n  ok     Issuer freezes holder B (setTrustLineFlags authorized: false)\n         https://stellar.expert/explorer/testnet/tx/7b1649ce80e45bdc7cd594fcb3252618e59dd7d8896d1d04a2e0c5087241b946\n  FAILED Holder B's pre-signed exit fails on-chain: SellerNotAuthorized\n         https://stellar.expert/explorer/testnet/tx/1ddc597759ed6d5f60f26887eb69b233ab97ab9799167ff100234dfc4aea6c4b\n         decoded Error(Contract, #4) = SellerNotAuthorized from tx-diagnostics\n\n6. Everyone else is unaffected\n  ok     Holder C sells 2000 MOCKFUND and receives 1998 TESTUSD\n         https://stellar.expert/explorer/testnet/tx/73e6de3427e6ff5f6b5b947173f7315330d3c6b3ae9b36d0549ad4d46a1aea41\n\n7. Simulated next business day (labelled)\n  ok     Issuer publishes NAV 1.0002 (simulated next business day)\n         https://stellar.expert/explorer/testnet/tx/0386c68f4e4372c44f6be77d665826ccef44396a0e05fe9d771694b6efa5a786\n\n8. The desk refills through the issuer's own redemption rail\n  ok     redeem_inventory(12000) burns the shares at the issuer and books 12002.4 TESTUSD due (id 1)\n         https://stellar.expert/explorer/testnet/tx/932441205974cf4ebb113d5626c59052e7c857a993039e54ecea95edbb139bf9\n\n9. Settlement (simulated next business day)\n  ok     Issuer settles redemption 1: 12002.4 TESTUSD\n         https://stellar.expert/explorer/testnet/tx/366a076775fc4ff6a7330093df629f328dc279ceae9fb4e0368f536b7adee217\n\n10. The LP's result\n  ok     LP withdraws 25000 LP shares for 25014.3999999 TESTUSD\n         https://stellar.expert/explorer/testnet/tx/169af56668cfa412d4a975ad7b78e89c7e32d5d31f82822f14e69d73bf273b1d\n         LP share value 1 -> 1.000576 TESTUSD\n         LP profit 14.3999999 TESTUSD (exit fees plus one simulated day of NAV accrual)\n```\n"
+}
