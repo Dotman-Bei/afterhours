@@ -2990,7 +2990,7 @@
       "commit": "feat(web-run): useStoryRun for the run panel, the console entry for the human gate, the record download",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:11",
