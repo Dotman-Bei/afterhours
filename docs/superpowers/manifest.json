@@ -2256,7 +2256,7 @@
       "commit": "feat(web-ui): original SVG imagery of plates, ring, bell and ruled rolls",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:12",
