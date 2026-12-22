@@ -3431,7 +3431,7 @@
       "commit": "feat(web-ui): the landing hero fills the first screen, with the ring above the centred headline",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
