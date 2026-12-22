@@ -1,16 +1,16 @@
 {
   "schema": "afterhours.deploy-smoke/v1",
   "network": "testnet",
-  "ranAt": "2026-12-21T22:33:23.659Z",
+  "ranAt": "2026-12-22T16:40:17.908Z",
   "wasm": {
-    "desk": "bb4a0cc97c60bef31f960a784f964d6a80f24ca7b3676d4107df815a954917af",
+    "desk": "5a8b8c8c0f5159b01abcf2aebfefd8b454903642ca2ab6cfbf3e16d91a0e1689",
     "navFeed": "0b232a2920957604ec8c7b33495516fbc28c603bea94bbc94761485ad8a0e42a"
   },
   "contracts": {
-    "desk": "CB6KY3KOZEJ5TO6XB45IHL64DBDQYHJYPJLU5PD6JJDABMIA4YI2YM55",
-    "navFeed": "CBPZG6FNPBVJSV4VCT6O3CFHHR4ZI2KKVX7N5HZ77MYPSQIOYIOCQTH2",
-    "fundSac": "CAZIWQ7BXSMBV7PLAV43TRRABD37E7C75DGTRQWZPDW5KT42YVYIAWRO",
-    "dollarSac": "CCIUKEHUAXNUCS74QREOEQE7W2ZHUG5C4MFR52LZ3XZDDGQ6LUZP6J3O"
+    "desk": "CCLAVQSCIRBF4C3MIDYQXGSU3NTA6XI2FI7PGCF2T7OOHSB6QZPPO2J6",
+    "navFeed": "CDGHN4S77OKP3NLJBQDESB5SXQFWL22VY3OFOELOLNSS4H76W37O3JH2",
+    "fundSac": "CBKPTZP26ERK2EAVXZJGHX5AQHW54AYDJABOPS5SHKVBGVTQY4A64E42",
+    "dollarSac": "CC6LDFBRF5KUZGDYRXOCKMXBBTK3AWW3H4NJ6HDZU2EAKAO7OG22SDLO"
   },
   "params": {
     "feeBps": 10,
@@ -29,7 +29,7 @@
   },
   "nav": {
     "price": "10000000",
-    "timestamp": 1797892392
+    "timestamp": 1797957607
   },
   "deskAuthorized": true,
   "quoteOneShare": "9990000",
@@ -38,73 +38,57 @@
       "id": "issuer-flags",
       "label": "Issuer sets AUTH_REQUIRED, AUTH_REVOCABLE, AUTH_CLAWBACK_ENABLED (mock fund issuer)",
       "status": "SUCCESS",
-      "txHash": "2a05dfa91bdf8211ab3272957ed240244510415fa430e42b1e1a76c4943ccf0f",
-      "ledger": 6373741,
-      "closedAt": "2026-12-21T22:32:42.000Z"
+      "txHash": "ba786611c3a8d4e47ea5a905fc6a16c109f639bf95e2365b70300782a132fa06",
+      "ledger": 6386786,
+      "closedAt": "2026-12-22T16:39:47.000Z"
     },
     {
       "id": "fund-sac",
       "label": "Stellar Asset Contract for MOCKFUND",
       "status": "SUCCESS",
-      "txHash": "3c9ff2d4a3706ebec1fadde211e75855ad668437b519dd844f440040198a97a4",
-      "ledger": 6373742,
-      "closedAt": "2026-12-21T22:32:47.000Z"
+      "txHash": "aa9f54c0e9ae93275a0e67a2244191a11c2111c04b3c94d4ae4ac6fa4d299e0d",
+      "ledger": 6386787,
+      "closedAt": "2026-12-22T16:39:52.000Z"
     },
     {
       "id": "dollar-sac",
       "label": "Stellar Asset Contract for TESTUSD",
       "status": "SUCCESS",
-      "txHash": "9bf9022890c5b40c19f7785d11ef0d2fbc145b460a68abb87fab6083f6db60ec",
-      "ledger": 6373743,
-      "closedAt": "2026-12-21T22:32:52.000Z"
-    },
-    {
-      "id": "upload-nav-feed",
-      "label": "Upload nav-feed wasm",
-      "status": "SUCCESS",
-      "txHash": "24a3bfb5e1ead10e1f87b41463dfc283c734ae59e2c9ecb2a667d8af45fa5db0",
-      "ledger": 6373744,
-      "closedAt": "2026-12-21T22:32:57.000Z"
-    },
-    {
-      "id": "upload-desk",
-      "label": "Upload desk wasm",
-      "status": "SUCCESS",
-      "txHash": "34e2c73d1bddffc7aa5ffeea4b95f3ac4309f2b6410a6be62c1f93d9115998e4",
-      "ledger": 6373745,
-      "closedAt": "2026-12-21T22:33:02.000Z"
+      "txHash": "091036e912d540a4b21c2c2be09730260cd9eadae8bc643a9241069da628fed1",
+      "ledger": 6386788,
+      "closedAt": "2026-12-22T16:39:57.000Z"
     },
     {
       "id": "deploy-nav-feed",
       "label": "Deploy the NAV feed (issuer-pushed, SEP-40-shaped subset, 7 decimals)",
       "status": "SUCCESS",
-      "txHash": "422558b11c8a859dd1877e7587427e1a4dc0baf17df88ea33527438dd73ba2e3",
-      "ledger": 6373746,
-      "closedAt": "2026-12-21T22:33:07.000Z"
+      "txHash": "cc9a152cc5abfc6433d1255cebe2c96a6d705425d9ce6420bd977c6895c7537c",
+      "ledger": 6386789,
+      "closedAt": "2026-12-22T16:40:02.000Z"
     },
     {
       "id": "nav-initial",
       "label": "Issuer publishes NAV 1.0000000",
       "status": "SUCCESS",
-      "txHash": "7278e87c8716c4ae626a3787720b6f7a1c9e9f619a28d7d42791085badad7a4a",
-      "ledger": 6373747,
-      "closedAt": "2026-12-21T22:33:12.000Z"
+      "txHash": "7acb38ebe9ce2daf3c58a003a5f240c8169a354546ca14d922e3bc6f6bb9228f",
+      "ledger": 6386790,
+      "closedAt": "2026-12-22T16:40:07.000Z"
     },
     {
       "id": "deploy-desk",
       "label": "Deploy the desk (fee 10 bps, max NAV age 4 days, max move 100 bps, settle delay 7 days)",
       "status": "SUCCESS",
-      "txHash": "98a9ee09aa584db2592a201fe05a198c9c6527e9e837434b4683131ec574d479",
-      "ledger": 6373748,
-      "closedAt": "2026-12-21T22:33:17.000Z"
+      "txHash": "d069a48d9e5695bc1d13bd01c88c0e646f06319e3f2db752680f1063368dfddb",
+      "ledger": 6386791,
+      "closedAt": "2026-12-22T16:40:12.000Z"
     },
     {
       "id": "authorize-desk",
       "label": "Issuer authorizes the desk as a holder: set_authorized(desk, true)",
       "status": "SUCCESS",
-      "txHash": "e43dca47640546b8a0e37211ef9ba7d79686542e2fc40ecbc68b41104f74c47d",
-      "ledger": 6373749,
-      "closedAt": "2026-12-21T22:33:22.000Z"
+      "txHash": "a70d22eb36c6f9b8df6a08cd4b5ec4b2f5b4f15dd3868a4f614884922ec6999c",
+      "ledger": 6386792,
+      "closedAt": "2026-12-22T16:40:17.000Z"
     }
   ]
 }
