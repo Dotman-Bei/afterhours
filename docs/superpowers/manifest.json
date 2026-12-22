@@ -3179,7 +3179,7 @@
       "commit": "feat(web-landing): the LP profit tile shows its exact amounts as small detail",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:21",
