@@ -2871,7 +2871,7 @@
       "commit": "feat(web-run): failure reasons and the result summary of a browser run",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:8",
