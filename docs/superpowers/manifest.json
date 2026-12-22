@@ -2671,7 +2671,7 @@
       "commit": "feat(demo): one demo sequence, runDemo and evidenceOf, for npm run demo and the browser",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:3",
