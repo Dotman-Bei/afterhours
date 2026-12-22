@@ -10,6 +10,9 @@ export interface Snapshot {
   params: Params;
   exits: ExitRow[];
   finalState: { desk: DeskBooks; nav: Nav; deskAuthorized: boolean };
+  /** Every recorded transaction of the run, in order, setup included. */
+  beats: Beat[];
+  lpResult: LpResult;
 }
 
 export interface AssetInfo {
@@ -53,6 +56,28 @@ export interface ExitRow {
   ledger: number;
   closedAt: string;
   source: RowSource;
+}
+
+/** One recorded transaction of a reference run (`beats` in `deployments/*.json`). */
+export interface Beat {
+  id: string;
+  label: string;
+  status: "SUCCESS" | "FAILED";
+  txHash: string;
+  ledger: number;
+  closedAt: string;
+  /** On a refused beat: the desk's contract error, decoded from the failed transaction or by re-simulation. */
+  contractError?: { code: number; name: string; source: string };
+}
+
+/** The reference run's LP outcome in 7-decimal base units (`lpResult` in `deployments/testnet.json`). */
+export interface LpResult {
+  deposited: bigint;
+  withdrawn: bigint;
+  profit: bigint;
+  /** Dollars per whole LP share before the first exit and after settlement. */
+  shareValueBefore: bigint;
+  shareValueAfter: bigint;
 }
 
 /** Why a panel shows the snapshot instead of live data. */

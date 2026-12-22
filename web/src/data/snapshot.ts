@@ -1,89 +1,92 @@
-import type { ExitRow, Snapshot } from "./types";
+import { JsonReader } from "./json";
+import type { Beat, ExitRow, Snapshot } from "./types";
 
 const SCHEMA = "afterhours.reference-run/v1";
+const TX_HASH = /^[0-9a-f]{64}$/;
+const read = new JsonReader("snapshot");
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function get(value: unknown, path: string): unknown {
-  let current: unknown = value;
-  for (const key of path.split(".")) {
-    if (!isRecord(current)) throw new Error(`snapshot: ${path} is missing`);
-    current = current[key];
-  }
-  if (current === undefined) throw new Error(`snapshot: ${path} is missing`);
-  return current;
-}
-
-function text(value: unknown, path: string): string {
-  const found = get(value, path);
-  if (typeof found !== "string") throw new Error(`snapshot: ${path} is not a string`);
-  return found;
-}
-
-function num(value: unknown, path: string): number {
-  const found = get(value, path);
-  if (typeof found !== "number") throw new Error(`snapshot: ${path} is not a number`);
-  return found;
-}
-
-function amount(value: unknown, path: string): bigint {
-  const found = text(value, path);
-  if (!/^-?\d+$/.test(found)) throw new Error(`snapshot: ${path} is not an integer string`);
-  return BigInt(found);
+/** The `beats` list of a recorded run (`deployments/testnet.json` or `deployments/testnet-circle.json`). */
+export function parseBeats(raw: unknown, reader: JsonReader): Beat[] {
+  return reader.list(raw, "beats").map((_, i): Beat => {
+    const at = `beats.${i}`;
+    const status = reader.text(raw, `${at}.status`);
+    if (status !== "SUCCESS" && status !== "FAILED") throw reader.error(`${at}.status is ${status}, not SUCCESS or FAILED`);
+    const txHash = reader.text(raw, `${at}.txHash`);
+    if (!TX_HASH.test(txHash)) throw reader.error(`${at}.txHash is not 64 hex characters`);
+    const beat: Beat = {
+      id: reader.text(raw, `${at}.id`),
+      label: reader.text(raw, `${at}.label`),
+      status,
+      txHash,
+      ledger: reader.num(raw, `${at}.ledger`),
+      closedAt: reader.text(raw, `${at}.closedAt`),
+    };
+    if (!reader.has(raw, `${at}.contractError`)) return beat;
+    return {
+      ...beat,
+      contractError: {
+        code: reader.num(raw, `${at}.contractError.code`),
+        name: reader.text(raw, `${at}.contractError.name`),
+        source: reader.text(raw, `${at}.contractError.source`),
+      },
+    };
+  });
 }
 
 /** Validates a parsed `deployments/testnet.json` and converts its amounts to bigint. */
 export function parseSnapshot(raw: unknown): Snapshot {
-  if (text(raw, "schema") !== SCHEMA) throw new Error(`snapshot: schema is not ${SCHEMA}`);
-  const exitsRaw = get(raw, "exits");
-  if (!Array.isArray(exitsRaw)) throw new Error("snapshot: exits is not a list");
-  const exits: ExitRow[] = exitsRaw.map((row: unknown) => ({
-    seller: text(row, "seller"),
-    shares: amount(row, "shares"),
-    payout: amount(row, "payout"),
-    nav: amount(row, "nav"),
-    txHash: text(row, "txHash"),
-    ledger: num(row, "ledger"),
-    closedAt: text(row, "closedAt"),
+  if (read.text(raw, "schema") !== SCHEMA) throw read.error(`schema is not ${SCHEMA}`);
+  const exits: ExitRow[] = read.list(raw, "exits").map((_, i) => ({
+    seller: read.text(raw, `exits.${i}.seller`),
+    shares: read.amount(raw, `exits.${i}.shares`),
+    payout: read.amount(raw, `exits.${i}.payout`),
+    nav: read.amount(raw, `exits.${i}.nav`),
+    txHash: read.text(raw, `exits.${i}.txHash`),
+    ledger: read.num(raw, `exits.${i}.ledger`),
+    closedAt: read.text(raw, `exits.${i}.closedAt`),
     source: "snapshot",
   }));
-  const deskAuthorized = get(raw, "finalState.deskAuthorized");
-  if (typeof deskAuthorized !== "boolean") throw new Error("snapshot: finalState.deskAuthorized is not a boolean");
   return {
-    recordedAt: text(raw, "recordedAt"),
-    rpcUrl: text(raw, "rpcUrl"),
-    networkPassphrase: text(raw, "networkPassphrase"),
-    deployedLedger: num(raw, "deployedLedger"),
-    finalLedger: num(raw, "finalLedger"),
+    recordedAt: read.text(raw, "recordedAt"),
+    rpcUrl: read.text(raw, "rpcUrl"),
+    networkPassphrase: read.text(raw, "networkPassphrase"),
+    deployedLedger: read.num(raw, "deployedLedger"),
+    finalLedger: read.num(raw, "finalLedger"),
     contracts: {
-      desk: text(raw, "contracts.desk"),
-      navFeed: text(raw, "contracts.navFeed"),
-      fundSac: text(raw, "contracts.fundSac"),
-      dollarSac: text(raw, "contracts.dollarSac"),
+      desk: read.text(raw, "contracts.desk"),
+      navFeed: read.text(raw, "contracts.navFeed"),
+      fundSac: read.text(raw, "contracts.fundSac"),
+      dollarSac: read.text(raw, "contracts.dollarSac"),
     },
     assets: {
-      fund: { code: text(raw, "assets.fund.code"), issuer: text(raw, "assets.fund.issuer") },
-      dollar: { code: text(raw, "assets.dollar.code"), issuer: text(raw, "assets.dollar.issuer") },
+      fund: { code: read.text(raw, "assets.fund.code"), issuer: read.text(raw, "assets.fund.issuer") },
+      dollar: { code: read.text(raw, "assets.dollar.code"), issuer: read.text(raw, "assets.dollar.issuer") },
     },
     params: {
-      feeBps: num(raw, "params.feeBps"),
-      maxNavAge: num(raw, "params.maxNavAge"),
-      maxNavChangeBps: num(raw, "params.maxNavChangeBps"),
-      maxSettleDelay: num(raw, "params.maxSettleDelay"),
+      feeBps: read.num(raw, "params.feeBps"),
+      maxNavAge: read.num(raw, "params.maxNavAge"),
+      maxNavChangeBps: read.num(raw, "params.maxNavChangeBps"),
+      maxSettleDelay: read.num(raw, "params.maxSettleDelay"),
     },
     exits,
     finalState: {
       desk: {
-        cash: amount(raw, "finalState.cash"),
-        inventory: amount(raw, "finalState.inventory"),
-        receivables: amount(raw, "finalState.receivables"),
-        overdue: amount(raw, "finalState.overdue"),
-        lpSupply: amount(raw, "finalState.lpSupply"),
+        cash: read.amount(raw, "finalState.cash"),
+        inventory: read.amount(raw, "finalState.inventory"),
+        receivables: read.amount(raw, "finalState.receivables"),
+        overdue: read.amount(raw, "finalState.overdue"),
+        lpSupply: read.amount(raw, "finalState.lpSupply"),
       },
-      nav: { price: amount(raw, "finalState.nav.price"), timestamp: num(raw, "finalState.nav.timestamp") },
-      deskAuthorized,
+      nav: { price: read.amount(raw, "finalState.nav.price"), timestamp: read.num(raw, "finalState.nav.timestamp") },
+      deskAuthorized: read.bool(raw, "finalState.deskAuthorized"),
+    },
+    beats: parseBeats(raw, read),
+    lpResult: {
+      deposited: read.amount(raw, "lpResult.deposited"),
+      withdrawn: read.amount(raw, "lpResult.withdrawn"),
+      profit: read.amount(raw, "lpResult.profit"),
+      shareValueBefore: read.amount(raw, "lpResult.shareValueBefore"),
+      shareValueAfter: read.amount(raw, "lpResult.shareValueAfter"),
     },
   };
 }
