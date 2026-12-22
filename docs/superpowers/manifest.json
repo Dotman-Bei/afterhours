@@ -3498,7 +3498,7 @@
       "commit": "docs: README shows how to run the web app, the repository layout and the web scripts",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "optionals:12",
