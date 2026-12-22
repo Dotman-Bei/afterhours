@@ -24,7 +24,7 @@ the exit half.
 **Tags:** Stellar, Soroban, Rust, DeFi, Stablecoins, RWA, tokenized funds
 
 **GitHub repository:**
-TBD-post-build:public-repo-url (expected https://github.com/Dotman-Bei/afterhours once it is public)
+https://github.com/Dotman-Bei/afterhours
 
 **Live link:**
 TBD-post-build:live-link (the deployed web app: the landing page at /, the exit window at /app/ and its Run the story panel at /app/#run, published at the closing pass)
@@ -40,16 +40,34 @@ Vite and React: a landing page, a read-only exit window on the reference desk, a
 testnet in the visitor's browser, on the same `@stellar/stellar-sdk` 17.4.0, with throwaway keys that Friendbot funds.
 
 **Contract IDs (testnet reference run):**
-TBD-post-build:reference-run-contract-ids (desk, NAV feed, MOCKFUND SAC, TESTUSD SAC, from `deployments/testnet.json`)
+Stellar testnet, reference run with the final wasm, recorded 2026-12-21T23:11:08.358Z (`deployments/testnet.json`):
+
+- Desk (`afterhours-desk`): [CAG6KFGCBITLHHLXB52UHJGCGWZHM2EIA7RGAJNFGBL4YPHI3ROJO5IC](https://stellar.expert/explorer/testnet/contract/CAG6KFGCBITLHHLXB52UHJGCGWZHM2EIA7RGAJNFGBL4YPHI3ROJO5IC)
+- NAV feed (`afterhours-nav-feed`): [CDROWEQQVPMMS3DPXOUOTZBACVYFEIZ263IZSEIR5L2RGTMSRDFPSQOC](https://stellar.expert/explorer/testnet/contract/CDROWEQQVPMMS3DPXOUOTZBACVYFEIZ263IZSEIR5L2RGTMSRDFPSQOC)
+- `MOCKFUND` Stellar Asset Contract (mock fund): [CA4LIP7BT5IRYGS5KN74NBJPFALFH3Q7VKGYUKGZ6BSJIWLHMR5K6MTB](https://stellar.expert/explorer/testnet/contract/CA4LIP7BT5IRYGS5KN74NBJPFALFH3Q7VKGYUKGZ6BSJIWLHMR5K6MTB)
+- `TESTUSD` Stellar Asset Contract (mock dollar): [CCIE3WR4R45VGSN75ZJDW7WW2VNN546E2HPCOEAHAP763AOKONRTCMRW](https://stellar.expert/explorer/testnet/contract/CCIE3WR4R45VGSN75ZJDW7WW2VNN546E2HPCOEAHAP763AOKONRTCMRW)
 
 **Transaction hashes judges can open:**
-TBD-post-build:reference-run-tx-hashes (exit-a, exit-b-refused, exit-c, redeem-inventory, settle, lp-withdraw, from `deployments/testnet.json`)
+Same reference run, ledgers 6374195 to 6374202 (`deployments/testnet.json`; full transcript in `docs/evidence/demo-run-testnet.md`):
+
+- Holder A sells 10,000 MOCKFUND and receives 9,990 TESTUSD: [a5f400a3483c48b3605d542d22153f933266d28aa8fe0b852bd3025ee65c1f76](https://stellar.expert/explorer/testnet/tx/a5f400a3483c48b3605d542d22153f933266d28aa8fe0b852bd3025ee65c1f76)
+- Holder B, frozen by the issuer, has a pre-signed exit fail on-chain with `SellerNotAuthorized` (a failed transaction, on purpose): [ca6f98c7d8e33250de27f4fbb94a70e4851235a2f81841391bd91de8d4d20d09](https://stellar.expert/explorer/testnet/tx/ca6f98c7d8e33250de27f4fbb94a70e4851235a2f81841391bd91de8d4d20d09)
+- Holder C sells 2,000 MOCKFUND and receives 1,998 TESTUSD: [462661fffdcc86659c154795f6f1361d3d511785d044e0d3aa33ef85523aaf47](https://stellar.expert/explorer/testnet/tx/462661fffdcc86659c154795f6f1361d3d511785d044e0d3aa33ef85523aaf47)
+- `redeem_inventory(12000)` burns the shares at the issuer and books 12,002.4 TESTUSD due: [48fbdb2e10d3db0cce91a6963469f5d58ff9f3dc175b91f7b3267860f580888f](https://stellar.expert/explorer/testnet/tx/48fbdb2e10d3db0cce91a6963469f5d58ff9f3dc175b91f7b3267860f580888f)
+- The issuer settles the redemption, 12,002.4 TESTUSD (simulated next business day): [59cee44960e3fc8e71b440b1719c4ed9373fe0663cd6d6638c4d4d75d868330c](https://stellar.expert/explorer/testnet/tx/59cee44960e3fc8e71b440b1719c4ed9373fe0663cd6d6638c4d4d75d868330c)
+- The LP withdraws 25,000 LP shares for 25,014.3999999 TESTUSD: [200bbc48176dcc1fc2bba78a8510c5d26e09ab33f64783ce3e20bddb8b34daad](https://stellar.expert/explorer/testnet/tx/200bbc48176dcc1fc2bba78a8510c5d26e09ab33f64783ce3e20bddb8b34daad)
 
 **Optional scope that shipped:**
-TBD-post-build:shipped-optionals (list only what landed: #4 `reconcile()`, #5 `redeem()`, #6 the Circle USDC run, the web exit window, the landing page, the Run the story panel's in-browser run on testnet with its record in `docs/evidence/browser-run-testnet.json`)
+- #4 `reconcile()`: after an issuer clawback, writes the desk's inventory down to its real fund balance and returns the shortfall (`contracts/desk/src/reconcile.rs`, tests in `contracts/desk/tests/reconcile.rs`). Part of the final wasm the reference run deployed.
+- #5 `redeem(from, shares, min_out)`: the same sale authorized by a fund-SAC allowance, with the signature of Ballast's `Redeemer` interface (`contracts/desk/src/redeem.rs`), tested with a liquidator contract that approves and redeems in one invocation (`contracts/desk/tests/redeem.rs`). Not run against Ballast itself.
+- #6 a second testnet run with Circle's testnet USDC as the dollar (below; transcript in `docs/evidence/demo-run-circle.md`).
+- The web app: a landing page at `/`, an exit window at `/app/` with read-only views of the reference desk, and a Run the story panel at `/app/#run` that runs the story on testnet in the visitor's browser. Recorded browser run: 18 transactions, 2026-12-22T14:57:04.244Z, in `docs/evidence/browser-run-testnet.json`, re-checked offline by `npm run evidence:browser:verify`.
 
 **Circle USDC reference run (#6, only if it shipped):**
-TBD-post-build:circle-reference-ids (desk contract ID and exit tx hash, from `deployments/testnet-circle.json`)
+Stellar testnet, recorded 2026-12-21T23:26:46.326Z (`deployments/testnet-circle.json`), the same desk wasm with Circle's testnet USDC ([CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA)) as the dollar. A burner LP deposits 10 USDC; a holder sells 5 MOCKFUND for 4.995 USDC.
+
+- Desk: [CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ](https://stellar.expert/explorer/testnet/contract/CAGNZIDORMKUKPYKFM7664MUJULHHTECQZ7OI7A465W2ATYMOTPK7HPQ)
+- Exit: [75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d](https://stellar.expert/explorer/testnet/tx/75f255293870ed914c18aa00103012c8e192c21ac5cc0721de73be0db50d811d)
 
 ## Description (long form)
 

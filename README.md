@@ -16,6 +16,8 @@ npm run demo
 
 The same 10,000 fund shares exit two ways. The issuer's redemption window answers "next business day"; Afterhours pays NAV minus 10 bps in dollars in one ledger.
 
+Demo video (2:23): https://youtu.be/6ONSp-v8d18
+
 Reference run with the final wasm, recorded 2026-12-21T23:11:08.358Z (full transcript in [docs/evidence/demo-run-testnet.md](docs/evidence/demo-run-testnet.md); the earlier must-have run stays at git tag [`reference-musthave`](https://github.com/Dotman-Bei/afterhours/tree/reference-musthave)):
 
 | Beat | Transaction |
