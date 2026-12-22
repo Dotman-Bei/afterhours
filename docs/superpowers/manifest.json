@@ -2709,7 +2709,7 @@
       "commit": "feat(demo): browser run record and its offline verifier, npm run evidence:browser:verify",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-run:4",
