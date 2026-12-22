@@ -2141,7 +2141,7 @@
       "commit": "feat(web-landing): landing proof read from the committed reference runs",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-landing:4",
