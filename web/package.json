@@ -9,7 +9,9 @@
     "node": ">=22.22.2"
   },
   "scripts": {
+    "predev": "node scripts/sync-wasm.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/sync-wasm.mjs",
     "build": "tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
     "test": "vitest run",

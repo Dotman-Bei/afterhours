@@ -1,6 +1,7 @@
 node_modules/
 web/node_modules/
 web/dist/
+web/public/wasm/
 contracts/target/
 test_snapshots/
 .env
