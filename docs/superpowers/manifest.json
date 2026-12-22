@@ -2428,7 +2428,7 @@
       "commit": "feat(web-landing): proof, scope, neighbours, closing and footer; the landing at /",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:16",
