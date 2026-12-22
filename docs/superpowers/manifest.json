@@ -3293,7 +3293,7 @@
       "commit": "feat(web-ui): Run the story panel at /app/#run, the page's words about transactions, and the landing's run actions",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:23",
