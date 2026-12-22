@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { PanelSource } from "../data/types";
-import { sourceLine, sourceTag } from "./format";
+import { formatUtc, sourceLine, sourceTag } from "./format";
 import "./cell.css";
 
 export type Tone = "black" | "white" | "paper" | "ink";
@@ -14,13 +14,19 @@ export function Band({ tone, label, children }: { tone: Tone; label: string; chi
   );
 }
 
+/** A panel that always shows the recorded reference run (spec section 8.3): tagged Snapshot, with no fallback reason. */
+export interface RecordSource {
+  kind: "record";
+  recordedAt: string;
+}
+
 interface CellProps {
   /** Stable id (`data-panel`) used by the tests and the visual check. */
   panel: string;
   /** The panel's name, shown top left. */
   name: string;
-  /** `undefined` until the first load finishes; `"static"` for content that never changes. */
-  source: PanelSource | "static" | undefined;
+  /** `undefined` until the first load finishes; `"static"` for content that never changes; a `RecordSource` for the recorded run. */
+  source: PanelSource | RecordSource | "static" | undefined;
   /** An optional warning state (`data-state`), such as `stale` or `revoked`. */
   state?: string | undefined;
   className?: string | undefined;
@@ -29,10 +35,16 @@ interface CellProps {
 
 /** One ruled cell: the panel name top left, its source tag top right, then the source line and the body. */
 export function Cell({ panel, name, source, state, className, children }: CellProps) {
-  const tag = source === "static" ? "Static" : sourceTag(source);
+  let tag: string;
   let meta: string | undefined;
-  if (source === undefined) meta = "Reading testnet…";
-  else if (source !== "static") meta = sourceLine(source);
+  if (source === "static") tag = "Static";
+  else if (source?.kind === "record") {
+    tag = "Snapshot";
+    meta = `Snapshot · reference run of ${formatUtc(source.recordedAt)}`;
+  } else {
+    tag = sourceTag(source);
+    meta = source === undefined ? "Reading testnet…" : sourceLine(source);
+  }
   return (
     <article
       className={className === undefined ? "cell" : `cell ${className}`}

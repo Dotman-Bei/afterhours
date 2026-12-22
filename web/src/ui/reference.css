@@ -1,0 +1,91 @@
+/* Visual source: docs/design/frontend-reference.md. The recorded run as ruled chapter rows on white: step and title left, transactions right. */
+.ref__summary {
+  font-size: var(--text-title);
+  line-height: var(--lh-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref__groups {
+  display: grid;
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ref__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-8);
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 900px) {
+  .ref__group {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-16);
+  }
+}
+
+.ref__heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ref__step {
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--tag);
+}
+
+.ref__title {
+  font-size: var(--text-step);
+  line-height: var(--lh-step);
+  font-weight: var(--weight-regular);
+}
+
+.ref__beats {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ref__beat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+}
+
+.ref__label {
+  grid-column: 1 / -1;
+}
+
+.ref__ledger {
+  font-family: var(--font-mono);
+  color: var(--meta);
+}
+
+.ref__beat .status {
+  grid-column: 1 / -1;
+}
+
+.ref__beat .link {
+  font-family: var(--font-mono);
+}
+
+.ref__result {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 560px;
+  margin-top: var(--space-8);
+}

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { liveLoader } from "./data/load";
+import { bundledReferenceRun } from "./data/reference-run";
 import { bundledSnapshot } from "./data/snapshot";
 import type { ExitWindowModel } from "./data/types";
 import { useExitWindow } from "./hooks/useExitWindow";
@@ -9,6 +10,7 @@ import { Disclosure } from "./ui/Disclosure";
 import { ExitsPanel } from "./ui/ExitsPanel";
 import { CapacityPanel, NavPanel, ReservesPanel, ShareValuePanel } from "./ui/FigurePanels";
 import { Masthead } from "./ui/Masthead";
+import { ReferencePanel } from "./ui/ReferencePanel";
 import { SourceBanner } from "./ui/SourceBanner";
 
 type Load = () => Promise<ExitWindowModel>;
@@ -18,7 +20,7 @@ function defaultLoad(): Load | undefined {
   return snapshot === undefined ? undefined : liveLoader(snapshot);
 }
 
-/** The exit window. `load` defaults to live testnet reads with the bundled reference run as the fallback. */
+/** The exit window at `/app/` (mounted by `app-main.tsx`). `load` defaults to live testnet reads with the bundled reference run as the fallback. */
 export function App({ load }: { load?: Load }) {
   const loader = useMemo(() => load ?? defaultLoad(), [load]);
   return loader === undefined ? <NoReferenceRun /> : <ExitWindow load={loader} />;
@@ -26,6 +28,7 @@ export function App({ load }: { load?: Load }) {
 
 function ExitWindow({ load }: { load: Load }) {
   const state = useExitWindow(load);
+  const run = useMemo(() => bundledReferenceRun(), []);
   const { model } = state;
   return (
     <>
@@ -55,6 +58,13 @@ function ExitWindow({ load }: { load: Load }) {
             <ExitsPanel model={model} />
           </div>
         </Band>
+        {run === undefined ? null : (
+          <Band tone="white" label="Reference run">
+            <div className="grid">
+              <ReferencePanel run={run} />
+            </div>
+          </Band>
+        )}
       </main>
       <Disclosure />
     </>
